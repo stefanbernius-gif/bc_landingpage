@@ -94,256 +94,63 @@
   <link rel="shortcut icon" href="../favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
   <link rel="manifest" href="../site.webmanifest" />
-  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-latin.woff2" crossorigin />
-  <link rel="stylesheet" href="../assets/tailwind.min.007c21499c.css" />
-  <style>
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-kerning: normal;
-      font-optical-sizing: auto;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-
-    .type-h1 { font-size: clamp(1.875rem, 3.5vw + 0.5rem, 2.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; }
-    .type-h2 { font-size: clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; }
-    .type-h3 { font-size: clamp(1.125rem, 1.5vw + 0.25rem, 1.375rem); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-    .type-body { font-size: 0.9375rem; font-weight: 400; line-height: 1.65; }
-    .type-eyebrow { font-size: 0.6875rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; }
-    .type-label { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
-    .num-tabular { font-variant-numeric: tabular-nums; }
-    h1, h2, h3, h4, blockquote { text-wrap: balance; }
-    .gradient-gold { background: linear-gradient(135deg, #BC9042 0%, #E7C874 50%, #BC9042 100%); }
-
-    /* ── Article hero entrance ── */
-    .hero-headline { animation: heroFadeUp 0.9s cubic-bezier(.4,0,.2,1) both; }
-    .hero-sub { animation: heroFadeUp 0.9s 0.2s cubic-bezier(.4,0,.2,1) both; }
-    @keyframes heroFadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── Article body (prose) ── */
-    .article-body { font-size: 1.0625rem; line-height: 1.8; color: #374151; }
-    .article-body > p { margin-bottom: 1.5rem; }
-    .article-body > p:first-of-type { font-size: 1.1875rem; line-height: 1.75; color: #111827; }
-    .article-body h2 {
-      font-size: clamp(1.375rem, 2vw + 0.5rem, 1.75rem);
-      font-weight: 800; line-height: 1.2; letter-spacing: -0.015em;
-      color: #002349; margin: 3rem 0 1rem;
-    }
-    .article-body h3 {
-      font-size: 1.1875rem; font-weight: 700; line-height: 1.35;
-      color: #002349; margin: 2.25rem 0 0.75rem;
-    }
-    .article-body ul { margin: 0 0 1.75rem; padding-left: 1.375rem; list-style-type: disc; }
-    .article-body ol { margin: 0 0 1.75rem; padding-left: 1.375rem; list-style-type: decimal; }
-    .article-body li { margin-bottom: 0.625rem; padding-left: 0.25rem; }
-    .article-body ul li::marker { color: #BC9042; }
-    .article-body ol li::marker { color: #BC9042; font-weight: 700; }
-    .article-body strong { color: #002349; font-weight: 700; }
-    .article-body em { font-style: italic; }
-    .article-body a { color: #7A5C1E; text-decoration: underline; text-underline-offset: 2px; }
-    .article-body a:hover { color: #BC9042; }
-
-    /* Key takeaways callout */
-    .takeaways {
-      background: #F7EFDD;
-      border: 1px solid #E7C874;
-      border-radius: 12px;
-      padding: 1.75rem 2rem;
-      margin: 2.5rem 0;
-    }
-    .takeaways h2 {
-      margin: 0 0 1rem !important;
-      font-size: 0.8125rem !important;
-      font-weight: 700 !important;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #7A5C1E !important;
-    }
-    .takeaways ul { margin-bottom: 0 !important; }
-    .takeaways li:last-child { margin-bottom: 0; }
-
-    /* Tables */
-    .article-table { width: 100%; border-collapse: collapse; margin: 0 0 2rem; font-size: 0.9375rem; }
-    .article-table th {
-      background: #002349; color: #fff; font-weight: 700; text-align: left;
-      padding: 0.75rem 1rem; font-size: 0.8125rem; letter-spacing: 0.02em;
-    }
-    .article-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-    .article-table tr:nth-child(even) td { background: #f9fafb; }
-    .table-wrap { overflow-x: auto; margin-bottom: 2rem; }
-    .table-wrap .article-table { margin-bottom: 0; min-width: 560px; }
-
-    /* ── Related cards ── */
-    .rel-card {
-      position: relative; overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0,35,73,0.05);
-      transition: transform 0.3s cubic-bezier(.4,0,.2,1), border-color 0.3s, box-shadow 0.3s;
-    }
-    .rel-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, #BC9042, #E7C874);
-      transform: scaleX(0); transform-origin: left;
-      transition: transform 0.45s cubic-bezier(.4,0,.2,1);
-    }
-    .rel-card:hover { transform: translateY(-4px); border-color: rgba(188,144,66,0.6) !important; box-shadow: 0 16px 36px rgba(0,35,73,0.10); }
-    .rel-card:hover::before { transform: scaleX(1); }
-    .rel-card .type-h3 { transition: color 0.25s; }
-    .rel-card:hover .type-h3 { color: #7A5C1E !important; }
-    .rel-card .type-label svg { transition: transform 0.25s cubic-bezier(.4,0,.2,1); }
-    .rel-card:hover .type-label svg { transform: translateX(5px); }
-
-    /* ── Scroll reveal ── */
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s cubic-bezier(.4,0,.2,1), transform 0.65s cubic-bezier(.4,0,.2,1); }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    a[href]:active { opacity: 0.85; transform: scale(0.98); }
-    header { transition: box-shadow 0.3s; }
-    header.scrolled { box-shadow: 0 4px 24px rgba(0,35,73,0.10); }
-    a:focus-visible, button:focus-visible { outline: 2px solid #BC9042; outline-offset: 3px; border-radius: 6px; }
-
-    #mobile-menu { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows 0.35s cubic-bezier(.4,0,.2,1), opacity 0.25s; opacity: 0; }
-    #mobile-menu > * { min-height: 0; padding-bottom: 0; }
-    #mobile-menu.open > * { padding-bottom: 1rem; }
-    #mobile-menu.open { grid-template-rows: 1fr; opacity: 1; }
-    .ham-line { display: block; width: 20px; height: 2px; background: #002349; transition: transform 0.25s cubic-bezier(.4,0,.2,1), opacity 0.2s; transform-origin: center; }
-    #menu-btn.open .ham-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-    #menu-btn.open .ham-line:nth-child(2) { opacity: 0; }
-    #menu-btn.open .ham-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-    nav a { position: relative; }
-    nav a::after {
-      content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 1.5px;
-      background: #BC9042; transform: scaleX(0); transform-origin: left;
-      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
-    }
-    nav a:hover::after, nav a.active::after { transform: scaleX(1); }
-    nav a.active { color: #111827; }
-
-    .social-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-
-    #floating-cta { box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-    #floating-cta.pulse-once { animation: floatPulse 0.6s cubic-bezier(.4,0,.2,1) both; }
-    @keyframes floatPulse {
-      0%   { box-shadow: 0 0 0 0 rgba(188,144,66,0.5), 0 8px 24px rgba(0,0,0,0.2); }
-      100% { box-shadow: 0 0 0 10px rgba(188,144,66,0), 0 8px 24px rgba(0,0,0,0.2); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-tight-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/silkscreen-700-latin.woff2" crossorigin />
+  <link rel="stylesheet" href="article.css?v=1" />
 </head>
-<body class="font-sans bg-white text-gray-900 antialiased">
+<body>
+<a class="skip" href="#main">Skip to content</a>
 
-  <!-- ── NAV ── -->
-  <header class="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur">
-    <div class="mx-auto max-w-6xl px-6">
-      <div class="flex items-center justify-between py-4">
-        <a href="../index.html" class="flex items-center gap-2">
-          <span class="text-xl font-black tracking-tight" style="color:#002349;">BERNIUS</span>
-          <span class="type-eyebrow text-gray-500 mt-0.5">Consulting</span>
-        </a>
-        <nav class="hidden gap-8 text-sm font-medium text-gray-500 md:flex">
-          <a href="../index.html#services" class="hover:text-gray-900 transition-colors">Services</a>
-          <a href="./" class="active hover:text-gray-900 transition-colors">Insights</a>
-          <a href="../content-engine/" class="hover:text-gray-900 transition-colors">Content Engine</a>
-        </nav>
-        <div class="flex items-center gap-3">
-          <a href="../index.html#booking" class="hidden md:inline-flex rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-50" style="border-color:#002349; color:#002349;">
-            Book a Call
-          </a>
-          <button id="menu-btn" class="flex md:hidden flex-col gap-1.5 p-2 -mr-2 rounded-lg" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-            <span class="ham-line"></span>
-            <span class="ham-line"></span>
-            <span class="ham-line"></span>
-          </button>
-        </div>
-      </div>
+<header class="top">
+  <a class="brand" href="/"><canvas class="mark" width="7" height="7" aria-hidden="true"></canvas><b>BERNIUS</b><span>Consulting</span></a>
+  <nav class="main" aria-label="Main"><a href="/#pillars">Services</a><a href="/#pricing">Pricing</a><a href="/insights/" aria-current="page">Insights</a><a href="/content-engine/">Content Engine</a><a href="/#faq">FAQ</a></nav>
+  <span class="sp"></span>
+  <a class="pbtn top-cta" href="https://calendly.com/stefan-bernius/new-meeting">Book a Gap Call</a>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mnav"><i aria-hidden="true"></i><span>Menu</span></button>
+  <nav class="mnav" id="mnav" aria-label="Main (mobile)" hidden><a href="/#pillars">Services</a><a href="/#pricing">Pricing</a><a href="/insights/" aria-current="page">Insights</a><a href="/content-engine/">Content Engine</a><a href="/#faq">FAQ</a><a class="pbtn" href="https://calendly.com/stefan-bernius/new-meeting">Book a 20-min Gap Call</a></nav>
+  <span class="rp" aria-hidden="true"><i></i></span>
+</header>
 
-      <div id="mobile-menu" role="navigation" aria-label="Mobile navigation">
-        <nav class="flex flex-col pb-4 gap-1">
-          <a href="../index.html#services" class="mobile-nav-link rounded-lg px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Services</a>
-          <a href="./" class="mobile-nav-link rounded-lg px-4 py-3 text-sm font-medium text-gray-900 bg-gray-50 transition-colors">Insights</a>
-          <a href="../content-engine/" class="mobile-nav-link rounded-lg px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Content Engine</a>
-          <a href="../index.html#booking" class="mobile-nav-link mt-2 rounded-lg px-4 py-3 text-sm font-bold text-center text-white transition-opacity hover:opacity-90" style="background-color:#002349;">Book a Free Gap Call</a>
-        </nav>
-      </div>
-    </div>
-  </header>
-
-  <!-- ── ARTICLE HERO ── -->
-  <section class="relative overflow-hidden" style="background-color:#002349;">
-    <div class="absolute inset-0 z-0" style="background-image:url('../assets/hero-bg.af2e73b7d6.webp'); background-size:cover; background-position:center right; opacity:0.25;"></div>
-    <div class="absolute inset-0 z-0" style="background: linear-gradient(100deg, rgba(0,35,73,0.98) 30%, rgba(0,35,73,0.82) 100%);"></div>
-    <div class="absolute top-0 left-0 right-0 h-1 z-10 gradient-gold"></div>
-
-    <div class="relative z-10 mx-auto max-w-3xl px-6 py-16 md:py-24">
-      <nav class="hero-headline mb-5 flex items-center gap-2 type-eyebrow" aria-label="Breadcrumb">
-        <a href="./" class="hover:opacity-80 transition-opacity" style="color:#E7C874;">Insights</a>
-        <span style="color:rgba(255,255,255,0.4);">›</span>
-        <span style="color:rgba(255,255,255,0.55);">Revenue Leaks</span>
-      </nav>
-      <h1 class="hero-headline type-h1 text-white">The Hidden Costs of Outdated Digital Strategy for Small and Medium Businesses</h1>
-      <div class="hero-sub mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 type-label" style="color:rgba(255,255,255,0.55);">
-        <span>July 16, 2026</span>
-        <span style="color:#BC9042;">·</span>
-        <span>Updated Jul 28, 2026</span>
-        <span style="color:#BC9042;">·</span>
-        <span>9 min read</span>
-        <span style="color:#BC9042;">·</span>
-        <span>Revenue Leaks</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── ARTICLE BODY ── -->
-  <article class="py-16 md:py-20 bg-white">
-    <div class="mx-auto max-w-3xl px-6 article-body">
-      <p>An outdated digital strategy costs an SMB real money every month, and yes, you can measure it. The leak is revenue your marketing and sales systems should be capturing but aren't, because the systems no longer convert at benchmark. The six-figure annual hidden-cost numbers tossed around in transformation planning describe <strong>mid-market</strong> companies, not businesses pulling <strong>$150K–$2M</strong> in revenue. At SMB scale, the honest unit is monthly, and the practical test is simple: can a scored diagnostic find at least <strong>USD 8,000 per month</strong> in recoverable revenue? Most owners can't name their own number: <a href="https://digitalasset.intuit.com/render/content/dam/intuit/sbseg/en_us/Blog/Downloadable-assset/Ebook/2025-small-business-advertising-trends-report.pdf" target="_blank" rel="noopener">Intuit's 2025 Small Business Advertising Trends Report</a> found 95% of small businesses believe they can measure ad ROI at least some of the time, but only 25% say they can always measure it, the other 70% are estimating, not measuring. Nobody has scored their digital presence against revenue.</p>
+<main id="main">
+<section class="ah sec-grid" aria-labelledby="art-title"><div class="aw"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="./">Insights</a><span aria-hidden="true">›</span><span>Revenue Leaks</span></nav><h1 id="art-title">The Hidden Costs of Outdated Digital Strategy for Small and Medium Businesses</h1><div class="ah-meta"><span class="tchip" style="--c:#C6FF3D"><i aria-hidden="true"></i>Revenue Leaks</span><span>July 16, 2026</span><span aria-hidden="true">·</span><span>Updated Jul 28, 2026</span><span aria-hidden="true">·</span><span>9 min read</span><span aria-hidden="true">·</span><span>By Stefan Bernius</span></div></div></section>
+<div class="aw alay">
+<nav class="toc" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#what-does-outdated-digital-strategy-actually-mea">What Does &quot;Outdated Digital Strategy&quot; Actually Mean for an SMB?</a></li><li><a href="#how-do-i-know-if-my-smb-s-digital-strategy-is-co">How Do I Know If My SMB&#x27;s Digital Strategy Is Costing Me Money Instead of Making It?</a></li><li><a href="#the-7-pillars-where-hidden-costs-accumulate">The 7 Pillars Where Hidden Costs Accumulate</a></li><li><a href="#myth-vs-reality-our-digital-strategy-isn-t-outda">Myth vs. Reality: &quot;Our Digital Strategy Isn&#x27;t Outdated, We Have a Website and Post on Instagram&quot;</a></li><li><a href="#myth-1-a-website-plus-active-social-accounts-mea">Myth 1: A website plus active social accounts means the strategy is current.</a></li><li><a href="#myth-2-only-large-enterprises-need-scored-diagno">Myth 2: Only large enterprises need scored diagnostics.</a></li><li><a href="#myth-3-the-cost-of-a-diagnosis-isn-t-justified">Myth 3: The cost of a diagnosis isn&#x27;t justified.</a></li><li><a href="#how-can-i-quantify-the-cost-of-doing-nothing-wit">How Can I Quantify the Cost of Doing Nothing with Our Current Website and Funnels?</a></li><li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li><li><a href="#final-thoughts">Final Thoughts</a></li></ol></details><a class="go" href="https://calendly.com/stefan-bernius/new-meeting">Book a Gap Call →</a></nav>
+<article class="article-body">
+<p>An outdated digital strategy costs an SMB real money every month, and yes, you can measure it. The leak is revenue your marketing and sales systems should be capturing but aren't, because the systems no longer convert at benchmark. The six-figure annual hidden-cost numbers tossed around in transformation planning describe <strong>mid-market</strong> companies, not businesses pulling <strong>$150K–$2M</strong> in revenue. At SMB scale, the honest unit is monthly, and the practical test is simple: can a scored diagnostic find at least <strong>USD 8,000 per month</strong> in recoverable revenue? Most owners can't name their own number: <a href="https://digitalasset.intuit.com/render/content/dam/intuit/sbseg/en_us/Blog/Downloadable-assset/Ebook/2025-small-business-advertising-trends-report.pdf" target="_blank" rel="noopener">Intuit's 2025 Small Business Advertising Trends Report</a> found 95% of small businesses believe they can measure ad ROI at least some of the time, but only 25% say they can always measure it, the other 70% are estimating, not measuring. Nobody has scored their digital presence against revenue.</p>
       <div class="takeaways"><h2>Key Takeaways</h2><ul><li>Those widely quoted six-figure annual hidden-cost estimates are <strong>mid-market benchmarks</strong>. Don't read them as SMB losses. For businesses at <strong>$150K–$2M revenue</strong>, the proportional test is monthly: can a scored audit identify <strong>$8,000+/month in recoverable revenue</strong>? At this scale, that's a material slice of annual profit.</li><li>Most SMB digital strategies fail because of <strong>unmeasured conversion leakage across the funnel</strong>, not because they underspend. A planning heuristic commonly quoted in advisory work puts marketing at <strong>7–12% of gross revenue</strong>, but spend level alone doesn't predict performance.</li><li>A diagnostic-first approach that <strong>scores digital presence across seven revenue pillars and attaches a dollar figure to every gap</strong> gives you the financial justification to act before market position erodes further.</li></ul></div>
-      <h2>What Does "Outdated Digital Strategy" Actually Mean for an SMB?</h2>
+      <h2 id="what-does-outdated-digital-strategy-actually-mea">What Does "Outdated Digital Strategy" Actually Mean for an SMB?</h2>
       <p>An outdated digital strategy is the <strong>absence of measured optimization</strong> across the systems that acquire, convert, and retain customers. Digital transformation, at SMB scale, means using new tools and sequencing to improve operations, customer experience, and growth. Outdated strategy is what you have when none of that is happening, or it's happening unmeasured.</p>
       <p><strong>This is not the same as outdated IT.</strong> Most content ranking for this topic addresses operational technology debt: legacy ERPs, manual data entry, aging hardware. That's a real cost category. It's not the one discussed here. The outdated digital strategy cost an SMB carries is a <em>revenue-strategy</em> failure located in content, conversion, search, social, paid media, and CRM.</p>
       <p>Standard transformation budgeting splits the decision three ways:</p>
       <ul><li><strong>Direct expenses:</strong> technology, professional services, software licenses.</li><li><strong>Indirect expenses:</strong> training, change management, security, disruption.</li><li><strong>Expected ROI:</strong> the return modernization is projected to produce.</li></ul>
       <p>Invert that and you get the <strong>cost of doing nothing</strong>: visible costs plus invisible costs, minus whatever return your current setup produces.</p>
       <p>Context matters here. In our audit intake, SMBs in this revenue band commonly report spending <strong>$1,500–$5,000 per month</strong> on digital marketing. Outdated strategy means that spend produces below-benchmark returns while nobody measures the gap between what happened and what should have.</p>
-      <h2>How Do I Know If My SMB's Digital Strategy Is Costing Me Money Instead of Making It?</h2>
+      <h2 id="how-do-i-know-if-my-smb-s-digital-strategy-is-co">How Do I Know If My SMB's Digital Strategy Is Costing Me Money Instead of Making It?</h2>
       <p>You know because <strong>you cannot produce a dollar figure</strong> for what each part of your digital presence contributes to, or leaks from, monthly revenue. If the answer to "what does our conversion architecture cost us per month?" is a shrug, the cost exists and is unquantified.</p>
       <p>Three symptoms give it away:</p>
       <ul><li><strong>Symptom 1, Traffic without conversion math.</strong> You pay for visitors (paid, organic, referral) but can't state your lead-to-sale conversion rate, let alone compare it to a benchmark. Traffic is an input. Revenue is the output. Track only the input and the loss is invisible by design.</li><li><strong>Symptom 2, Disconnected CRM and email.</strong> Your CRM either doesn't exist or doesn't talk to your website. Follow-up is inconsistent, dependent on whoever remembers, and pipeline value is untracked. Across the <a href="digital-presence-audit-revenue-leaks-worth.html">360 Digital Presence Audit</a>s we run, the sub-check that most often scores zero is automated lead follow-up: no nurture sequence attached to any form on the site. In high-ticket local categories, <strong>luxury real estate, hospitality, professional services</strong>, it's also one of the gaps we most often see closed quickly and cheaply.</li><li><strong>Symptom 3, Zero competitor visibility.</strong> A competitor paid-media scan would show whether you are being outspent or out-targeted in your own market. Without one, you have no cost-per-acquisition benchmark and no idea whether your CPA is good, tolerable, or indefensible.</li></ul>
       <p>Then there are the <strong>agency red flags</strong>:</p>
       <ul><li><strong>Flat retainers with no financial accountability</strong>, a fixed monthly fee attached to activity, not to recovered revenue.</li><li><strong>Vanity-metric reporting</strong>, impressions, reach, follower growth, "engagement," ranked above pipeline and closed revenue.</li><li><strong>No scored baseline</strong>, nothing that says where you stood at the start, so improvement can never be proven or disproven.</li></ul>
       <p>An agency paid to maintain the status quo has no structural incentive to tell you the status quo is expensive.</p>
-      <h2>The 7 Pillars Where Hidden Costs Accumulate</h2>
+      <h2 id="the-7-pillars-where-hidden-costs-accumulate">The 7 Pillars Where Hidden Costs Accumulate</h2>
       <p>Cost hides across <strong>seven measurable pillars</strong>. Accounting for all seven is what separates a revenue diagnosis from a traffic audit. The 360 Digital Presence Audit framework weights them as follows:</p>
       <ul><li><strong>1. Content &amp; Messaging (20%)</strong>, Misaligned positioning and weak offer language. Visitors arrive, fail to recognize themselves in the copy, and leave. The traffic cost is already paid; the conversion never happens.</li><li><strong>2. Conversion Architecture (20%)</strong>, Long or broken forms, unclear CTAs, missing trust signals, no obvious next step. In the audits we run, this pillar is frequently among the highest-value gap clusters, and the fixes tend to be the fastest to implement.</li><li><strong>3. Search &amp; Discoverability (15%)</strong>, Local SEO gaps, thin or duplicated content, and unmanaged listings across <strong><a href="https://www.google.com/business/" target="_blank" rel="noopener">Google Business Profile</a></strong>, <strong>Apple Business Connect</strong>, and <strong>Bing Places</strong>. In local and high-ticket markets, discoverability failures remove you from consideration before a comparison is ever made.</li><li><strong>4. Social Media Presence (15%)</strong>, Inconsistent posting or dormant profiles signal brand decay to prospects doing due diligence. For <strong>hospitality and luxury real estate</strong> buyers, an inactive profile reads as a business in decline.</li><li><strong>5. Paid Media Intelligence (10%)</strong>, Unoptimized campaigns bleed budget without systematic testing or audience refinement. "Set and forget" ad accounts are among the most quantifiable losses in the whole framework.</li><li><strong>6. Email &amp; CRM (10%)</strong>, Disconnected tools mean leads stall. With no automated nurture, prospects who are not ready to buy today are never contacted again.</li><li><strong>7. Revenue Growth (10%)</strong>, The composite pillar: how the other six translate into actual sales velocity, deal size, and close rate.</li></ul>
       <p>Each pillar is scored <strong>0–100</strong>, and each sub-check carries a <strong>USD revenue-gap estimate</strong>. That structure matters more than the labels: a score tells you where you stand, a dollar figure tells you whether to care.</p>
-      <h2>Myth vs. Reality: "Our Digital Strategy Isn't Outdated, We Have a Website and Post on Instagram"</h2>
-      <h2>Myth 1: A website plus active social accounts means the strategy is current.</h2>
+      <h2 id="myth-vs-reality-our-digital-strategy-isn-t-outda">Myth vs. Reality: "Our Digital Strategy Isn't Outdated, We Have a Website and Post on Instagram"</h2>
+      <h2 id="myth-1-a-website-plus-active-social-accounts-mea">Myth 1: A website plus active social accounts means the strategy is current.</h2>
       <p>Reality: freelancer-level social management is typically quoted at <strong>USD 300–800 per month</strong> in this market and delivers basic posting and scheduling with limited strategy. Presence without conversion architecture is a <strong>cost line</strong>, not a revenue driver.</p>
-      <h2>Myth 2: Only large enterprises need scored diagnostics.</h2>
+      <h2 id="myth-2-only-large-enterprises-need-scored-diagno">Myth 2: Only large enterprises need scored diagnostics.</h2>
       <p>Reality: SMBs in the <strong>$150K–$2M revenue</strong> range lose proportionally <em>more</em> to unmeasured leakage, because margins are tighter and a single lost high-ticket deal represents a larger share of annual profit.</p>
-      <h2>Myth 3: The cost of a diagnosis isn't justified.</h2>
+      <h2 id="myth-3-the-cost-of-a-diagnosis-isn-t-justified">Myth 3: The cost of a diagnosis isn't justified.</h2>
       <p>Reality: run the formula, <strong>Cost of Doing Nothing = visible costs + invisible costs – current ROI</strong>, and then compare the two sides of the ratio. A fixed-scope, fixed-fee diagnostic is a one-time cost measured against leakage that recurs every month you don't measure it. If the leak is real, the diagnostic is a fraction of a single month's loss. If the leak is small, you have bought a documented reason to stop worrying. Declining to price either outcome is not caution. It's an unpriced bet.</p>
-      <h2>How Can I Quantify the Cost of Doing Nothing with Our Current Website and Funnels?</h2>
+      <h2 id="how-can-i-quantify-the-cost-of-doing-nothing-wit">How Can I Quantify the Cost of Doing Nothing with Our Current Website and Funnels?</h2>
       <p>You quantify it through a <strong>scored audit that assigns dollar estimates per sub-check across all seven pillars</strong>, producing a single recoverable-revenue figure you can take to partners or leadership.</p>
       <p>Consider what SMBs already pay for the asset in question. Basic custom SMB websites are commonly quoted at <strong>$2,500–$6,000</strong>, mid-tier CMS builds at <strong>$6,000–$15,000</strong>. Almost none are launched with conversion scoring. That means the asset was priced on design and delivery, never on performance.</p>
       <p>The diagnostic mechanics that make quantification possible:</p>
       <ul><li><strong>28+ scored sub-checks</strong> across the seven pillars, each with a USD gap estimate.</li><li><strong>Pillar-level and sub-check-level dollar figures</strong>, so actions can be ranked by financial return rather than preference.</li><li><strong>A three-scenario six-month financial model</strong>, conservative, moderate, aggressive recovery, because a single projection is a guess wearing a suit.</li><li><strong>A competitor paid-media scan</strong>, adding market intelligence on what rivals spend, where, and how your position compares.</li></ul>
       <p>Two fixed-scope entry points exist, and this is the one place pricing belongs in this discussion. The <strong>Proof Sprint (USD 497)</strong> scores the <strong>Conversion Architecture</strong> pillar across <strong>4 sub-checks</strong>, returns <strong>3 quick wins</strong> and a <strong>10–12 minute Loom walkthrough</strong>, delivered in <strong>24 hours</strong>, and is <strong>fully credited toward the Full Audit within 30 days</strong>. The <strong>Full 360 Digital Presence Audit ($2,497)</strong> scores all seven pillars across <strong>28 sub-checks and 140 signals</strong> in <strong>24–48 hours</strong> and delivers a <strong>scored HTML report with an implementation roadmap</strong> plus a <strong>60-minute strategy call</strong>.</p>
       <p>Set that against the alternative: committing to a build, a retainer, or a rebrand without knowing which pillar leaks. A diagnostic at <strong>$497–$2,497</strong> tells you whether that investment is necessary at all, which pillars justify it, and what returns to model. Diagnosis before treatment is not a marketing preference. It's basic capital discipline.</p>
-      <h2>Frequently Asked Questions</h2>
+      <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
       <h3>How much does an outdated digital strategy cost a small or medium business per year?</h3>
       <p>The six-figure annual hidden-cost figures circulating in transformation content are <strong>mid-market</strong> benchmarks and overstate the case for smaller firms. For SMBs at <strong>$150K–$2M revenue</strong>, the digital-strategy portion of that leakage is smaller in absolute terms but larger as a share of profit, which is why we measure it monthly. The threshold used in the <strong>Full 360 Audit (USD 2,497)</strong> guarantee, at least <strong>$8,000/month</strong> in identified recoverable revenue, exists because it's a meaningful figure at this scale. That guarantee applies to the Full Audit only, not to the $497 Proof Sprint.</p>
       <h3>What are the signs our digital marketing agency is leaving revenue on the table?</h3>
@@ -354,193 +161,45 @@
       <p>A diagnostic identifies recoverable revenue within <strong>24–48 hours</strong>, then models it. The <strong>three-scenario six-month model</strong> projects conservative, moderate, and aggressive recovery paths from the specific gaps found in your pillars, sequenced by financial return. These are projections rather than promises, actual results depend on execution, market conditions, and which gaps you close first.</p>
       <h3>Are we falling behind competitors because our digital presence is outdated?</h3>
       <p>Likely yes, if competitors are actively testing paid media and refining conversion paths while you can't see their spend or benchmark your own conversion architecture against theirs. Invisibility to competitor data is itself a competitive disadvantage.</p>
-      <h2>Final Thoughts</h2>
+      <h2 id="final-thoughts">Final Thoughts</h2>
       <p>Outdated digital strategy is a <strong>measurable cost</strong>, not a vague condition. Every unexamined pillar leaks revenue every month, and the leak compounds quietly.</p>
       <p>The diagnostic-first approach moves the conversation from fear of investment to clarity about <strong>recoverable dollars</strong>. Owners and decision-makers need a <a href="scored-audit-reports-roi.html">scored report</a>, not reassurance from a party paid to preserve the status quo.</p>
       <p>Know your number. If the <strong>Full 360 Audit (USD 2,497)</strong> does not identify at least <strong>$8,000/month in recoverable revenue</strong>, you get a full refund. That guarantee attaches to the Full Audit specifically; the $497 Proof Sprint is a single-pillar entry point, credited in full toward the Full Audit within 30 days.</p>
-      <h2>About the Author</h2>
-      <p>Stefan Bernius is the founder of Bernius Consulting. He builds diagnosis-led marketing systems for SMBs in luxury real estate, hospitality, and professional services, scoring seven revenue pillars 0–100 and putting a dollar figure on every gap, so the most expensive leak gets fixed first. Google Search Specialist; HubSpot- and n8n-certified.</p>
-    </div>
-  </article>
+      <aside class="win author" aria-labelledby="about-author"><h2 class="win-bar" id="about-author">About the author</h2><div class="au"><canvas class="mark" width="7" height="7" aria-hidden="true"></canvas><p>Stefan Bernius is the founder of Bernius Consulting. He builds diagnosis-led marketing systems for SMBs in luxury real estate, hospitality, and professional services, scoring seven revenue pillars 0–100 and putting a dollar figure on every gap, so the most expensive leak gets fixed first. Google Search Specialist; HubSpot- and n8n-certified.</p></div></aside>
+</article>
+</div>
+<section class="cta-band" id="start" aria-labelledby="cta-title"><div class="wrap"><div class="win cta-win"><div class="win-bar"><span>Next step</span></div><div class="win-in"><span class="chip">Want this done for you?</span><h2 id="cta-title">Get a scored 360° audit of your digital presence — results in 48 hours.</h2><p>Every finding priced in USD, prioritised by impact. No retainer, no fluff.</p><div class="cta-acts"><a class="pbtn" href="https://calendly.com/stefan-bernius/new-meeting">Book a 20-min Gap Call</a><a class="sbtn" href="/#pricing">See audit pricing</a></div></div></div></div></section>
+<section class="sec sec-grid more" aria-labelledby="more-title"><div class="wrap"><div class="sec-head"><p class="kicker" style="--c:#00E5FF">Keep reading</p><h2 id="more-title">More from Insights</h2></div><div class="cards">
+<a class="card" href="5-conversion-gaps-draining-revenue.html" style="--c:#C6FF3D"><span class="win-bar"><span>Revenue Leaks</span></span><span class="strip" aria-hidden="true"></span><div class="in"><span class="meta">8 min read</span><h3>5 Conversion Gaps That Are Silently Draining Your Revenue</h3><span class="go">Read the guide →</span></div></a>
+<a class="card" href="search-visibility-revenue-problem.html" style="--c:#C6FF3D"><span class="win-bar"><span>Revenue Leaks</span></span><span class="strip" aria-hidden="true"></span><div class="in"><span class="meta">10 min read</span><h3>Why Search Visibility Is a Revenue Problem, Not Just a Vanity Metric</h3><span class="go">Read the guide →</span></div></a>
+<a class="card" href="digital-presence-audit-revenue-leaks-worth.html" style="--c:#7C5CFF"><span class="win-bar"><span>Audits + ROI</span></span><span class="strip" aria-hidden="true"></span><div class="in"><span class="meta">9 min read</span><h3>Digital Marketing Audit: What It Reveals About Your Revenue Leaks</h3><span class="go">Read the guide →</span></div></a>
+</div></div></section>
+</main>
 
-  <!-- ── CTA BAND ── -->
-  <section class="py-24" style="background-color:#002349;">
-    <div class="mx-auto max-w-4xl px-6 text-center">
-      <p class="mb-4 type-eyebrow" style="color:#E7C874;">Want this done for you?</p>
-      <h2 class="type-h2 text-white">Get a scored 360° audit of your digital presence — results in 48 hours.</h2>
-      <p class="mx-auto mt-5 max-w-xl type-body" style="color:rgba(255,255,255,0.72);">Every finding priced in USD, prioritised by impact. No retainer, no fluff.</p>
-      <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <a href="../index.html#quiz" class="inline-flex items-center rounded-lg px-8 py-4 text-sm font-bold transition-opacity hover:opacity-90" style="background: linear-gradient(135deg, #BC9042, #E7C874); color:#002349;">
-          Score My Presence — Free
-          <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-        </a>
-        <a href="../index.html#booking" class="inline-flex items-center rounded-lg border px-8 py-4 text-sm font-semibold transition-colors hover:bg-white/5" style="border-color:rgba(255,255,255,0.35); color:#fff;">
-          Book a Free Gap Call
-        </a>
-      </div>
-    </div>
-  </section>
+<div class="mbar" id="mbar" aria-hidden="true"><a class="pbtn" href="https://calendly.com/stefan-bernius/new-meeting" tabindex="-1">Book a 20-min Gap Call</a></div>
 
-  <!-- ── RELATED READING ── -->
-  <section class="py-20 bg-gray-50">
-    <div class="mx-auto max-w-6xl px-6">
-      <p class="mb-3 type-eyebrow" style="color:#7A5C1E;">Keep Reading</p>
-      <h2 class="mb-10 type-h2" style="color:#002349;">More from Insights</h2>
-      <div class="grid gap-8 md:grid-cols-3">
-        <a href="5-conversion-gaps-draining-revenue.html" class="rel-card flex flex-col rounded-2xl border border-gray-200 bg-white p-7">
-          <div class="mb-3 type-eyebrow" style="color:#7A5C1E;">Revenue Leaks</div>
-          <h3 class="type-h3" style="color:#002349; font-size:1.0625rem;">5 Conversion Gaps That Are Silently Draining Your Revenue</h3>
-          <span class="mt-5 inline-flex items-center type-label" style="color:#7A5C1E;">Read article <svg class="ml-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></span>
-        </a>
-        <a href="search-visibility-revenue-problem.html" class="rel-card flex flex-col rounded-2xl border border-gray-200 bg-white p-7">
-          <div class="mb-3 type-eyebrow" style="color:#7A5C1E;">Revenue Leaks</div>
-          <h3 class="type-h3" style="color:#002349; font-size:1.0625rem;">Why Search Visibility Is a Revenue Problem, Not Just a Vanity Metric</h3>
-          <span class="mt-5 inline-flex items-center type-label" style="color:#7A5C1E;">Read article <svg class="ml-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></span>
-        </a>
-        <a href="digital-presence-audit-revenue-leaks-worth.html" class="rel-card flex flex-col rounded-2xl border border-gray-200 bg-white p-7">
-          <div class="mb-3 type-eyebrow" style="color:#7A5C1E;">Audits &amp; ROI</div>
-          <h3 class="type-h3" style="color:#002349; font-size:1.0625rem;">Digital Marketing Audit: What It Reveals About Your Revenue Leaks</h3>
-          <span class="mt-5 inline-flex items-center type-label" style="color:#7A5C1E;">Read article <svg class="ml-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── FOOTER ── -->
-  <footer class="border-t border-gray-100 py-14" style="background:#fafafa;">
-    <div class="mx-auto max-w-6xl px-6">
-      <div class="mb-8 flex flex-col items-center gap-6 md:flex-row md:justify-between">
-        <a href="../index.html" class="flex items-center gap-2">
-          <span class="text-lg font-black tracking-tight" style="color:#002349;">BERNIUS</span>
-          <span class="text-xs font-bold tracking-widest uppercase text-gray-500">Consulting</span>
-        </a>
-        <nav class="flex flex-wrap justify-center gap-5 type-eyebrow text-gray-500">
-          <a href="../index.html#faq" class="hover:text-gray-600">FAQ</a>
-          <a href="./" class="hover:text-gray-600">Insights</a>
-          <a href="../content-engine/" class="hover:text-gray-600">Content Engine</a>
-          <a href="../index.html#booking" class="hover:text-gray-600">Book a Call</a>
-        </nav>
-        <div class="flex items-center gap-4 text-gray-500">
-          <a href="https://www.linkedin.com/company/bernius-consulting" target="_blank" rel="noopener" aria-label="LinkedIn" class="social-link hover:text-gray-600">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-          <a href="https://wa.me/527771080143" target="_blank" rel="noopener" aria-label="WhatsApp" class="social-link hover:text-gray-600">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="border-t border-gray-200 pt-6 flex flex-col items-center gap-3 md:flex-row md:justify-between">
-        <p class="text-xs text-gray-500">© 2026 Bernius Consulting. All rights reserved. · <a href="/privacy" class="hover:text-gray-600">Privacy Policy</a> · <a href="/email-policy" class="hover:text-gray-600">Email Policy</a></p>
-        <p class="text-xs text-gray-500">Cholula 142, Hipódromo, Cuauhtémoc, 06100 Ciudad de México, CDMX, Mexico</p>
-        <div class="flex flex-wrap justify-center gap-4 text-xs text-gray-500">
-          <span>HubSpot Certified</span>
-          <span>·</span>
-          <span>n8n Certified</span>
-          <span>·</span>
-          <span>All prices USD</span>
-          <span>·</span>
-          <span>Payment via Stripe or PayPal</span>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <a href="https://calendly.com/stefan-bernius/video-call" target="_blank" rel="noopener"
-     id="floating-cta"
-     class="fixed bottom-6 right-6 z-50 hidden items-center gap-2 rounded-lg px-6 py-3 text-sm font-bold shadow-xl transition-all hover:opacity-90"
-     style="background: linear-gradient(135deg, #BC9042, #E7C874); color:#002349;">
-    Book a Call <svg class="ml-1 inline-block h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
-  </a>
-
-  <script>
-    // ── Floating CTA ──
-    const btn = document.getElementById('floating-cta');
-    let btnShown = false;
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 400) {
-        btn.classList.remove('hidden');
-        btn.classList.add('inline-flex');
-        if (!btnShown) {
-          btnShown = true;
-          btn.classList.add('pulse-once');
-          btn.addEventListener('animationend', () => btn.classList.remove('pulse-once'), { once: true });
-        }
-      } else {
-        btn.classList.add('hidden');
-        btn.classList.remove('inline-flex');
-      }
-    });
-
-    // ── Scroll reveal ──
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelectorAll('section, .rel-card').forEach((el) => {
-      if (reducedMotion) { el.classList.add('reveal', 'visible'); return; }
-      el.classList.add('reveal');
-    });
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
-    }, { threshold: 0.08 });
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-    // ── Wrap tables for horizontal scroll on mobile ──
-    document.querySelectorAll('.article-table').forEach(t => {
-      const wrap = document.createElement('div');
-      wrap.className = 'table-wrap';
-      t.parentNode.insertBefore(wrap, t);
-      wrap.appendChild(t);
-    });
-
-    // ── Mobile nav ──
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    menuBtn.addEventListener('click', () => {
-      const isOpen = mobileMenu.classList.toggle('open');
-      menuBtn.classList.toggle('open', isOpen);
-      menuBtn.setAttribute('aria-expanded', isOpen);
-    });
-    document.querySelectorAll('.mobile-nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.remove('open');
-        menuBtn.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-
-    // ── Scrolled nav shadow ──
-    const header = document.querySelector('header');
-    window.addEventListener('scroll', () => {
-      header.classList.toggle('scrolled', window.scrollY > 10);
-    });
-  </script>
-
-  <!-- Cookie banner -->
-  <div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#002349;color:#fff;padding:16px 24px;">
-    <div style="max-width:1152px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;">
-      <p style="margin:0;font-size:13px;line-height:1.5;flex:1;min-width:240px;">
-        We use cookies to analyse site traffic and improve your experience. By continuing, you agree to our use of cookies.
-      </p>
-      <div style="display:flex;gap:10px;flex-shrink:0;">
-        <button id="cookie-accept" style="background:linear-gradient(135deg,#BC9042,#E7C874);color:#002349;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;">Accept</button>
-        <button id="cookie-decline" style="background:transparent;color:#aaa;border:1px solid #444;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;">Decline</button>
-      </div>
-    </div>
+<footer class="ft">
+  <div class="ft-strip" aria-hidden="true"></div>
+  <div class="ft-in">
+    <a class="ft-brand" href="/"><canvas class="mark" width="7" height="7" aria-hidden="true"></canvas><b>BERNIUS</b><span>Consulting</span></a>
+    <ul class="ft-nav">
+      <li><a href="/#pillars" style="--c:#C6FF3D">Services</a></li><li><a href="/#pricing" style="--c:#00E5FF">Pricing</a></li><li><a href="/#faq" style="--c:#FF3DCB">FAQ</a></li>
+      <li><a href="/insights/" style="--c:#7C5CFF">Insights</a></li><li><a href="/content-engine/" style="--c:#3D6CFF">Content Engine</a></li>
+      <li><a href="https://calendly.com/stefan-bernius/new-meeting" style="--c:#C6FF3D">Book a Gap Call</a></li><li><a href="mailto:stefan@berniusconsulting.com" style="--c:#00E5FF">Email</a></li>
+      <li><a href="https://www.linkedin.com/company/bernius-consulting" target="_blank" rel="noopener" style="--c:#FF3DCB">LinkedIn</a></li><li><a href="https://wa.me/527771080143" target="_blank" rel="noopener" style="--c:#7C5CFF">WhatsApp</a></li>
+    </ul>
   </div>
-  <script>
-    (function() {
-      if (!localStorage.getItem('cookie_consent')) {
-        document.getElementById('cookie-banner').style.display = 'block';
-      }
-      document.getElementById('cookie-accept').addEventListener('click', function() {
-        localStorage.setItem('cookie_consent', 'accepted');
-        document.getElementById('cookie-banner').style.display = 'none';
-      });
-      document.getElementById('cookie-decline').addEventListener('click', function() {
-        localStorage.setItem('cookie_consent', 'declined');
-        document.getElementById('cookie-banner').style.display = 'none';
-      });
-    })();
-  </script>
+  <div class="ft-bot"><span>© 2026 Bernius Consulting. All rights reserved.</span><a href="/privacy">Privacy Policy</a><a href="/email-policy">Email Policy</a><a href="/insights/#newsletter">Newsletter</a>
+    <span>Cholula 142, Hipódromo, Cuauhtémoc, 06100 Ciudad de México, CDMX, Mexico</span><span>HubSpot Certified · n8n Certified · All prices USD · Payment via Stripe or PayPal</span></div>
+</footer>
 
-  <script defer src="../assets/cursor.js"></script>
+<div class="ck" id="cookie-banner" role="region" aria-label="Cookie notice">
+  <div class="ck-in">
+    <p>We use cookies to analyse site traffic and improve your experience. By continuing, you agree to our use of cookies. <a href="/privacy">Privacy Policy</a></p>
+    <div class="ck-b"><button class="ok" id="cookie-accept" type="button">Accept</button><button class="no" id="cookie-decline" type="button">Decline</button></div>
+  </div>
+</div>
+
+<script defer src="article.js?v=1"></script>
 </body>
 </html>
