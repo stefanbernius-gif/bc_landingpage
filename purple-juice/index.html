@@ -39,7 +39,7 @@
           -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
   .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); padding: 28px 0; }
   .strip .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .strip div { border-top: 3px solid var(--violet); padding-top: 12px; }
+  .strip .wrap > div { border-top: 3px solid var(--violet); padding-top: 12px; }
   .strip b { display: block; font: 400 24px/1.2 var(--serif); margin-bottom: 4px; }
   .strip span { font-size: 15px; color: var(--muted); }
   .next { padding: clamp(48px, 7vw, 88px) 0; text-align: center; }
@@ -48,6 +48,11 @@
   .ghost { display: inline-block; border: 1px solid var(--ink); text-decoration: none; font: 600 12px var(--sans); letter-spacing: .28em;
            text-transform: uppercase; padding: 16px 28px; }
   .ghost:hover { background: var(--ink); color: #fff; }
+  .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .ghost.wa { background: #17703c; border-color: #17703c; color: #fff; }
+  .ghost.wa:hover { background: #115a30; border-color: #115a30; }
+  .ghost:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .next p.num { margin: 14px auto 0; font-size: 14px; }
   footer { border-top: 1px solid var(--line); padding: 22px 0; font-size: 13px; color: var(--muted); }
   footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   @media (max-width: 760px) { .strip .wrap { grid-template-columns: 1fr; } h1 br { display: none; } .wide { display: none; } .crumb { font-size: 13px; } .brand { font-size: 11px; letter-spacing: .2em; } }
@@ -84,7 +89,11 @@
   <div class="wrap">
     <h2>Shall we send it together?</h2>
     <p>A 15-minute call is enough to go through it. Your changes and your own video message come next.</p>
-    <a class="ghost" href="https://www.linkedin.com/in/stefan-bernius-785b53355/" target="_blank" rel="noopener">Message Stefan on LinkedIn</a>
+    <div class="ctas">
+      <a class="ghost wa" href="https://wa.me/527771080143?text=Hi%20Stefan%2C%20about%20the%20Purple%20Juice%20Christmas%20card" target="_blank" rel="noopener">WhatsApp Stefan</a>
+      <a class="ghost" href="https://www.linkedin.com/in/stefan-bernius-785b53355/" target="_blank" rel="noopener">Message on LinkedIn</a>
+    </div>
+    <p class="num">WhatsApp +52 777 108 0143</p>
   </div>
 </section>
 </main>
