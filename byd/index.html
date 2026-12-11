@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una tarjeta navideña 3D para agencias BYD — Bernius Consulting</title>
+<meta name="description" content="Demo privado: una tarjeta navideña 3D para agencias BYD en México, con el Ángel de la Independencia en una esfera de nieve. Hecha por Bernius Consulting.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta property="og:title" content="Una tarjeta navideña 3D para tu agencia BYD">
+<meta property="og:description" content="Demo privado: tus modelos, tus cifras, tus enlaces — y el Ángel de la Independencia en una esfera de nieve.">
+<meta property="og:image" content="https://www.berniusconsulting.com/byd/img/card.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink:#111; --muted:#5d5d5d; --line:#e6e2da; --gold-text:#80621a; --paper:#fbfaf7;
+          --blue:#1765c1; --blue-dark:#104f99; --focus:#3fa9ff;
+          --serif: Didot, "Bodoni 72", "Bodoni MT", Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { width: min(1160px, 92vw); margin: 0 auto; }
+  .bar { border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
+  .brand { font: 600 12px var(--sans); letter-spacing: .26em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .brand b { color: var(--gold-text); font-weight: 600; }
+  .crumb { font-size: 14px; color: var(--blue); white-space: nowrap; }
+  .bar a.more { font-size: 14px; color: var(--muted); text-decoration: none; }
+  .bar a.more:hover { color: var(--ink); }
+  .hero { padding: clamp(44px, 7vw, 88px) 0 0; text-align: center; }
+  .pill { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff;
+          background: rgba(17,17,17,.82); padding: 7px 12px; border-radius: 999px; margin: 0 0 20px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 6vw, 72px); line-height: 1.04; margin: 0; }
+  .lead { font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: 38em; margin: 22px auto 32px; }
+  .btn { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font: 600 12px var(--sans);
+         letter-spacing: .28em; text-transform: uppercase; padding: 18px 32px; }
+  .btn:hover, .btn:focus-visible { background: var(--blue-dark); }
+  .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .login { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
+  .login b { color: var(--ink); }
+  .note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .shot { display: block; width: 100%; max-width: 1280px; height: auto; margin: 36px auto 0;
+          -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); padding: 28px 0; }
+  .strip .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .strip .wrap > div { border-top: 3px solid var(--blue); padding-top: 12px; }
+  .strip b { display: block; font: 400 24px/1.2 var(--serif); margin-bottom: 4px; }
+  .strip span { font-size: 15px; color: var(--muted); }
+  .next { padding: clamp(48px, 7vw, 88px) 0; text-align: center; }
+  .next h2 { font: 400 clamp(28px, 3.6vw, 40px)/1.1 var(--serif); margin: 0 0 12px; }
+  .next p { color: var(--muted); max-width: 36em; margin: 0 auto 26px; }
+  .ghost { display: inline-block; border: 1px solid var(--ink); text-decoration: none; font: 600 12px var(--sans); letter-spacing: .28em;
+           text-transform: uppercase; padding: 16px 28px; }
+  .ghost:hover { background: var(--ink); color: #fff; }
+  .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .ghost.wa { background: #17703c; border-color: #17703c; color: #fff; }
+  .ghost.wa:hover { background: #115a30; border-color: #115a30; }
+  .ghost:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .next p.num { margin: 14px auto 0; font-size: 14px; }
+  footer { border-top: 1px solid var(--line); padding: 22px 0; font-size: 13px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .strip .wrap { grid-template-columns: 1fr; } h1 br { display: none; } .wide { display: none; } .crumb { font-size: 13px; } .brand { font-size: 11px; letter-spacing: .2em; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/">Bernius <b>Consulting</b></a>
+    <span class="crumb">Para agencias BYD<span class="wide"> · <a class="more" href="/greetings/#demos">Más tarjetas 3D</a></span></span>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="pill">Demo privado</p>
+    <h1>Una tarjeta navideña <br>que tus clientes van a tocar</h1>
+    <p class="lead">Una tarjeta 3D para tu agencia BYD: los 13 modelos, tus cifras, tus enlaces y el Ángel de la Independencia en una esfera de nieve. Tócalo y se enciende en azul eléctrico.</p>
+    <a class="btn" href="https://xmas3d.srv840520.hstgr.cloud/demo-byd/" target="_blank" rel="noopener">Abrir la tarjeta</a>
+    <p class="login">Usuario: <b>BYD</b> · la contraseña está en mi mensaje.</p>
+    <p class="note">Bernius Consulting no es BYD México. Las fotos de los modelos son de byd.com/mx.</p>
+  </div>
+  <img class="shot" src="img/card.jpg" width="1280" height="670" alt="La tarjeta 3D: una esfera navideña azul plateado, el Ángel de la Independencia en una esfera de nieve y una esfera con la foto de un BYD Dolphin Mini.">
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <div><b>Celular y computadora</b><span>Nada que descargar. Un solo enlace para toda tu lista de clientes.</span></div>
+    <div><b>Tus botones</b><span>Prueba de manejo, ofertas y tu agencia. Con tu nombre y tu video de saludo.</span></div>
+    <div><b>Lista antes del 24</b><span>Si dices que sí antes del jueves 17 de diciembre, sale el lunes 21.</span></div>
+  </div>
+</section>
+
+<section class="next">
+  <div class="wrap">
+    <h2>¿La enviamos juntos?</h2>
+    <p>Una llamada de 15 minutos es suficiente para revisarla. Después ponemos tu nombre, tus enlaces y tu propio video.</p>
+    <div class="ctas">
+      <a class="ghost wa" href="https://wa.me/527771080143?text=Hola%20Stefan%2C%20sobre%20la%20tarjeta%20navide%C3%B1a%203D%20para%20BYD" target="_blank" rel="noopener">WhatsApp a Stefan</a>
+      <a class="ghost" href="https://www.linkedin.com/in/stefan-bernius-785b53355/" target="_blank" rel="noopener">Mensaje en LinkedIn</a>
+    </div>
+    <p class="num">WhatsApp +52 777 108 0143</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Bernius Consulting · San Miguel de Allende, México</span><span><a href="/privacy.html">Privacidad</a></span></div>
+</footer>
+</body>
+</html>

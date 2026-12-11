@@ -3,5 +3,6 @@ Allow: /
 Disallow: /report/
 Disallow: /bill-barroso/
 Disallow: /purple-juice/
+Disallow: /byd/
 Disallow: /realtor-demo/
 Sitemap: https://www.berniusconsulting.com/sitemap.xml
