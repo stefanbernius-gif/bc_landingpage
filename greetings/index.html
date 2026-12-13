@@ -42,13 +42,34 @@
   .bar .btn { padding: 11px 18px; font-size: 11px; color: var(--gold-soft); }
 
   /* hero */
-  .hero { padding: clamp(48px, 7vw, 96px) 0 0; text-align: center; }
-  .hero .lead { margin: 22px auto 34px; }
-  .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  /* full-screen photo hero (2026-12-13): the photoreal render fills the first screen, text sits on a soft dark shade */
+  .hero { position: relative; min-height: calc(100vh - 62px); min-height: calc(100svh - 62px); padding: 0; display: flex; align-items: center;
+          overflow: hidden; background: #07080b; color: #fff; text-align: left; }
+  .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+                  background: linear-gradient(90deg, rgba(5,6,9,.86) 0%, rgba(5,6,9,.62) 32%, rgba(5,6,9,.12) 62%, rgba(5,6,9,0) 100%),
+                              linear-gradient(0deg, rgba(5,6,9,.55) 0%, rgba(5,6,9,0) 30%); }
+  .hero .wrap { position: relative; z-index: 2; padding-top: 56px; padding-bottom: 96px; }
+  .hero .hero-copy { max-width: 640px; }
+  .hero .eyebrow { color: var(--gold-soft); }
+  .hero h1 { color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+  .hero .lead { margin: 22px 0 34px; color: rgba(255,255,255,.86); }
+  .hero .ctas { display: flex; gap: 12px; justify-content: flex-start; flex-wrap: wrap; }
+  .hero .btn { background: var(--gold-soft); color: #111; }
+  .hero .btn:hover { background: #f3d991; color: #000; }
+  .hero .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7); }
+  .hero .btn.ghost:hover { background: #fff; color: #111; }
+  .hero .deadline { color: rgba(255,255,255,.8); }
+  /* phone: the photo fills the first screen with only the title on its lower part; the rest follows below on dark */
+  @media (max-width: 700px) {
+    .hero { display: block; min-height: 0; --ph: calc(100vh - 62px); --ph: calc(100svh - 62px); }
+    .hero-photo { inset: 0 0 auto 0; height: var(--ph); object-position: 72% 50%; }
+    .hero::before { inset: 0 0 auto 0; height: var(--ph);
+                    background: linear-gradient(180deg, rgba(5,6,9,.25) 0%, rgba(5,6,9,0) 30%, rgba(5,6,9,.55) 62%, #07080b 100%); }
+    .hero .wrap { padding-top: calc(var(--ph) - 250px); padding-bottom: 88px; }
+  }
   .deadline { display: inline-flex; gap: 10px; align-items: center; margin-top: 26px; font-size: 14px; color: #444; }
   .deadline i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; box-shadow: 0 0 0 4px rgba(179,18,42,.14); }
-  .hero-img { display: block; width: 100%; max-width: 1400px; margin: 40px auto 0; height: auto;
-              -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 
   /* scroll cue: flashing down arrow at the bottom of the screen while the hero is in view */
   .scroll-cue { position: fixed; z-index: 9; left: 50%; bottom: 22px; width: 48px; height: 48px; margin-left: -24px;
@@ -199,6 +220,53 @@
     .tile-spheres i { padding: 13px 18px; font-size: 12px; letter-spacing: .16em; white-space: nowrap; color: var(--ink); border-color: var(--ink); background: none; }
     .tile-spheres:hover i { background: none; }
   }
+  /* 2026-12-13: the custom-spheres picture goes full width and taller; business tiles in 2 columns on phones */
+  #demos { overflow-x: clip; }
+  .tile-spheres { width: 100vw; margin-left: calc(50% - 50vw); aspect-ratio: auto; height: min(78vh, 52vw); border: 0; }
+  .tile-spheres img { object-position: 50% 50%; }
+  .tile-spheres .cap { left: max(44px, calc(50vw - 580px)); bottom: 40px; }
+  .tile-spheres i { padding: 17px 30px; font-size: 14px; }
+  @media (max-width: 860px) {
+    .tile-spheres { display: block; height: 108vw; max-height: 72vh; }
+    .tile-spheres::after { display: block; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+    .tile-spheres img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-position: 16% 50%; }
+    .tile-spheres .cap { position: absolute; left: 0; right: 0; bottom: 22px; padding: 0 16px; align-items: center; }
+    .tile-spheres i { color: #fff; border-color: rgba(255,255,255,.8); background: rgba(10,12,20,.4); padding: 14px 20px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile { aspect-ratio: 4/5; }
+    .tile .cap { left: 14px; right: 14px; bottom: 14px; gap: 5px; }
+    .tile em { font-size: 11px; letter-spacing: .12em; }
+    .tile strong { font-size: 21px; }
+    .tile i { font-size: 11px; letter-spacing: .1em; padding-top: 8px; margin-top: 2px; }
+    .tile-own strong { font-size: 19px; }
+    .tile-own { grid-column: 1 / -1; aspect-ratio: auto; min-height: 210px; }
+    .tile-own .cap { left: 20px; right: 20px; bottom: 20px; }
+    .tile-own strong { font-size: 26px; }
+    .tile-own .own-sub { font-size: 14px; line-height: 1.45; max-width: 34ch; }
+  }
+  /* 2026-12-13: one really big button in the middle of the custom-spheres picture */
+  .tile-spheres .cap, .tile-spheres:hover .cap { left: 0; right: 0; top: 0; bottom: 0; max-width: none; padding: 0 16px;
+    display: flex; align-items: center; justify-content: center; transform: none; }
+  .tile-spheres::after, .tile-spheres:hover::after { background: radial-gradient(60% 55% at 50% 50%, rgba(0,0,0,.28), rgba(0,0,0,0) 70%); }
+  .tile-spheres i { padding: 36px 80px; font: 600 24px var(--sans); letter-spacing: .2em; background: var(--gold-soft); color: #111;
+    border: 0; box-shadow: 0 18px 50px rgba(0,0,0,.35); transition: transform .4s cubic-bezier(.2,.7,.2,1), background .3s; }
+  .tile-spheres:hover i { background: #f3d991; transform: scale(1.04); }
+  @media (max-width: 860px) {
+    .tile-spheres i { padding: 22px 30px; font-size: 15px; letter-spacing: .14em; white-space: normal; text-align: center; color: #111; background: var(--gold-soft); }
+    .tile-spheres:hover i { background: var(--gold-soft); }
+  }
+  /* 2026-12-13 (later): picture back inside the grid, exactly one card high; small white pill button in the centre.
+     card height = (grid width − gaps) / columns × 5/4 (cards are 4:5) */
+  .tile-spheres { width: auto; margin-left: 0; height: calc((min(1160px, 92vw) - 28px) / 3 * 1.25); max-height: none; }
+  .tile-spheres i { padding: 15px 30px; font: 600 13px var(--sans); letter-spacing: .16em; background: #fff; color: #111;
+    border: 0; border-radius: 999px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .tile-spheres:hover i { background: #fff; transform: scale(1.05); }
+  @media (max-width: 1000px) { .tile-spheres { height: calc((92vw - 14px) / 2 * 1.25); } }
+  @media (max-width: 860px) {
+    .tile-spheres { height: calc((92vw - 10px) / 2 * 1.25); max-height: none; aspect-ratio: auto; }
+    .tile-spheres i { padding: 12px 20px; font-size: 12px; letter-spacing: .12em; white-space: nowrap; background: #fff; color: #111; }
+    .tile-spheres:hover i { background: #fff; }
+  }
 </style>
 </head>
 <body>
@@ -217,7 +285,8 @@
 
 <main>
   <section class="hero">
-    <div class="wrap">
+    <img class="hero-photo" src="img/hero-photo.jpg" srcset="img/hero-photo-1200.jpg 1200w, img/hero-photo.jpg 2400w" sizes="100vw" width="2400" height="1227" fetchpriority="high" alt="Glass snow globes on a dark glossy table: a pink neon percent sign, tropical fish, a gift box, champagne on ice, a disco ball, a red Christmas bauble and a small red robot duck">
+    <div class="wrap"><div class="hero-copy">
       <p class="eyebrow">3D Christmas greetings · 2026</p>
       <h1>A Christmas greeting<br>your clients can play with</h1>
       <p class="lead">Your photos, your team and your logo — inside a 3D scene of glass balls and snow globes. One link for your whole list. They tap, spin and explore. Then they remember you.</p>
@@ -226,8 +295,7 @@
         <a class="btn ghost" href="#order">Request an offer</a>
       </div>
       <p class="deadline"><i></i>Order by December 18 · ready in 48 hours</p>
-    </div>
-    <img class="hero-img" src="img/hero.jpg" width="1600" height="760" alt="3D Christmas greeting: glass balls with hotel photos, a snow globe with a bunny, a red ornament and pine cones">
+    </div></div>
     <a class="scroll-cue" href="#demos" aria-label="Scroll down to the demos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
     <script>(() => { const c = document.querySelector(".scroll-cue"), f = () => c.classList.toggle("gone", scrollY > 120); addEventListener("scroll", f, { passive: true }); f(); })();</script>
   </section>
