@@ -26,6 +26,13 @@
 </head>
 <body>
 <!-- The demo itself runs on the demo server; this page shows it full-screen under berniusconsulting.com. -->
-<iframe src="https://xmas3d.srv840520.hstgr.cloud/demo-spheres/" title="Sphere demo — 3D snow globes" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
+<iframe id="demo" title="Sphere demo — 3D snow globes" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
+<script>
+  // pass ?to=<name> on to the demo, so a shared greeting opens with "Merry Christmas <name>" (the demo cleans the name)
+  (function () {
+    var to = new URLSearchParams(location.search).get("to");
+    document.getElementById("demo").src = "https://xmas3d.srv840520.hstgr.cloud/demo-spheres/" + (to ? "?to=" + encodeURIComponent(to.slice(0, 60)) : "");
+  })();
+</script>
 </body>
 </html>
