@@ -343,8 +343,9 @@
     </div>
 
     <div class="card" style="margin-top:14px">
-      <label>Business logo <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <label>Brand logo <span style="font-weight:400;color:var(--muted)">(optional — else a clean wordmark of your name is made)</span></label>
       <button type="button" class="upbtn" id="logoBtn">✨ Upload logo</button>
+      <p class="hint" style="margin-top:6px">Your Brand logo appears <b>on the welcome screen</b> and as the <b>Logo ball</b> in your garden.</p>
       <input type="file" id="logo" accept="image/*">
       <div class="thumbs" id="logoList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
       <p class="hint" style="margin-top:10px">Your video message goes with your BossSphere — add it in step 2.</p>
@@ -370,8 +371,10 @@
     <div class="rrow"><span class="s">Brand credit</span><b id="rCredit">—</b></div>
     <div class="rrow total"><span>Total</span><span id="rTotal">$0</span></div>
 
-    <h3 style="margin-top:14px">Timeline <span style="font-weight:500;font-size:11px;color:var(--muted)">· order they appear</span></h3>
+    <h3 style="margin-top:14px;display:flex;align-items:center;gap:8px">Timeline <span style="font-weight:500;font-size:11px;color:var(--muted)">· order they appear</span>
+      <button type="button" id="tlToggle" title="Hide or show the timeline" style="margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer">🙈 Hide</button></h3>
     <div class="tl" id="timeline"></div>
+    <p id="tlNote" class="hint" style="margin-top:6px"></p>
 
     <button class="cta" id="nextBtn" disabled>Choose a package first</button>
     <p id="sendWhy" class="hint" style="display:block;text-align:center;margin-top:6px"></p>
@@ -639,8 +642,11 @@ function wireSingleFile(btnId, inputId, listId, setter){
 }
 
 /* ================= Timeline (rail) ================= */
+let tlHidden = false;
+$("tlToggle").onclick = () => { tlHidden = !tlHidden; const tl = $("timeline"); tl.style.display = tlHidden ? "none" : ""; $("tlNote").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "👁 Show" : "🙈 Hide"; };
 function renderTimeline(){
   const tl = $("timeline"); tl.innerHTML = "";
+  $("tlNote").textContent = "";
   if(!state.sel.length){ tl.innerHTML = '<div class="empty2">Nothing yet — pick spheres in steps 2 and 3.</div>'; return; }
   state.sel.forEach((id, i) => {
     const {kind, key, def} = getDef(id);
@@ -661,6 +667,21 @@ function renderTimeline(){
     });
     tl.appendChild(row);
   });
+  /* auto balls the builder always adds (paid gardens): Brand logo ball — and the video message ball when a video is attached */
+  const pk = pack();
+  if(pk && pk.id !== "gift"){
+    const autoRow = (badge, label, right) => {
+      const r = document.createElement("div"); r.className = "tli";
+      r.innerHTML = `<span class="tln" style="background:var(--gold)" title="added automatically">✦</span>
+        <span class="tlb">${label}</span>${right ? `<span class="tlc" style="color:var(--muted)">${right}</span>` : ""}`;
+      tl.appendChild(r);
+    };
+    autoRow("✦", "Brand logo ball", state.logo ? "your logo" : "auto wordmark");
+    if(state.videos["img:boss"]) autoRow("✦", "Video message ball", "BossSphere");
+    $("tlNote").textContent = "✦ Added automatically: your Brand logo appears on the welcome screen and as the Logo ball.";
+  } else if(pk && pk.id === "gift"){
+    $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
+  } else $("tlNote").textContent = "";
 }
 
 /* ================= State → UI ================= */
@@ -881,7 +902,8 @@ ${imgLines}
 Fact spheres:
 ${factLines || "  none"}
 Google Business Profile: ${state.gbp ? state.gbp : "not provided"}
-Logo: ${state.logo ? "yes" : "no"} · Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
+Brand logo: ${state.logo ? "your uploaded logo" : "auto wordmark from your name"} — appears on the welcome screen + as the Logo ball
+Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no"}
 TOTAL: ${p.price ? "$" + p.price : "$0"}
 Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("wa").value : ""}`;
