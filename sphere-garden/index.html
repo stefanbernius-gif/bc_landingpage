@@ -487,7 +487,7 @@ const FACTPICKS = [
   {g:"f", big:"9",     label:"Years of friendship", sub:"through thick and thin"},
 ];
 const IMG = [
-  ["bestie","BestieSphere","The #1 favorite moment — you and your bestie",1],
+  ["bestie","BestieSphere","The #1 favorite moment — you and your bestie",1,"bestie"],
   ["team","TeamSphere","Your team in action — the people who make it happen",6],
   ["boss","BossSphere","The owner's personal video message + favorite moments",3,true],
   ["behind","BehindTheSphere","Behind the scenes: kitchen, workshop, studio",6],
@@ -607,7 +607,7 @@ function renderUrows(){
   const imgs = state.sel.filter(id => id.startsWith("img:"));
   if(!imgs.length){ box.innerHTML = '<p class="empty">Pick a photo sphere above — its upload slot appears here.</p>'; return; }
   imgs.forEach(id => {
-    const {def} = getDef(id), key = def[0], brand = def[1], hint = def[2], max = def[3], hasVideo = !!def[4];
+    const {def} = getDef(id), key = def[0], brand = def[1], hint = def[2], max = def[3], vkind = def[4] || null;
     const files = state.photos[id] || [];
     const row = document.createElement("div"); row.className = "urow" + (key === "bestie" ? " special" : ""); row.dataset.id = id;
     row.innerHTML = `<img class="pic" src="thumbs/img-${key}.jpg" alt="" onerror="this.style.display='none'">
@@ -631,19 +631,57 @@ function renderUrows(){
     row.addEventListener("drop", e => { e.preventDefault(); take(e.dataTransfer.files); });
     drawList(thumbs, files, true);
     cnt.textContent = `${files.length} / ${max} photo${max === 1 ? "" : "s"}`;
-    if(hasVideo){
-      /* BossSphere = the personal video-message sphere: its video slot lives right here */
+    if(vkind){
+      const isBestie = vkind === "bestie";
+      const canRec = isBestie && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
+      /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
-      vwrap.innerHTML = `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
+      vwrap.innerHTML = isBestie
+        ? `<button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span>`
+        : `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
-      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip");
+      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup");
       const showV = () => {
         const v = state.videos[id];
-        vchip.innerHTML = v ? `🎬 ${v.name} <button type="button" class="vx" title="Remove">×</button>` : "";
+        vchip.innerHTML = v ? `${isBestie ? "🎥" : "🎬"} ${v.name} <button type="button" class="vx" title="Remove">×</button>` : "";
         if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; showV(); update(); };
       };
-      vbtn.onclick = () => vinput.click();
+      if (isBestie && canRec) {
+        let rec = null, stream = null, chunks = [];
+        vbtn.onclick = async () => {
+          if (rec && rec.state === "recording") { rec.stop(); return; }
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+            chunks = [];
+            let mime = "";
+            for (const m of ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]) {
+              if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { mime = m; break; }
+            }
+            rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+            rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+            rec.onstop = () => {
+              const type = ((rec && rec.mimeType) || mime || "video/webm").split(";")[0];
+              const ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+              const blob = new Blob(chunks, { type });
+              if (blob.size) state.videos[id] = new File([blob], "bestie-video." + ext, { type });
+              if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+              vbtn.textContent = "⏺ Record again (replaces your video)";
+              showV(); update();
+            };
+            rec.start();
+            vbtn.textContent = "⏹ Stop recording (max 30 s) — recording…";
+            setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
+          } catch(err) {
+            state.videos[id] = null;
+            showToast("Camera not available — use “⬆ Upload video” instead.");
+            showV(); update();
+          }
+        };
+        vup.onclick = () => vinput.click();
+      } else {
+        vbtn.onclick = () => vinput.click();
+      }
       vinput.onchange = () => { state.videos[id] = vinput.files[0] || null; showV(); update(); };
       ["dragover","dragenter"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.add("over"); }));
       ["dragleave","drop"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.remove("over"); }));
@@ -711,18 +749,20 @@ function renderTimeline(){
   });
   /* only Business Garden gets the Brand logo ball (+ the video message ball when a BossSphere video is attached) */
   const pk = pack();
+  const autoRow = (label, right) => {
+    const r = document.createElement("div"); r.className = "tli";
+    r.innerHTML = `<span class="tln" style="background:var(--gold)" title="added automatically">✦</span>
+      <span class="tlb">${label}</span>${right ? `<span class="tlc" style="color:var(--muted)">${right}</span>` : ""}`;
+    tl.appendChild(r);
+  };
   if(pk && pk.id === "business"){
-    const autoRow = (badge, label, right) => {
-      const r = document.createElement("div"); r.className = "tli";
-      r.innerHTML = `<span class="tln" style="background:var(--gold)" title="added automatically">✦</span>
-        <span class="tlb">${label}</span>${right ? `<span class="tlc" style="color:var(--muted)">${right}</span>` : ""}`;
-      tl.appendChild(r);
-    };
-    if(state.videos["img:boss"]) autoRow("✦", "Video message ball", "BossSphere");
+    if(state.videos["img:boss"]) autoRow("Video message ball", "BossSphere");
     $("tlNote").textContent = "✦ The Brand logo ball is included automatically — move it with ◀ ▶ to any position. Your logo also appears on the welcome screen.";
   } else if(pk && pk.id === "personal"){
+    if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
     $("tlNote").textContent = "🔒 Brand logo on the welcome screen + Brand logo ball: Business Garden only.";
   } else if(pk && pk.id === "gift"){
+    if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
     $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
   } else $("tlNote").textContent = "";
 }
@@ -1000,6 +1040,7 @@ ${factLines || "  none"}
 Google Business Profile: ${state.gbp ? state.gbp : "not provided"}
 ${logoLine}
 Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
+Bestie video message (▶ ball at the end): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no"}
 TOTAL: ${p.price ? "$" + p.price : "$0"}
 Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("wa").value : ""}`;
@@ -1063,6 +1104,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
         ig: ($("ig") ? $("ig").value : ""), site: ($("site") ? $("site").value : ""), package: p.id, items }));
       if(state.logo) fd.append("logo", state.logo, state.logo.name || "logo.png");
       if(state.videos["img:boss"]) fd.append("video", state.videos["img:boss"], state.videos["img:boss"].name || "video.mp4");
+      if(state.videos["img:bestie"] && p.id !== "business") fd.append("bv", state.videos["img:bestie"], state.videos["img:bestie"].name || "bestie.mp4");
       const r = await fetch(BUILD_ENDPOINT, { method: "POST", body: fd });
       const j = await r.json();
       if(j.ok){
