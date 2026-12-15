@@ -569,6 +569,44 @@ let toastT = null;
 function showToast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
 
+/* video preview popup overlay (builder): play a recorded/uploaded video in a styled popup window */
+function sgVidCss(){
+  if($("sgVidCss")) return;
+  const st = document.createElement("style"); st.id = "sgVidCss";
+  st.textContent = `.vpop{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(10,14,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+.vpopcard{position:relative;background:#14181a;border-radius:18px;padding:14px;max-width:min(560px,94vw);width:100%;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.vpopcard video{width:100%;max-height:70vh;display:block;border-radius:12px;background:#000}
+.vpopx{position:absolute;right:10px;top:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:36px;cursor:pointer;padding:0}
+.vpoprow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.vpoprow button{border-radius:10px;padding:11px 18px;font:700 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;border:1px solid #3a4144;background:#22282b;color:#fff}
+.vpoprow button.primary{background:#c9a13c;color:#1e1606;border-color:#c9a13c}`;
+  document.head.appendChild(st);
+}
+function sgVideoPopup(file, opts = {}){
+  sgVidCss();
+  const ov = document.createElement("div"); ov.className = "vpop";
+  ov.innerHTML = `<div class="vpopcard" role="dialog" aria-modal="true"><button type="button" class="vpopx" aria-label="Close">×</button><video playsinline controls></video><div class="vpoprow"></div></div>`;
+  const url = URL.createObjectURL(file), v = ov.querySelector("video"), row = ov.querySelector(".vpoprow");
+  v.src = url;
+  const close = () => { try { v.pause(); } catch(e){} URL.revokeObjectURL(url); ov.remove(); };
+  if (opts.confirm) {
+    const use = document.createElement("button"); use.type = "button"; use.className = "primary"; use.textContent = opts.confirmLabel || "✓ Use this video";
+    use.onclick = () => { close(); opts.onConfirm && opts.onConfirm(file); };
+    const again = document.createElement("button"); again.type = "button"; again.textContent = opts.retryLabel || "↺ Record again";
+    again.onclick = () => { close(); opts.onRetry && opts.onRetry(); };
+    row.appendChild(use); row.appendChild(again);
+    ov.querySelector(".vpopx").onclick = () => { close(); opts.onDiscard && opts.onDiscard(); };
+  } else {
+    const cl = document.createElement("button"); cl.type = "button"; cl.className = "primary"; cl.textContent = "Close";
+    cl.onclick = close; row.appendChild(cl);
+    ov.querySelector(".vpopx").onclick = close;
+  }
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  document.body.appendChild(ov);
+  v.play().catch(() => {});
+  return ov;
+}
+
 /* ================= Sphere cards ================= */
 function sphereCard(kind, d){
   const id = kind + ":" + d[0];
@@ -633,28 +671,29 @@ function renderUrows(){
     if(vkind){
       const isBestie = vkind === "bestie";
       const canRec = isBestie && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
-      /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload */
+      /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload, then preview in a popup before confirming */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
       vwrap.innerHTML = isBestie
-        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><video class="vprev" playsinline muted style="display:none;width:min(260px,100%);max-height:200px;border-radius:12px;margin-top:8px;background:#000"></video>`
+        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><div class="vprev" style="display:none;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#faf7f2;font-weight:700;font-size:13px"><span style="width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none">▶</span><span class="vpname"></span><span style="margin-left:auto;color:var(--muted);font-weight:600">Preview</span></div>`
         : `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
-      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev");
-      let vurl = null, rec = null, stream = null, chunks = [], recTick = null;
-      const clearPrev = () => {
-        if (vurl) { URL.revokeObjectURL(vurl); vurl = null; }
-        if (vprev) { vprev.pause(); vprev.srcObject = null; vprev.removeAttribute("src"); vprev.controls = false; vprev.style.display = "none"; }
-      };
-      const showPrevFile = f => {
-        if (!vprev) return;
-        clearPrev(); vurl = URL.createObjectURL(f);
-        vprev.src = vurl; vprev.muted = true; vprev.controls = true; vprev.style.display = "block";
-      };
+      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev"), vpname = vwrap.querySelector(".vpname");
+      let rec = null, stream = null, chunks = [], recTick = null;
+      const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
       const showV = () => {
         const v = state.videos[id];
-        vchip.innerHTML = v ? `${isBestie ? "🎥" : "🎬"} ${v.name} <button type="button" class="vx" title="Remove">×</button>` : "";
-        if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } clearPrev(); showV(); update(); };
+        vchip.innerHTML = v ? `<button type="button" class="vx" title="Remove">×</button>` : "";
+        if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; stopStream(); showV(); update(); };
+        if (vprev) { vprev.style.display = v ? "flex" : "none"; if (v) vpname.textContent = (v.name || "video") + " — tap to preview"; }
+      };
+      const confirmVideo = (file, retryLabel) => {
+        sgVideoPopup(file, {
+          confirm: true, retryLabel: retryLabel || (canRec ? "↺ Record again" : "Choose another video"),
+          onConfirm: f => { state.videos[id] = f; showV(); update(); },
+          onRetry: () => { if (canRec) vbtn.onclick(); else { vinput.value = ""; vinput.click(); } },
+          onDiscard: () => { showV(); update(); }
+        });
       };
       if (isBestie && canRec) {
         vbtn.onclick = async () => {
@@ -666,8 +705,6 @@ function renderUrows(){
             for (const m of ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]) {
               if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { mime = m; break; }
             }
-            // live camera preview so the sender sees themselves recording
-            if (vprev) { clearPrev(); vprev.srcObject = stream; vprev.muted = true; vprev.controls = false; vprev.style.display = "block"; vprev.play().catch(() => {}); }
             rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
             rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
             rec.onstop = () => {
@@ -675,13 +712,10 @@ function renderUrows(){
               const type = ((rec && rec.mimeType) || mime || "video/webm").split(";")[0];
               const ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
               const blob = new Blob(chunks, { type });
-              if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
-              if (blob.size) {
-                const file = new File([blob], "bestie-video." + ext, { type });
-                state.videos[id] = file;
-                showPrevFile(file);                       // playback preview of the recording
-              } else clearPrev();
+              stopStream();
               vbtn.textContent = "⏺ Record again (replaces your video)";
+              if (blob.size) confirmVideo(new File([blob], "bestie-video." + ext, { type }), "↺ Record again");
+              else showToast("Nothing was recorded — please try again.");
               showV(); update();
             };
             rec.start();
@@ -690,8 +724,7 @@ function renderUrows(){
             recTick = setInterval(() => { vbtn.textContent = `⏹ Stop recording · ${Math.floor((Date.now() - t0) / 1000)} s (max 30 s)`; }, 500);
             setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
           } catch(err) {
-            state.videos[id] = null; clearPrev();
-            showToast("Camera not available — use “⬆ Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
+            stopStream(); showToast("Camera not available — use “⬆ Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
             showV(); update();
           }
         };
@@ -699,10 +732,18 @@ function renderUrows(){
       } else {
         vbtn.onclick = () => vinput.click();
       }
-      vinput.onchange = () => { state.videos[id] = vinput.files[0] || null; if (state.videos[id] && vprev) showPrevFile(state.videos[id]); showV(); update(); };
+      if (isBestie && vprev) vprev.onclick = () => { if (state.videos[id]) sgVideoPopup(state.videos[id], { confirm: false }); };
+      vinput.onchange = () => {
+        const f = vinput.files[0] || null;
+        if (f && isBestie) { confirmVideo(f, canRec ? "↺ Record again" : "Choose another video"); }
+        else { state.videos[id] = f; showV(); update(); }
+      };
       ["dragover","dragenter"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.add("over"); }));
       ["dragleave","drop"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.remove("over"); }));
-      vwrap.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f && f.type.startsWith("video/")){ state.videos[id] = f; if (vprev) showPrevFile(f); showV(); update(); } });
+      vwrap.addEventListener("drop", e => {
+        const f = e.dataTransfer.files[0];
+        if(f && f.type.startsWith("video/")){ if (isBestie) confirmVideo(f, canRec ? "↺ Record again" : "Choose another video"); else { state.videos[id] = f; showV(); update(); } }
+      });
       showV();
       row.appendChild(vwrap);
     }
