@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 840" preserveAspectRatio="xMidYMax slice">
+<!-- Sphere Garden hero, flat Christmas style. Same layout as the 3D screenshot:
+     Merry Xmas globe (left), % neon globe with alebrije (big), red ornament, pinata globe (right). -->
+<defs>
+  <clipPath id="cl"><circle cx="150" cy="470" r="165"/></clipPath>
+  <clipPath id="cb"><circle cx="600" cy="560" r="500"/></clipPath>
+  <clipPath id="ci"><circle cx="565" cy="440" r="190"/></clipPath>
+  <clipPath id="cr"><circle cx="1630" cy="490" r="330"/></clipPath>
+  <clipPath id="co"><circle cx="1000" cy="415" r="262"/></clipPath>
+</defs>
+
+<!-- backdrop -->
+<rect width="2000" height="840" fill="#f4eee2"/>
+<rect y="600" width="2000" height="240" fill="#e9e0cf"/>
+
+<!-- far snow -->
+<g fill="#ffffff">
+  <circle cx="60" cy="90" r="5"/><circle cx="260" cy="40" r="4"/><circle cx="1140" cy="60" r="5"/>
+  <circle cx="1300" cy="140" r="4"/><circle cx="1480" cy="70" r="6"/><circle cx="1760" cy="120" r="5"/>
+  <circle cx="1920" cy="60" r="4"/><circle cx="1880" cy="250" r="5"/><circle cx="1270" cy="330" r="4"/>
+  <circle cx="1350" cy="600" r="5"/><circle cx="1290" cy="700" r="4"/><circle cx="380" cy="150" r="4"/>
+</g>
+
+<!-- big globe glass, drawn early so the red ornament stays crisp red -->
+<circle cx="600" cy="560" r="500" fill="#ffffff" opacity=".5"/>
+
+<!-- pine branch behind, between ornament and right globe -->
+<g fill="#1e6b3c">
+  <rect x="1200" y="548" width="320" height="16" rx="8"/>
+  <polygon points="1210,556 1240,512 1262,556"/><polygon points="1250,556 1282,500 1306,556"/>
+  <polygon points="1296,556 1330,506 1352,556"/><polygon points="1342,556 1372,514 1396,556"/>
+  <polygon points="1388,556 1420,504 1442,556"/><polygon points="1430,556 1460,518 1484,556"/>
+</g>
+
+<!-- little walker legs behind the ornament -->
+<g>
+  <rect x="1122" y="610" width="22" height="60" fill="#12321f"/><rect x="1196" y="610" width="22" height="60" fill="#12321f"/>
+  <rect x="1108" y="664" width="50" height="22" rx="5" fill="#f2c14e"/><rect x="1182" y="664" width="50" height="22" rx="5" fill="#f2c14e"/>
+  <rect x="1108" y="678" width="50" height="8" fill="#c8282e"/><rect x="1182" y="678" width="50" height="8" fill="#c8282e"/>
+</g>
+
+<!-- ===== right globe: pinata ===== -->
+<g clip-path="url(#cr)">
+  <circle cx="1630" cy="490" r="330" fill="#e2eee4"/>
+  <!-- pine cone behind -->
+  <g fill="#7a4a2a">
+    <ellipse cx="1700" cy="500" rx="190" ry="110"/>
+  </g>
+  <g fill="#5e3820">
+    <ellipse cx="1560" cy="470" rx="34" ry="22"/><ellipse cx="1630" cy="440" rx="34" ry="22"/><ellipse cx="1710" cy="430" rx="34" ry="22"/>
+    <ellipse cx="1790" cy="455" rx="34" ry="22"/><ellipse cx="1590" cy="525" rx="34" ry="22"/><ellipse cx="1670" cy="505" rx="34" ry="22"/>
+    <ellipse cx="1750" cy="500" rx="34" ry="22"/><ellipse cx="1830" cy="520" rx="30" ry="20"/>
+  </g>
+  <!-- spot beams -->
+  <polygon points="1470,580 1545,400 1600,420" fill="#f2c14e" opacity=".45"/>
+  <polygon points="1595,620 1570,420 1660,420" fill="#9fd3c7" opacity=".7"/>
+  <polygon points="1790,600 1650,410 1700,395" fill="#c8282e" opacity=".35"/>
+  <!-- hanging string -->
+  <rect x="1617" y="210" width="6" height="110" fill="#b8902e"/>
+  <rect x="1606" y="196" width="28" height="16" rx="3" fill="#f2c14e"/>
+  <!-- cones -->
+  <polygon points="1585,365 1462,345 1560,410" fill="#c8282e"/>
+  <polygon points="1660,360 1720,345 1690,410" fill="#1e6b3c"/>
+  <polygon points="1700,395 1800,400 1690,430" fill="#7cc4b4"/>
+  <polygon points="1560,400 1500,410 1580,440" fill="#8d6cc4"/>
+  <!-- tassels -->
+  <g fill="#f2c14e"><polygon points="1462,345 1456,372 1468,372"/><polygon points="1800,400 1794,426 1806,426"/></g>
+  <g fill="#c8282e"><polygon points="1500,410 1494,434 1506,434"/><polygon points="1720,345 1714,368 1726,368"/></g>
+  <!-- striped body -->
+  <clipPath id="cp"><circle cx="1625" cy="380" r="72"/></clipPath>
+  <g clip-path="url(#cp)">
+    <rect x="1540" y="300" width="170" height="20" fill="#f2c14e"/><rect x="1540" y="320" width="170" height="20" fill="#e98a3a"/>
+    <rect x="1540" y="340" width="170" height="20" fill="#c8282e"/><rect x="1540" y="360" width="170" height="20" fill="#1e6b3c"/>
+    <rect x="1540" y="380" width="170" height="20" fill="#7cc4b4"/><rect x="1540" y="400" width="170" height="20" fill="#8d6cc4"/>
+    <rect x="1540" y="420" width="170" height="40" fill="#e2508a"/>
+  </g>
+  <polygon points="1650,350 1712,322 1675,392" fill="#1e6b3c"/>
+  <!-- snow base -->
+  <path d="M1300,600 L1960,600 L1960,840 L1300,840 Z" fill="#efe8da"/>
+  <ellipse cx="1630" cy="600" rx="330" ry="58" fill="#fffdf8"/>
+  <g fill="#e9e0cf">
+    <ellipse cx="1400" cy="588" rx="40" ry="11"/><ellipse cx="1560" cy="575" rx="38" ry="10"/>
+    <ellipse cx="1740" cy="590" rx="34" ry="10"/><ellipse cx="1880" cy="620" rx="44" ry="12"/>
+    <ellipse cx="1580" cy="640" rx="40" ry="11"/><ellipse cx="1830" cy="645" rx="60" ry="14"/>
+  </g>
+  <!-- spotlights -->
+  <g fill="#12321f">
+    <rect x="1446" y="566" width="40" height="26" rx="6" transform="rotate(-25 1466 579)"/>
+    <rect x="1572" y="604" width="44" height="34" rx="4"/>
+    <rect x="1774" y="580" width="40" height="26" rx="6" transform="rotate(25 1794 593)"/>
+  </g>
+  <circle cx="1480" cy="568" r="7" fill="#f2c14e"/><circle cx="1594" cy="604" r="7" fill="#7cc4b4"/><circle cx="1782" cy="582" r="7" fill="#e2508a"/>
+  <!-- inner snow -->
+  <g fill="#ffffff"><circle cx="1480" cy="300" r="5"/><circle cx="1730" cy="240" r="4"/><circle cx="1830" cy="300" r="5"/>
+    <circle cx="1420" cy="440" r="4"/><circle cx="1880" cy="420" r="5"/><circle cx="1700" cy="540" r="4"/></g>
+</g>
+<!-- glass highlight right -->
+<path d="M1360,360 A300,300 0 0 1 1520,210" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+<path d="M1800,230 A300,300 0 0 1 1880,300" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+
+<!-- ===== red ornament ===== -->
+<g>
+  <rect x="997" y="0" width="6" height="60" fill="#b8902e"/>
+  <circle cx="1000" cy="68" r="22" fill="none" stroke="#f2c14e" stroke-width="9"/>
+  <path d="M948,92 L1052,92 L1066,152 L934,152 Z" fill="#f2c14e"/>
+  <g fill="#d9a93a"><rect x="962" y="92" width="10" height="60"/><rect x="996" y="92" width="10" height="60"/><rect x="1030" y="92" width="10" height="60"/></g>
+  <circle cx="1000" cy="415" r="262" fill="#c8282e"/>
+  <g clip-path="url(#co)">
+    <circle cx="1090" cy="470" r="262" fill="#a81f25"/>
+    <circle cx="1040" cy="440" r="240" fill="#c8282e"/>
+  </g>
+  <ellipse cx="880" cy="300" rx="36" ry="62" fill="#ffffff" opacity=".85" transform="rotate(35 880 300)"/>
+  <ellipse cx="1150" cy="300" rx="16" ry="40" fill="#ffffff" opacity=".6" transform="rotate(-30 1150 300)"/>
+  <g fill="#ffffff"><circle cx="860" cy="480" r="4"/><circle cx="930" cy="560" r="5"/><circle cx="1040" cy="520" r="4"/><circle cx="960" cy="420" r="4"/></g>
+</g>
+
+<!-- ===== left globe: Merry Xmas ===== -->
+<g clip-path="url(#cl)">
+  <circle cx="150" cy="470" r="165" fill="#e2eee4"/>
+  <path d="M-20,520 L330,520 L330,700 L-20,700 Z" fill="#efe8da"/>
+  <ellipse cx="150" cy="520" rx="170" ry="30" fill="#fffdf8"/>
+  <!-- seaweed + fish -->
+  <g fill="#1e6b3c"><rect x="118" y="470" width="12" height="60" rx="6"/><rect x="140" y="485" width="10" height="45" rx="5"/></g>
+  <ellipse cx="170" cy="520" rx="36" ry="16" fill="#8d6cc4"/>
+  <ellipse cx="60" cy="505" rx="30" ry="12" fill="#e2508a"/>
+  <!-- sign -->
+  <rect x="78" y="388" width="160" height="78" rx="8" fill="#12321f"/>
+  <rect x="86" y="396" width="144" height="62" rx="5" fill="none" stroke="#7cc4b4" stroke-width="3"/>
+  <text x="158" y="424" font-family="Georgia,serif" font-style="italic" font-size="24" fill="#e2508a" text-anchor="middle">Merry</text>
+  <text x="158" y="450" font-family="Georgia,serif" font-style="italic" font-size="24" fill="#7cc4b4" text-anchor="middle">Xmas</text>
+  <polygon points="222,402 225,410 233,410 227,415 229,423 222,418 215,423 217,415 211,410 219,410" fill="#f2c14e"/>
+  <!-- clownfish -->
+  <ellipse cx="100" cy="458" rx="30" ry="20" fill="#e98a3a"/>
+  <rect x="92" y="440" width="8" height="36" fill="#ffffff"/>
+  <polygon points="72,458 52,444 52,472" fill="#e98a3a"/>
+  <circle cx="116" cy="453" r="4" fill="#12321f"/>
+  <g fill="#ffffff"><circle cx="40" cy="380" r="4"/><circle cx="250" cy="350" r="4"/><circle cx="270" cy="440" r="5"/></g>
+</g>
+<path d="M30,380 A150,150 0 0 1 120,315" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+
+<!-- pine cone, bottom left -->
+<g>
+  <ellipse cx="40" cy="700" rx="90" ry="200" fill="#7a4a2a"/>
+  <g fill="#5e3820">
+    <ellipse cx="20" cy="540" rx="38" ry="24"/><ellipse cx="80" cy="580" rx="38" ry="24"/><ellipse cx="20" cy="620" rx="38" ry="24"/>
+    <ellipse cx="85" cy="665" rx="38" ry="24"/><ellipse cx="25" cy="710" rx="38" ry="24"/><ellipse cx="80" cy="755" rx="38" ry="24"/>
+    <ellipse cx="25" cy="800" rx="38" ry="24"/>
+  </g>
+</g>
+
+<!-- ===== big globe: % neon + alebrije ===== -->
+<g clip-path="url(#cb)">
+  <!-- inner globe -->
+  <g clip-path="url(#ci)">
+    <circle cx="565" cy="440" r="190" fill="#e2eee4"/>
+    <!-- alebrije -->
+    <path d="M700,390 C760,360 760,450 700,440" fill="none" stroke="#7cc4b4" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="610" cy="470" rx="95" ry="48" fill="#e98a3a"/>
+    <g fill="#c8282e"><ellipse cx="575" cy="460" rx="14" ry="22"/><ellipse cx="625" cy="460" rx="14" ry="22"/><ellipse cx="672" cy="468" rx="12" ry="18"/></g>
+    <g fill="#f2c14e"><circle cx="550" cy="490" r="7"/><circle cx="600" cy="494" r="7"/><circle cx="650" cy="492" r="7"/></g>
+    <polygon points="560,440 520,350 600,420" fill="#7cc4b4"/>
+    <polygon points="610,430 600,330 660,415" fill="#e2508a"/>
+    <circle cx="525" cy="440" r="34" fill="#8d6cc4"/>
+    <circle cx="514" cy="432" r="7" fill="#fffdf8"/><circle cx="514" cy="432" r="3" fill="#12321f"/>
+    <polygon points="510,412 498,384 524,406" fill="#f2c14e"/><polygon points="536,408 540,378 552,404" fill="#f2c14e"/>
+    <g fill="#12321f"><rect x="560" y="505" width="12" height="38"/><rect x="640" y="505" width="12" height="38"/></g>
+    <path d="M360,540 L770,540 L770,640 L360,640 Z" fill="#efe8da"/>
+    <ellipse cx="565" cy="545" rx="200" ry="30" fill="#fffdf8"/>
+    <g fill="#e98a3a"><circle cx="440" cy="542" r="9"/><circle cx="520" cy="536" r="8"/><circle cx="640" cy="540" r="9"/><circle cx="700" cy="548" r="8"/></g>
+    <g fill="#c8282e"><circle cx="470" cy="548" r="7"/><circle cx="600" cy="552" r="7"/></g>
+  </g>
+  <path d="M410,340 A190,190 0 0 1 520,258" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- big snow base -->
+  <path d="M80,700 L1120,700 L1120,1100 L80,1100 Z" fill="#efe8da"/>
+  <ellipse cx="600" cy="700" rx="440" ry="76" fill="#fffdf8"/>
+  <g fill="#e9e0cf">
+    <ellipse cx="270" cy="708" rx="52" ry="14"/><ellipse cx="470" cy="660" rx="44" ry="12"/><ellipse cx="740" cy="642" rx="46" ry="12"/>
+    <ellipse cx="930" cy="668" rx="40" ry="11"/><ellipse cx="960" cy="730" rx="60" ry="15"/>
+    <ellipse cx="300" cy="790" rx="70" ry="16"/><ellipse cx="690" cy="800" rx="110" ry="22"/>
+  </g>
+  <ellipse cx="610" cy="700" rx="150" ry="22" fill="#f6c8cf"/>
+
+  <!-- neon % -->
+  <g fill="none" stroke="#fffdf8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M478,70 L520,70 L770,640 L728,640 Z"/>
+    <ellipse cx="730" cy="255" rx="70" ry="108" transform="rotate(8 730 255)"/>
+    <ellipse cx="728" cy="255" rx="22" ry="44" transform="rotate(8 728 255)"/>
+    <ellipse cx="525" cy="555" rx="98" ry="112" transform="rotate(-10 525 555)"/>
+    <ellipse cx="522" cy="560" rx="32" ry="52" transform="rotate(-10 522 560)"/>
+  </g>
+  <g fill="none" stroke="#e2508a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M478,70 L520,70 L770,640 L728,640 Z"/>
+    <ellipse cx="730" cy="255" rx="70" ry="108" transform="rotate(8 730 255)"/>
+    <ellipse cx="728" cy="255" rx="22" ry="44" transform="rotate(8 728 255)"/>
+    <ellipse cx="525" cy="555" rx="98" ry="112" transform="rotate(-10 525 555)"/>
+    <ellipse cx="522" cy="560" rx="32" ry="52" transform="rotate(-10 522 560)"/>
+  </g>
+  <g fill="#ffffff"><circle cx="300" cy="320" r="5"/><circle cx="430" cy="140" r="6"/><circle cx="800" cy="160" r="5"/>
+    <circle cx="640" cy="260" r="4"/><circle cx="350" cy="480" r="4"/><circle cx="860" cy="560" r="5"/><circle cx="240" cy="420" r="4"/></g>
+</g>
+<!-- big glass highlights -->
+<path d="M230,320 A470,470 0 0 1 430,130" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+<path d="M300,190 A470,470 0 0 1 340,160" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+<path d="M960,300 A470,470 0 0 1 1010,420" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+</svg>

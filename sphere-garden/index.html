@@ -241,6 +241,26 @@
   .orn .oface.more{background:var(--gold); font-size:13px}
   .orn .onum{position:absolute; right:-6px; top:-6px; width:19px; height:19px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:10.5px; font-weight:700; line-height:19px; text-align:center}
   .orn.free{border:2px dashed #fff; border-radius:50%; display:flex; align-items:center; justify-content:center}
+  /* scroll peek (Stefan 2026-12-15): a sphere scene sits fixed at the bottom; while you scroll, a strip of it shows,
+     then it snaps back. The window moves, the picture stays still (the two opposite transforms cancel). Phones: above #mbar. */
+  .peek{position:fixed; left:0; right:0; bottom:var(--mb,0px); height:var(--ph); overflow:hidden; z-index:30; pointer-events:none;
+    --ph:clamp(120px,24vh,210px); transform:translateY(calc(var(--ph) + var(--mb,0px))); transition:transform .5s cubic-bezier(.55,0,.25,1)}
+  .peek .pi{position:absolute; left:0; right:0; bottom:0; aspect-ratio:2333/980; min-height:var(--ph);
+    background:#f4eee2 url("thumbs/hero-flat.svg") center bottom/cover no-repeat;
+    transform:translateY(calc(-1 * (var(--ph) + var(--mb,0px)))); transition:transform .5s cubic-bezier(.55,0,.25,1)}
+  .peek::before{content:""; position:absolute; left:0; right:0; top:0; height:6px; z-index:1;
+    background:linear-gradient(90deg,var(--red) 0 33.4%,var(--gold) 0 66.7%,var(--pine) 0)}
+  .peek.on{transform:none; transition-duration:.35s; transition-timing-function:cubic-bezier(.2,.7,.3,1)}
+  .peek.on .pi{transform:none; transition-duration:.35s; transition-timing-function:cubic-bezier(.2,.7,.3,1)}
+  @media (max-width:700px) and (prefers-reduced-motion: reduce){ .peek{display:none} }
+  /* desktop: the picture is a still hero; the page sheet slides over it and snaps to cover it */
+  @media (min-width:701px){
+    :root{--hh:min(calc(100vw * 980 / 2333), 72vh)}
+    .peek,.peek.on{top:0; bottom:auto; height:var(--hh); z-index:0; transform:none; transition:none}
+    .peek .pi,.peek.on .pi{inset:0; aspect-ratio:auto; min-height:0; transform:none; transition:none}
+    .peek::before{display:none}
+    #sheet{position:relative; z-index:1; margin-top:var(--hh); background:var(--snow); min-height:100vh}
+  }
   @media (prefers-reduced-motion: no-preference){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
     .orn.new{animation:hang .55s var(--ease) both}
@@ -333,7 +353,9 @@
 </style>
 </head>
 <body>
+<div class="peek" id="peek" aria-hidden="true"><div class="pi"></div></div>
 
+<div id="sheet">
 <header class="topbar">
   <div class="wrap">
     <h1>Build your sphere garden</h1>
@@ -512,6 +534,7 @@
 
 <!-- mobile bottom bar -->
 <button type="button" id="railShow" class="linkbtn" style="display:none;position:sticky;top:84px;width:100%;min-height:44px;background:var(--cream)">Show your garden</button>
+</div><!-- /sheet -->
 <div id="mbar">
   <div class="mrow"><div class="mballs" id="mBalls"></div><div class="mt"><span id="mTotal">$0</span><small id="mSub">no package yet</small></div></div>
   <button class="cta" id="mNext" disabled>Choose a package first</button>
@@ -1248,7 +1271,7 @@ function update(){
 function upTo(n){ for(let k = 1; k <= n; k++) if(!stepReady(k)) return false; return true; }
 function go(n){
   if(n > state.step){ for(let k = state.step; k < n; k++) if(!stepReady(k)) return; }
-  state.step = n; update(); window.scrollTo({ top: 0, behavior: "smooth" });
+  state.step = n; update(); window.scrollTo({ top: window.sgTop ? window.sgTop() : 0, behavior: "smooth" });
 }
 $("steps").addEventListener("click", e => { const b = e.target.closest(".stp"); if(b && !b.disabled) go(Number(b.dataset.go)); });
 $("nextBtn").onclick = () => { if(state.step < 5) go(state.step + 1); else send(); };
@@ -1444,6 +1467,41 @@ $("modal").addEventListener("click", e => { if(e.target === $("modal")) $("modal
 
 if(PAID){ $("paidBadge").style.display = "inline-block"; $("paidNotice").style.display = "block"; }
 update();
+</script>
+<script>
+/* scroll peek: show the strip while the page scrolls, snap back 0.42 s after it stops */
+(() => {
+  const pk = document.getElementById("peek");
+  if (!pk) return;
+  const desk = matchMedia("(min-width:701px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  /* top of the page sheet: on desktop, the place where the sheet fully covers the hero */
+  window.sgTop = () => desk.matches ? document.getElementById("sheet").offsetTop : 0;
+  /* desktop snap: when scrolling stops inside the hero zone, slide the sheet back over the picture */
+  let st = null, held = false, used = false;
+  addEventListener("pointerdown", () => held = true, { passive: true });
+  addEventListener("pointerup", () => { held = false; kick(); }, { passive: true });
+  const snap = () => {
+    if (!desk.matches || calm.matches || held || !used) return;
+    const top = window.sgTop();
+    if (scrollY < top - 1) window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+  };
+  const kick = () => { clearTimeout(st); st = setTimeout(snap, 160); };
+  addEventListener("wheel", () => { used = true; }, { passive: true });
+  addEventListener("touchmove", () => { used = true; }, { passive: true });
+  addEventListener("keydown", e => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) used = true; });
+  addEventListener("scroll", () => { if (scrollY > 2) used = true; kick(); }, { passive: true });
+  if (calm.matches && !desk.matches) return;
+  const mb = () => { const b = document.getElementById("mbar");
+    const h = b && getComputedStyle(b).display !== "none" ? b.offsetHeight : 0;
+    document.documentElement.style.setProperty("--mb", h + "px"); };
+  mb(); addEventListener("resize", mb); setTimeout(mb, 600);
+  let t = null, lastY = scrollY;
+  addEventListener("scroll", () => {
+    if (Math.abs(scrollY - lastY) < 3) return; lastY = scrollY;
+    if (!pk.classList.contains("on")) mb();
+    pk.classList.add("on"); clearTimeout(t); t = setTimeout(() => pk.classList.remove("on"), 420);
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
