@@ -64,6 +64,14 @@
   .stp.done{background:var(--mint); color:var(--pine)}
   .stp.done .n{font-size:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%231e6b3c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
   .stp:disabled{cursor:not-allowed; color:#5c685f}
+  /* steps as interlocking arrows: each tip slots into the next step's notch */
+  .steps{gap:0; --tip:16px}
+  .stp{clip-path:polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%);
+    padding-left:calc(var(--tip) + 4px); padding-right:calc(var(--tip) + 4px)}
+  .stp + .stp{margin-left:calc(6px - var(--tip))}
+  .stp:first-child{clip-path:polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); padding-left:12px}
+  .stp:last-child{clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--tip) 50%)}
+  .stp:focus-visible{outline:none; box-shadow:inset 0 0 0 3px var(--gold)}
 
   /* Layout */
   .layout{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:40px; align-items:start; padding:28px 0 90px}
@@ -329,9 +337,11 @@
     .topbar h1{font-size:20px}
     .topbar .tag{display:none}
     .stepper{padding:8px 0}
-    .stp{min-height:36px; padding:0 6px}
+    .steps{--tip:10px}
+    .stp{min-height:36px; padding:0 calc(var(--tip) + 2px)}
+    .stp:first-child{padding-left:6px}
     .stp .l{display:none}
-    .stp.on{flex:3 1 0}
+    .stp.on{flex:3.4 1 0; gap:6px; padding:0 var(--tip) 0 calc(var(--tip) + 1px)}
     .stp.on .l{display:block; font-size:13px}
     .pane h2{font-size:29px}
     .spheres{grid-template-columns:repeat(2,minmax(0,1fr))}
