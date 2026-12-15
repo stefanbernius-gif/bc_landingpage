@@ -163,6 +163,11 @@
   .hint{font-size:12.5px; color:var(--muted); margin-top:4px}
   .field{margin-bottom:14px}
   .consent{display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:var(--muted); margin:14px 0 0}
+  .consent-card{background:#fffdf5; border:2px solid var(--gold)}
+  .consent.big{margin:0; font-size:16px; line-height:1.5; color:var(--ink); font-weight:700; cursor:pointer}
+  .consent.big input{width:24px; height:24px; flex:none; margin-top:1px; accent-color:var(--wine); cursor:pointer}
+  .fairuse{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); font-size:13px; line-height:1.55; color:#4a4f4a}
+  .fairuse b{color:var(--wine)}
   .sendvis{display:flex; align-items:center; gap:12px; margin:2px 0 16px; padding:14px 16px; border-radius:14px;
     background:#fdf9f0; border:1.5px dashed var(--gold)}
   .sv-side{flex:1 1 0; min-width:0}
@@ -302,7 +307,16 @@
   <section class="pane" id="p5">
     <h2>Your greeting details</h2>
     <p class="sub">This is what your guests will see when they open your greeting.</p>
+
     <div class="card">
+      <label>Brand logo <span style="font-weight:400;color:var(--muted)">(optional — else a clean wordmark of your name is made)</span></label>
+      <button type="button" class="upbtn" id="logoBtn">✨ Upload logo</button>
+      <p class="hint" style="margin-top:6px">Your Brand logo appears <b>on the welcome screen</b> and as the <b>Logo ball</b> in your garden.</p>
+      <input type="file" id="logo" accept="image/*">
+      <div class="thumbs" id="logoList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
       <div class="grid2">
         <div class="field">
           <label for="biz">Your Name or Your Business</label>
@@ -340,17 +354,15 @@
           <input type="text" id="wa" placeholder="+52 …">
         </div>
       </div>
+      <p class="hint" style="margin-top:2px">Your video message goes with your BossSphere — add it in step 2.</p>
     </div>
 
-    <div class="card" style="margin-top:14px">
-      <label>Brand logo <span style="font-weight:400;color:var(--muted)">(optional — else a clean wordmark of your name is made)</span></label>
-      <button type="button" class="upbtn" id="logoBtn">✨ Upload logo</button>
-      <p class="hint" style="margin-top:6px">Your Brand logo appears <b>on the welcome screen</b> and as the <b>Logo ball</b> in your garden.</p>
-      <input type="file" id="logo" accept="image/*">
-      <div class="thumbs" id="logoList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
-      <p class="hint" style="margin-top:10px">Your video message goes with your BossSphere — add it in step 2.</p>
-      <label class="consent"><input type="checkbox" id="consent">
-        <span>I agree that you store my details and files to build my greeting. They are not shared with anyone.</span></label>
+    <div class="card consent-card" style="margin-top:14px">
+      <label class="consent big"><input type="checkbox" id="consent">
+        <span>I agree that you store my details and files to build my greeting.<br>They are not shared with anyone.</span></label>
+      <div class="fairuse">
+        <b>Fair use — keep it kind.</b> Greetings must stay warm and respectful: no violence, no hate or discrimination of any kind — including racism, xenophobia, sexism, or content against women or any minority — no sexual content, and no political or partisan messages. Any greeting that breaks this rule is taken down, and the account is banned for life. No refund.
+      </div>
       <p class="warn" id="detWarn"></p>
     </div>
   </section>
