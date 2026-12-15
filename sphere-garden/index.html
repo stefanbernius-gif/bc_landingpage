@@ -49,6 +49,23 @@
   .topbar h1{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:0}
   .topbar .tag{margin-left:auto; font-size:13.5px; font-weight:600; color:#fff}
   .topbar .explain{font-size:15px; line-height:1.4; margin-top:2px; color:#fff; opacity:.95}
+  /* demo door (2026-12-15): the hero button (desktop) / title-bar pill (phone) opens the live demo full screen */
+  .demobtn{display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; cursor:pointer; font:700 16px/1 var(--display); color:#fff; background:var(--red); padding:8px 20px 8px 8px; min-height:48px}
+  .demobtn small{font:600 13px/1 inherit; opacity:.85}
+  .demobtn .pl{width:32px; height:32px; border-radius:50%; background:var(--gold); position:relative; flex:none}
+  .demobtn .pl::after{content:""; position:absolute; left:12px; top:9px; border-style:solid; border-width:7px 0 7px 11px; border-color:transparent transparent transparent var(--ink)}
+  .demobtn:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+  .demobtn.hero{display:none}
+  .demobtn.top{margin-top:10px; background:#fff; color:var(--red); min-height:44px; font-size:15px}
+  .demov{position:fixed; inset:0; z-index:200; background:#fff; display:flex; flex-direction:column}
+  .demov[hidden]{display:none}
+  .demov iframe{flex:1; width:100%; border:0; display:block; min-height:0}
+  .demov .dx{flex:none; min-height:48px; padding:0 18px; border-radius:var(--radius); border:1.5px solid var(--ink); background:transparent; color:var(--ink); font:700 15px/1 inherit; cursor:pointer}
+  .demov .dx:hover{background:var(--cream2)}
+  .demov .dbar{display:flex; align-items:center; gap:16px; justify-content:center; flex-wrap:wrap; padding:12px 16px; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); background:var(--cream); border-top:1px solid var(--cream2)}
+  .demov .dbar p{margin:0; font-size:14px; color:var(--ink); max-width:46ch}
+  .demov .dgo{width:auto; margin:0; padding:0 22px; min-height:48px; font-size:16px}
+  body.demo-open{overflow:hidden}
 
   /* Stepper: five flat blocks */
   .stepper{position:sticky; top:0; z-index:30; background:var(--snow); padding:12px 0}
@@ -271,6 +288,12 @@
     .peek::before{display:none}
     #sheet{position:relative; z-index:1; margin-top:var(--hh); background:var(--snow); min-height:100vh}
     .peek .pi video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; display:block}
+    .peek{pointer-events:auto; cursor:pointer}
+    .demobtn.hero{display:inline-flex; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; font-size:19px; min-height:56px; padding:9px 26px 9px 9px; background:#fff; color:var(--red); box-shadow:0 6px 0 rgba(18,50,31,.18)}
+    .demobtn.hero .pl{width:38px; height:38px}
+    .demobtn.hero .pl::after{left:15px; top:11px; border-width:8px 0 8px 12px}
+    .demobtn.hero:hover{background:var(--snow); box-shadow:0 8px 0 rgba(18,50,31,.22)}
+    .demobtn.top{display:none}
   }
   @media (prefers-reduced-motion: no-preference){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
@@ -340,6 +363,9 @@
     .topbar{padding:12px 0}
     .topbar h1{font-size:20px}
     .topbar .explain{font-size:14px}
+    .demov .dbar p{display:none}
+    .demov .dbar{flex-wrap:nowrap; gap:10px}
+    .demov .dgo{flex:1; padding:0 12px; font-size:15px}
     .topbar .tag{display:none}
     .stepper{padding:8px 0}
     .steps{--tip:10px}
@@ -369,12 +395,16 @@
 </style>
 </head>
 <body>
-<div class="peek" id="peek" aria-hidden="true"><div class="pi"></div></div>
+<div class="peek" id="peek"><div class="pi" aria-hidden="true"></div><button type="button" class="demobtn hero" data-demo><span class="pl" aria-hidden="true"></span>Open a real garden <small>20 s</small></button></div>
+<div class="demov" id="demov" role="dialog" aria-modal="true" aria-label="Live Sphere Garden demo" hidden>
+  <iframe id="demoFrame" title="Sphere Garden live demo: 3D snow globes" allow="autoplay; fullscreen"></iframe>
+  <div class="dbar"><button type="button" class="dx" id="demoX">← Close</button><p>Tap the empty space for the next sphere. Tap a sphere to bring it to life.</p><button type="button" class="cta dgo" id="demoGo">Make one free for a friend →</button></div>
+</div>
 
 <div id="sheet">
 <header class="topbar">
   <div class="wrap">
-    <div class="ttl"><h1>Build your sphere garden</h1><p class="explain">A 3D greeting they open on their phone: your photos inside falling snow globes.</p></div>
+    <div class="ttl"><h1>Build your sphere garden</h1><p class="explain">A 3D greeting they open on their phone: your photos inside falling snow globes.</p><button type="button" class="demobtn top" data-demo><span class="pl" aria-hidden="true"></span>Open a real garden <small>20 s</small></button></div>
     <span id="paidBadge" style="display:none; background:var(--gold); color:var(--ink); font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px">✓ Payment received</span>
     <span class="tag">3D Christmas greeting · send it tonight, even on Christmas Eve</span>
   </div>
@@ -1512,6 +1542,57 @@ $("modal").addEventListener("click", e => { if(e.target === $("modal")) $("modal
 
 if(PAID){ $("paidBadge").style.display = "inline-block"; $("paidNotice").style.display = "block"; }
 update();
+
+/* ===== Demo door + visit counts (Stefan 2026-12-15, option A) =====
+   The hero button (desktop) / title-bar pill (phone) opens the live sphere demo full screen inside this page.
+   The demo runs in embed mode (?embed=1): only the globes, none of its own popups. The bar under it is the one
+   call to action: "Make one free for a friend" → step 1 with the Bestie Gift picked.
+   Visit counts: 4 step names (no names, no emails, no cookies), each once per page load, sent in ONE post when the
+   tab is hidden or closed, to the same n8n counter the demo uses. Not sent from file:// or localhost. */
+(function(){
+  const TRACK_URL = "https://n8n.srv840520.hstgr.cloud/webhook/xmas3d-order";
+  const DEMO_URL = "https://xmas3d.srv840520.hstgr.cloud/demo-spheres/?embed=1";
+  const live = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname);
+  const seen = new Set(); let q = [];
+  const track = step => { if(seen.has(step)) return; seen.add(step); q.push(step); };
+  const flush = () => {
+    if(!q.length || !live) return;
+    const ev = q; q = [];
+    fetch(TRACK_URL, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "visit", ev, website: "" }) }).catch(() => {});
+  };
+  window.sgTrackLog = () => [...seen];                       // for tests: what this visit has counted
+  addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flush(); });
+  addEventListener("pagehide", flush);
+  track("sg_open");
+
+  const ov = $("demov"), fr = $("demoFrame"), desk = matchMedia("(min-width:701px)");
+  let back = null;
+  function openDemo(){
+    if(!ov.hidden) return;
+    back = document.activeElement;
+    fr.src = DEMO_URL;                                       // fresh load each time (closing unloads it, so no music keeps playing)
+    ov.hidden = false; document.body.classList.add("demo-open");
+    $("demoX").focus();
+    track("sg_demo");
+  }
+  function closeDemo(){
+    if(ov.hidden) return;
+    ov.hidden = true; document.body.classList.remove("demo-open");
+    fr.src = "about:blank";
+    if(back && back.focus) back.focus();
+  }
+  document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openDemo(); }));
+  $("peek").addEventListener("click", () => { if(desk.matches) openDemo(); });   // desktop: the whole hero is the door
+  $("demoX").onclick = closeDemo;
+  addEventListener("keydown", e => { if(e.key === "Escape") closeDemo(); });
+  $("demoGo").onclick = () => {
+    track("sg_make");
+    closeDemo(); go(1);
+    const gift = document.querySelector('.pack[data-id="gift"]'); if(gift) gift.click();
+  };
+  $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); });
+})();
 </script>
 <script>
 /* scroll peek: show the strip while the page scrolls, snap back 0.42 s after it stops */
