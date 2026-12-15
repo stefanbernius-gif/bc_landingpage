@@ -263,8 +263,8 @@
 <div class="wrap">
 <div id="paidNotice" style="display:none; margin:18px 0 0; padding:16px 18px; border-radius:14px; background:#fdf8ee; border:2px solid var(--gold); font-size:15px; line-height:1.5">
   <b>✓ Payment received — thank you! 🎉</b><br>
-  <b>Already built your garden in another tab?</b> Go back to that tab and press <b>“✓ I've paid — unlock my download”</b> — your photos are still there, don't upload them again.<br>
-  <b>Starting fresh here?</b> Build your garden below — payment is already covered, no Pay button will appear.
+  <b>Already built your garden in another tab?</b> Go back to that tab — it unlocks by itself 1–5 minutes after payment. Don't upload your photos again.<br>
+  <b>Starting fresh here?</b> Build your garden below with the <b>same email</b> as at checkout — it unlocks by itself.
 </div>
 <div class="layout">
 <div class="maincol">
@@ -533,7 +533,8 @@ const $ = id => document.getElementById(id);
 /* shrink a photo to max 1600px JPG in the browser (phones send 5-12 MB images otherwise; keeps upload + build fast) */
 async function shrinkPhoto(file){
   try {
-    if(!file.type.startsWith("image/") || file.size < 350 * 1024) return file;
+    const webSafe = /^image\/(jpeg|png|webp)$/.test(file.type);
+    if(!file.type.startsWith("image/") || (webSafe && file.size < 350 * 1024)) return file;
     const bmp = await createImageBitmap(file);
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
     const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
@@ -677,8 +678,14 @@ function renderUrows(){
     const btn = row.querySelector(".upbtn"), thumbs = row.querySelector(".thumbs"), cnt = row.querySelector(".cnt");
     const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.multiple = max > 1;
     row.appendChild(input);
-    const take = fs => {
-      const keep = [...fs].filter(f => f.type.startsWith("image/")).slice(0, max);
+    const take = async fs => {
+      const keep = [];
+      let bad = 0;
+      for (const f of [...fs].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name || ""))) {
+        if (keep.length >= max) break;
+        try { const b = await createImageBitmap(f); if (b.close) b.close(); keep.push(f); } catch(e) { bad++; }
+      }
+      if (bad) showToast(`${bad} photo${bad === 1 ? "" : "s"} could not be read. Please use JPG or PNG (iPhone: Settings › Camera › Formats › Most Compatible).`);
       state.photos[id] = keep; drawList(thumbs, keep, true);
       cnt.textContent = `${keep.length} / ${max} photo${max === 1 ? "" : "s"}`;
       update();
@@ -712,7 +719,9 @@ function renderUrows(){
         if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; stopStream(); showV(); update(); };
         if (vprev) { vprev.style.display = v ? "flex" : "none"; if (v) vpname.textContent = (v.name || "video") + " — tap to preview"; }
       };
+      const vidOk = f => { if (f && f.size > 60 * 1024 * 1024) { showToast("This video is too big (max 60 MB). Please use a shorter video."); vinput.value = ""; return false; } return true; };
       const confirmVideo = (file, retryLabel) => {
+        if (!vidOk(file)) return;
         sgVideoPopup(file, {
           confirm: true, retryLabel: retryLabel || (canRec ? "↺ Record again" : "Choose another video"),
           onConfirm: f => { state.videos[id] = f; showV(); update(); },
@@ -763,6 +772,7 @@ function renderUrows(){
       if (isBestie && vprev) vprev.onclick = () => { if (state.videos[id]) sgVideoPopup(state.videos[id], { confirm: false }); };
       vinput.onchange = () => {
         const f = vinput.files[0] || null;
+        if (f && !vidOk(f)) return;
         if (f && isBestie) { confirmVideo(f, canRec ? "↺ Record again" : "Choose another video"); }
         else { state.videos[id] = f; showV(); update(); }
       };
@@ -770,7 +780,7 @@ function renderUrows(){
       ["dragleave","drop"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.remove("over"); }));
       vwrap.addEventListener("drop", e => {
         const f = e.dataTransfer.files[0];
-        if(f && f.type.startsWith("video/")){ if (isBestie) confirmVideo(f, canRec ? "↺ Record again" : "Choose another video"); else { state.videos[id] = f; showV(); update(); } }
+        if(f && f.type.startsWith("video/") && vidOk(f)){ if (isBestie) confirmVideo(f, canRec ? "↺ Record again" : "Choose another video"); else { state.videos[id] = f; showV(); update(); } }
       });
       showV();
       row.appendChild(vwrap);
@@ -1093,11 +1103,12 @@ $("logo").onchange = () => {
   })();
 };
 
-/* ================= Send (draft) =================
-   In production: FormData with the photos per image sphere, logo and video
-   → POST https://n8n.srv840520.hstgr.cloud/webhook/xmas3d-order (page:"/sphere-garden/").
-   n8n stores the files on the server and puts the links in the Odoo lead note.
-   HERE: it only shows the summary, nothing is sent (no test leads in the CRM). */
+/* ================= Send =================
+   FormData (order JSON + photos + logo + videos) → POST BUILD_ENDPOINT (garden-server.mjs on the VPS).
+   The server builds the garden and answers {ok, slug, preview, locked}. Paid tiers are built LOCKED
+   (PREVIEW ribbon) until the n8n Beacons watcher confirms the payment and calls /orders/unlock.
+   This page polls /orders/status?slug= and then shows the download button for the SAME link. */
+const STATUS_ENDPOINT = BUILD_ENDPOINT.replace(/\/order$/, "/orders/status");
 async function send(){
   if(logoPending) await logoPending.catch(() => {});
   const p = pack();
@@ -1140,7 +1151,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
   foot.style.display = "none";
   if(PAID){
     pay.style.display = "none"; note.style.display = "block";
-    note.innerHTML = `✓ <b>Payment received — thank you!</b> Your garden is built below.`;
+    note.innerHTML = `✓ <b>Thank you for your payment!</b> Your garden is built below. It unlocks by itself 1–5 minutes after the payment — use the same email as at checkout.`;
     intro.innerHTML = `Order summary — your garden is ready:`;
   } else if(p.price > 0 && url){
     pay.style.display = "block"; pay.href = url;
@@ -1148,8 +1159,8 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     note.style.display = "block";
     note.innerHTML = `<b>How to unlock your download (3 steps):</b><br>
       1️⃣ Tap the gold <b>Pay $${p.price}</b> button — the secure beacons checkout opens in a new tab.<br>
-      2️⃣ After paying, on the beacons “Thank you” page tap our link <b>“Return to your garden”</b> (it confirms your payment).<br>
-      3️⃣ Come back to <b>this tab</b> and press <b>“✓ I've paid — unlock my download”</b> above — your ⬇ Download button appears right away.<br>
+      2️⃣ Pay with the <b>same email</b> you typed in this form.<br>
+      3️⃣ Keep <b>this tab</b> open — your ⬇ Download button appears here by itself 1–5 minutes after payment. We also email you the link.<br>
       <span style="display:inline-block;margin-top:6px">💌 <b>Paid but still locked?</b> Email your receipt to <b>stefan@berniusconsulting.com</b> — we send your garden link by email within the hour.</span>`;
     intro.innerHTML = `Your garden preview is ready below. <b>Pay $${p.price} to unlock your download link.</b>`;
   } else if(p.price > 0){
@@ -1197,30 +1208,50 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       if(state.videos["img:bestie"] && p.id !== "business") fd.append("bv", state.videos["img:bestie"], state.videos["img:bestie"].name || "bestie.mp4");
       if(state.videos["img:paw"]) fd.append("pv", state.videos["img:paw"], state.videos["img:paw"].name || "paw-video.mp4");
       const r = await fetch(BUILD_ENDPOINT, { method: "POST", body: fd });
-      const j = await r.json();
-      if(j.ok){
-        const locked = p.price > 0 && !PAID;
-        if(locked){
-          bb.innerHTML = `<a class="cta" href="${j.preview}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">👁 View my garden preview →</a>
+      let j = null;
+      try { j = await r.json(); } catch(e) { j = { ok: false, error: r.status === 413 ? "Upload too large (max 120 MB). Try fewer or smaller photos or a shorter video." : "" }; }
+      const showDone = url => {
+        bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">⬇ Download my garden → open</a>
+          <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">📋 Copy my garden link</button>
+          <p class="hint" id="copyHint" style="margin-top:6px;text-align:center">This link is your garden — send it on WhatsApp, email, anywhere.</p>`;
+        bb.querySelector("a.cta").href = url;
+        const cp = $("copyGarden");
+        cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = "✓ Link copied!"; } catch(e) { $("copyHint").textContent = url; } };
+      };
+      if(j && j.ok){
+        if(j.skipped) showToast(`${j.skipped} file${j.skipped === 1 ? "" : "s"} could not be used (unknown format) and ${j.skipped === 1 ? "was" : "were"} left out.`);
+        if(j.locked){
+          bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">👁 View my garden preview →</a>
             <div style="margin-top:10px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;text-align:center;background:#fdf8ee">
-              <div style="font-weight:800">🔒 Your download link is locked</div>
-              <p class="hint" style="margin:4px 0 0">Preview it now — pay $${p.price} to unlock the button that gives you your garden link.</p>
+              <div style="font-weight:800">🔒 Your garden is a preview until payment</div>
+              <p class="hint" style="margin:4px 0 0">After you pay $${p.price}, the PREVIEW ribbon goes away and your download button appears here (1–5 minutes). Keep this tab open.</p>
             </div>
-            <button type="button" class="upbtn" id="unlockBtn" style="margin-top:8px;width:100%;justify-content:center">✓ I've paid — unlock my download</button>`;
+            <button type="button" class="upbtn" id="unlockBtn" style="margin-top:8px;width:100%;justify-content:center">✓ I've paid — check now</button>`;
+          bb.querySelector("a.cta").href = j.preview;
           const ub = $("unlockBtn");
-          ub.onclick = () => { if(paidStored()){ PAID = true; send(); } else { ub.textContent = "⚠ No payment seen yet — finish paying in the beacons tab, then press this again. Paid already? Email your receipt to stefan@berniusconsulting.com."; } };
+          let tries = 0, timer = null, stopped = false;
+          const check = async manual => {
+            if (stopped) return;
+            try {
+              const st = await (await fetch(STATUS_ENDPOINT + "?slug=" + encodeURIComponent(j.slug), { cache: "no-store" })).json();
+              if (st && st.ok && st.paid) { stopped = true; clearTimeout(timer); showDone(st.url || j.preview); showToast("✓ Payment confirmed — your garden is unlocked!"); return; }
+            } catch(e) {}
+            if (manual) ub.textContent = "⏳ Not confirmed yet — this takes 1–5 minutes after payment. We check again automatically.";
+            if (++tries > 120) { ub.textContent = "Still locked? Email your receipt to stefan@berniusconsulting.com — we unlock it by hand."; return; }
+            clearTimeout(timer); timer = setTimeout(() => check(false), 10000);
+          };
+          ub.onclick = () => check(true);
+          timer = setTimeout(() => check(false), 10000);    // check every 10 s for up to 20 minutes
         } else {
-          bb.innerHTML = `<a class="cta" href="${j.preview}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">⬇ Download my garden → open</a>
-            <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">📋 Copy my garden link</button>
-            <p class="hint" id="copyHint" style="margin-top:6px;text-align:center">This link is your garden — send it on WhatsApp, email, anywhere.</p>`;
-          const cp = $("copyGarden");
-          cp.onclick = async () => { try { await navigator.clipboard.writeText(j.preview); cp.textContent = "✓ Link copied!"; } catch(e) { $("copyHint").textContent = j.preview; } };
+          showDone(j.preview);
         }
       } else {
-        bb.innerHTML = `<p style="color:var(--wine);margin:0">Build failed: ${j.error || "unknown"}</p>`;
+        bb.innerHTML = `<p style="color:var(--wine);margin:0"></p>`;
+        bb.querySelector("p").textContent = (j && j.error ? j.error : "Something went wrong while building your garden.")
+          + " Please try again. Still not working? Email stefan@berniusconsulting.com.";
       }
     } catch(e) {
-      bb.innerHTML = `<p style="color:var(--wine);margin:0">Could not reach the local builder — run <code>node garden-server.mjs</code> in the rubber-bathroom-3d folder (port 8298).</p>`;
+      bb.innerHTML = `<p style="color:var(--wine);margin:0">We could not reach the garden builder. Please check your internet and try again. Still not working? Email stefan@berniusconsulting.com.</p>`;
     }
   })();
 }
