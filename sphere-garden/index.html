@@ -6,10 +6,10 @@
 <!-- DRAFT — noindex until Stefan approves -->
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Build your sphere garden — Bernius Consulting</title>
-<meta name="description" content="Pick your 3D snow globes and your photo spheres, upload your photos, and get your own 3D Christmas greeting link in seconds. Free Bestie Gift, Personal Garden $29, Business Garden $79.">
+<meta name="description" content="A 3D greeting they open on their phone: your photos inside falling snow globes. Pick your 3D snow globes and your photo spheres, upload your photos, and get your own 3D Christmas greeting link in seconds. Free Bestie Gift, Personal Garden $29, Business Garden $79.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sphere Garden — your year, in a sphere.">
-<meta property="og:description" content="A 3D Christmas greeting with your photos inside the spheres. Free Bestie Gift — build yours in 3 minutes.">
+<meta property="og:description" content="A 3D greeting they open on their phone: your photos inside falling snow globes. Free Bestie Gift — build yours in 3 minutes.">
 <meta property="og:url" content="https://www.berniusconsulting.com/sphere-garden/">
 <meta property="og:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
 <meta property="og:image:width" content="1200">
@@ -48,6 +48,7 @@
   .topbar .wrap{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
   .topbar h1{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:0}
   .topbar .tag{margin-left:auto; font-size:13.5px; font-weight:600; color:#fff}
+  .topbar .explain{font-size:15px; line-height:1.4; margin-top:2px; color:#fff; opacity:.95}
 
   /* Stepper: five flat blocks */
   .stepper{position:sticky; top:0; z-index:30; background:var(--snow); padding:12px 0}
@@ -203,6 +204,7 @@
   .fpick:disabled{opacity:.45; cursor:not-allowed}
   .fpick .grp, .fpicks .grp{display:block; width:100%; font-size:13px; font-weight:700; color:var(--ink); margin:8px 0 0}
   .fpicks:not(.all) .extra{display:none}
+  .fpicks[data-aud="f"] [data-g="b"], .fpicks[data-aud="b"] [data-g="f"], .fpicks[data-aud] .grp{display:none}
   .morebtn{border:0; background:none; padding:6px 2px; min-height:40px; font-size:14px; font-weight:700; color:var(--pine); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
   /* Form */
@@ -324,6 +326,8 @@
   .modal p b{color:var(--ink)}
   .modal .sum-mini{background:var(--cream); border-radius:var(--radius); padding:14px 16px; margin:14px 0; font-size:13.5px; white-space:pre-line}
   .modal .cta{margin-top:8px}
+  .paymail{margin:6px 0 2px; padding:10px 12px; border-radius:10px; background:var(--mint); border:1.5px solid var(--pine); color:var(--ink); font-size:14.5px; line-height:1.45}
+  .paymail b{overflow-wrap:anywhere}
   footer{padding:0 0 30px; color:var(--muted); font-size:13px}
   footer a{color:var(--muted)}
 
@@ -335,6 +339,7 @@
     .grid2{grid-template-columns:1fr}
     .topbar{padding:12px 0}
     .topbar h1{font-size:20px}
+    .topbar .explain{font-size:14px}
     .topbar .tag{display:none}
     .stepper{padding:8px 0}
     .steps{--tip:10px}
@@ -369,9 +374,9 @@
 <div id="sheet">
 <header class="topbar">
   <div class="wrap">
-    <h1>Build your sphere garden</h1>
+    <div class="ttl"><h1>Build your sphere garden</h1><p class="explain">A 3D greeting they open on their phone: your photos inside falling snow globes.</p></div>
     <span id="paidBadge" style="display:none; background:var(--gold); color:var(--ink); font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px">✓ Payment received</span>
-    <span class="tag">3D Christmas greeting · ready before Dec 19</span>
+    <span class="tag">3D Christmas greeting · send it tonight, even on Christmas Eve</span>
   </div>
 </header>
 
@@ -417,8 +422,8 @@
   <!-- STEP 3: FACT SPHERES -->
   <section class="pane" id="p3">
     <h2>Fact spheres</h2>
-    <p class="sub">Quick numbers your guests tap and remember: <b>4.9★ · Google rating · 1,080 reviews</b>, <b>12 · rooms</b>, <b>15 · years</b>. Add them by hand — or paste your Google Business Profile link and we pull your rating and reviews in.</p>
-    <div class="field" style="margin-bottom:14px">
+    <p class="sub" id="factSub">Quick numbers your guests tap and remember: <b>4.9★ · Google rating · 1,080 reviews</b>, <b>12 · rooms</b>, <b>15 · years</b>. Add them by hand — or paste your Google Business Profile link and we pull your rating and reviews in.</p>
+    <div class="field" id="gbpField" style="margin-bottom:14px">
       <label for="gbp">Google Business Profile link (optional)</label>
       <input type="url" id="gbp" placeholder="https://maps.app.goo.gl/…">
       <p class="hint">Optional — paste it so we can confirm your rating and review count.</p>
@@ -498,16 +503,16 @@
           <input type="text" id="wa" placeholder="+52 …">
         </div>
       </div>
-      <p class="hint" style="margin-top:2px">Your video message goes with your BossSphere — add it in step 2.</p>
+      <p class="hint" id="bossHint" style="margin-top:2px">Your video message goes with your BossSphere — add it in step 2.</p>
     </div>
 
     <div class="card consent-card" style="margin-top:14px">
       <label class="consent big"><input type="checkbox" id="consent">
-        <span><b>1 · Data &amp; privacy.</b> I agree that Bernius Consulting (Sphere Garden) stores my details and files to build and deliver my greeting. They are not shared with anyone. <b>Your files and your garden are deleted automatically 2 weeks after submission.</b> I can ask to see or delete them earlier at any time at stefan@berniusconsulting.com.</span></label>
+        <span><b>1 · Privacy.</b> We keep your details and files only to build and send your greeting. We share them with no one. <b>Your garden stays online for 30 days, then it and your files are deleted.</b> Want them gone sooner? Email stefan@berniusconsulting.com.</span></label>
       <label class="consent big" style="margin-top:16px"><input type="checkbox" id="consent2">
-        <span><b>2 · Image &amp; brand rights.</b> I confirm I own or have permission to use every photo, logo, video and name I upload — including the people, brands and trademarks shown — and I allow them to be used only to build and deliver this greeting, until the files are deleted after 2 weeks. I am 18 or older.</span></label>
+        <span><b>2 · Your photos.</b> I may use every photo, video and name I upload (they are mine, or I have permission). They are used only for this greeting. I am 18 or older.</span></label>
       <div class="fairuse">
-        <b>Fair use — keep it kind.</b> Greetings must stay warm and respectful: no violence, no hate or discrimination of any kind — including racism, xenophobia, sexism, or content against women or any minority — no sexual content, and no political or partisan messages. Any greeting that breaks this rule is taken down, and the account is banned for life. No refund. Nothing here transfers ownership of your photos or brand — they stay yours.
+        <b>Keep it kind.</b> No hate, violence, sexual or political content. We take down greetings that break this rule, with no refund. Your photos stay yours.
       </div>
       <p class="warn" id="detWarn"></p>
     </div>
@@ -537,7 +542,7 @@
     <button class="cta" id="nextBtn" disabled>Choose a package first</button>
     <p id="sendWhy" class="hint" style="display:block;text-align:center;margin-top:6px"></p>
     <button class="cta back" id="backBtn" style="display:none">← Back</button>
-    <p class="tiny" id="railNote">Your garden is built the moment you press Send. Order before December 19 so it reaches everyone in time.</p>
+    <p class="tiny" id="railNote">Your garden is built the moment you press Send. Send it tonight, even on Christmas Eve.</p>
   </div>
 </aside>
 </div>
@@ -557,6 +562,7 @@
     <p id="modalIntro">This is a <b>draft</b>: nothing has been sent yet. Here is the summary we will receive:</p>
     <div class="sum-mini" id="modalSum"></div>
     <div id="buildBox" style="margin:10px 0"></div>
+    <p id="payMail" class="paymail" style="display:none"></p>
     <a class="cta" id="payLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; text-decoration:none; background:var(--gold); color:var(--ink)">Pay with card or PayPal →</a>
     <p id="payNote" style="display:none; margin-top:10px"></p>
     <p id="modalFoot">In the final version this summary goes to n8n → Odoo, and the photos and video are stored on the server.</p>
@@ -1089,8 +1095,8 @@ function renderFacts(){
     card.innerHTML = `<div class="fballdrop"><div class="fball"><span class="fb"></span><span class="fl"></span></div></div>
       <div class="finputs">
         <div><label>Big text (max 8)</label><input type="text" data-k="big" maxlength="8" placeholder="4.9★"></div>
-        <div><label>Label (max 18)</label><input type="text" data-k="label" maxlength="18" placeholder="Google rating"></div>
-        <div class="full"><label>Small line (optional, max 28)</label><input type="text" data-k="sub" maxlength="28" placeholder="1,080 reviews"></div>
+        <div><label>Label (max 18)</label><input type="text" data-k="label" maxlength="18" placeholder="${lastAud === "f" ? "Friends since" : "Google rating"}"></div>
+        <div class="full"><label>Small line (optional, max 28)</label><input type="text" data-k="sub" maxlength="28" placeholder="${lastAud === "f" ? "and counting" : "1,080 reviews"}"></div>
       </div><button type="button" class="fx" title="Remove this fact sphere">×</button>`;
     const fb = card.querySelector(".fb"), fl = card.querySelector(".fl");
     const sync = () => { fb.textContent = f.big || "4.9★"; fl.textContent = f.label || "Label"; };
@@ -1141,18 +1147,42 @@ $("addFact").onclick = () => {
 /* quick-pick chips: tap = add that fact sphere prefilled (values stay editable) */
 (function(){
   const el = $("fpicks");
-  const groups = [["For your business", FACTPICKS.filter(f => f.g === "b")], ["For friends & family", FACTPICKS.filter(f => f.g === "f")]];
-  el.innerHTML = groups.map(([title, arr]) => `<span class="grp">${title}</span>` + arr.map(f => {
+  const groups = [["For your business", FACTPICKS.filter(f => f.g === "b"), "b"], ["For friends & family", FACTPICKS.filter(f => f.g === "f"), "f"]];
+  el.innerHTML = groups.map(([title, arr, g]) => `<span class="grp" data-g="${g}">${title}</span>` + arr.map(f => {
     const i = FACTPICKS.indexOf(f);
-    return `<button type="button" class="fpick${arr.indexOf(f) >= 4 ? " extra" : ""}" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.sub}</span></span></button>`;
+    return `<button type="button" class="fpick${arr.indexOf(f) >= 4 ? " extra" : ""}" data-g="${f.g}" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.sub}</span></span></button>`;
   }).join("")).join("");
-  const hidden = el.querySelectorAll(".extra").length;
-  const more = document.createElement("button"); more.type = "button"; more.className = "morebtn"; more.textContent = `${hidden} more ideas`;
-  more.onclick = () => { const all = el.classList.toggle("all"); more.textContent = all ? "Fewer ideas" : `${hidden} more ideas`; };
+  const hiddenCount = () => el.querySelectorAll(el.dataset.aud ? `.extra[data-g="${el.dataset.aud}"]` : ".extra").length;
+  const more = document.createElement("button"); more.type = "button"; more.className = "morebtn"; more.id = "factMore";
+  more.refresh = () => { const n = hiddenCount(); more.style.display = n ? "" : "none"; more.textContent = el.classList.contains("all") ? "Fewer ideas" : `${n} more ideas`; };
+  more.onclick = () => { el.classList.toggle("all"); more.refresh(); };
+  more.refresh();
   el.after(more);
   el.querySelectorAll(".fpick").forEach(b => b.onclick = () => addFactWith(FACTPICKS[+b.dataset.i]));
 })();
 $("gbp").addEventListener("input", e => { state.gbp = e.target.value; });
+
+/* family vs business: a family never sees Google-rating fields, business facts or BossSphere hints */
+const FACT_SUB = {
+  b: $("factSub").innerHTML,
+  f: 'Quick numbers your guests tap and remember: <b>2010 · Friends since</b>, <b>12 · Road trips</b>, <b>48 · Coffee dates</b>. Tap an idea below, then change the numbers to yours.'
+};
+let lastAud = null;
+function applyAudience(p){
+  const aud = p ? (p.id === "business" ? "b" : "f") : null;
+  if(aud === lastAud) return; lastAud = aud;
+  const biz = aud === "b";
+  const el = $("fpicks");
+  if(aud) el.dataset.aud = aud; else delete el.dataset.aud;
+  el.classList.remove("all");
+  if($("factMore").refresh) $("factMore").refresh();
+  $("factSub").innerHTML = FACT_SUB[biz || !aud ? "b" : "f"];
+  $("gbpField").style.display = biz || !aud ? "" : "none";
+  $("bossHint").style.display = biz || !aud ? "" : "none";
+  document.querySelector('label[for="biz"]').textContent = biz ? "Your business name" : aud ? "Your name" : "Your Name or Your Business";
+  $("biz").placeholder = biz ? "e.g. Luna Boutique Hotel" : aud ? "e.g. Ana" : "e.g. Luna Boutique Hotel — or Ana";
+  $("email").placeholder = biz ? "you@business.com" : "you@email.com";
+}
 
 function stepReady(n){                                       // can the user move FORWARD past step n?
   const p = pack();
@@ -1196,6 +1226,7 @@ let logoMoved = false;
 function logoFloatToEnd(){ if(!logoMoved && state.sel.includes(LOGO_ID)){ state.sel = state.sel.filter(x => x !== LOGO_ID); state.sel.push(LOGO_ID); } }
 function update(){
   const p = pack();
+  applyAudience(p);
   // Brand logo ball token: Business Garden ONLY — added at the end the first time, removed when switching away
   const hasLogo = state.sel.includes(LOGO_ID);
   if(p && p.id === "business" && !hasLogo) state.sel.push(LOGO_ID);
@@ -1345,7 +1376,7 @@ async function send(){
     : "Brand logo (welcome screen + Logo ball): locked — Business Garden only";
   const tlTitle = p.id === "business" ? `${tlCount} spheres + Brand logo ball` : `${tlCount} spheres`;
   $("modalSum").textContent =
-`Business: ${$("biz").value}
+`${p.id === "business" ? "Business" : "From"}: ${$("biz").value}
 Greeting for: ${$("greet").value || "—"}
 Package: ${p.name} — ${p.price ? "$" + p.price : "FREE"}
 Timeline (${tlTitle}): ${tlNames}
@@ -1354,9 +1385,7 @@ Image spheres with photos:
 ${imgLines}
 Fact spheres:
 ${factLines || "  none"}
-Google Business Profile: ${state.gbp ? state.gbp : "not provided"}
-${logoLine}
-Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
+${p.id === "business" ? `Google Business Profile: ${state.gbp ? state.gbp : "not provided"}\n${logoLine}\n` : ""}Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
 Bestie video message (▶ ball at the end): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
 Pawty video message (▶ ball at the end): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no"}
@@ -1365,6 +1394,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
   /* payment step: paid tiers → beacons checkout link; free tier → no payment */
   const pay = $("payLink"), note = $("payNote"), intro = $("modalIntro"), foot = $("modalFoot");
   const url = PAY_URLS[p.id];
+  const pm = $("payMail"); pm.style.display = "none";
   foot.style.display = "none";
   if(PAID){
     pay.style.display = "none"; note.style.display = "block";
@@ -1372,6 +1402,10 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     intro.innerHTML = `Order summary — your garden is ready:`;
   } else if(p.price > 0 && url){
     pay.style.display = "block"; pay.href = url;
+    const em = $("email").value.trim();
+    pm.innerHTML = em ? `<b>Important:</b> on the payment page, use this email:<br><b></b><br>Then your garden unlocks by itself.` : `<b>Important:</b> on the payment page, use the same email you typed in this form. Then your garden unlocks by itself.`;
+    if(em) pm.querySelectorAll("b")[1].textContent = em;
+    pm.style.display = "block";
     pay.textContent = `Pay $${p.price} — unlock my garden link →`;
     note.style.display = "block";
     note.innerHTML = `<b>How to unlock your download (3 steps):</b><br>
