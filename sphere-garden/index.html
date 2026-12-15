@@ -516,6 +516,7 @@ async function shrinkPhoto(file){
 }
 const getDef = id => {
   const [kind, key] = id.split(":");
+  if(kind === "logo") return {kind, key, def: ["logo", "Brand logo ball"]};
   if(kind === "fact") return {kind, key, def: state.facts[id] || {big:"", label:"", sub:""}};
   return kind === "img"
     ? {kind, key, def: IMG.find(s => s[0] === key)}
@@ -556,7 +557,7 @@ function sphereCard(kind, d){
     if(!allowed(id)){ showToast(lockLabel(id)); return; }
     const i = state.sel.indexOf(id);
     if(i >= 0){ state.sel.splice(i,1); el.classList.remove("sel"); }
-    else { state.sel.push(id); el.classList.add("sel"); }
+    else { state.sel.push(id); el.classList.add("sel"); logoFloatToEnd(); }
     update();
   };
   return el;
@@ -658,16 +659,21 @@ function renderTimeline(){
     const name = kind === "img" ? def[1] : def[1];
     const n = kind === "img" ? (state.photos[id] || []).length : null;
     const row = document.createElement("div"); row.className = "tli";
-    const pic = kind === "fact"
-      ? `<span class="fball sm"><span class="fb">${(def.big || "4.9★").replace(/</g, "&lt;")}</span></span>`
-      : `<img src="thumbs/${kind === "img" ? "img-" : ""}${key}.jpg" alt="" onerror="this.style.display='none'">`;
-    const label = kind === "fact" ? (def.label || "New fact sphere") : name;
-    row.innerHTML = `<span class="tln">${i + 1}</span>${pic}
-      <span class="tlb">${label}</span>
-      ${n !== null ? `<span class="tlc" style="color:${n ? "var(--green)" : "var(--muted)"}">${n ? n + "📷" : "no photo"}</span>` : ""}
+    const pic = kind === "logo"
+      ? `<span class="fball sm" style="border-color:var(--gold)"><span class="fb">✦</span></span>`
+      : kind === "fact"
+        ? `<span class="fball sm"><span class="fb">${(def.big || "4.9★").replace(/</g, "&lt;")}</span></span>`
+        : `<img src="thumbs/${kind === "img" ? "img-" : ""}${key}.jpg" alt="" onerror="this.style.display='none'">`;
+    const label = kind === "logo" ? "Brand logo ball" : kind === "fact" ? (def.label || "New fact sphere") : name;
+    const right = kind === "logo"
+      ? `<span class="tlc" style="color:var(--gold);font-weight:700">${state.logo ? "your logo" : "auto wordmark"}</span>`
+      : n !== null ? `<span class="tlc" style="color:${n ? "var(--green)" : "var(--muted)"}">${n ? n + "📷" : "no photo"}</span>` : "";
+    row.innerHTML = `<span class="tln"${kind === "logo" ? ' style="background:var(--gold)" title="added automatically"' : ""}>${i + 1}</span>${pic}
+      <span class="tlb">${label}</span>${right}
       <button type="button" class="mv" data-mv="-1" title="Move earlier">◀</button><button type="button" class="mv" data-mv="1" title="Move later">▶</button>`;
     row.querySelectorAll(".mv").forEach(b => b.onclick = () => {
       const j = i + Number(b.dataset.mv); if(j < 0 || j >= state.sel.length) return;
+      if(kind === "logo") logoMoved = true;
       [state.sel[i], state.sel[j]] = [state.sel[j], state.sel[i]]; update();
     });
     tl.appendChild(row);
@@ -681,9 +687,8 @@ function renderTimeline(){
         <span class="tlb">${label}</span>${right ? `<span class="tlc" style="color:var(--muted)">${right}</span>` : ""}`;
       tl.appendChild(r);
     };
-    autoRow("✦", "Brand logo ball", state.logo ? "your logo" : "auto wordmark");
     if(state.videos["img:boss"]) autoRow("✦", "Video message ball", "BossSphere");
-    $("tlNote").textContent = "✦ Added automatically: your Brand logo appears on the welcome screen and as the Logo ball.";
+    $("tlNote").textContent = "✦ The Brand logo ball is included automatically — move it with ◀ ▶ to any position. It also appears on the welcome screen.";
   } else if(pk && pk.id === "gift"){
     $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
   } else $("tlNote").textContent = "";
@@ -745,7 +750,7 @@ function addFactWith(v){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();   // leave the typing guard
   factSeq++; const id = "fact:" + factSeq;
   state.facts[id] = v ? {...v} : {big:"", label:"", sub:""};
-  state.sel.push(id);
+  state.sel.push(id); logoFloatToEnd();
   update();
   return id;
 }
@@ -803,8 +808,15 @@ function nextLabel(){
   return "Send my sphere garden";
 }
 
+const LOGO_ID = "logo:brand";
+let logoMoved = false;
+function logoFloatToEnd(){ if(!logoMoved && state.sel.includes(LOGO_ID)){ state.sel = state.sel.filter(x => x !== LOGO_ID); state.sel.push(LOGO_ID); } }
 function update(){
   const p = pack();
+  // Brand logo ball token: paid tiers only, added at the end the first time, removable when switching to the free gift
+  const hasLogo = state.sel.includes(LOGO_ID);
+  if(p && p.id !== "gift" && !hasLogo) state.sel.push(LOGO_ID);
+  if((!p || p.id === "gift") && hasLogo) state.sel = state.sel.filter(x => x !== LOGO_ID);
   const decSel = state.sel.filter(id => id.startsWith("dec:"));
   const imgSel = state.sel.filter(id => id.startsWith("img:"));
 
@@ -813,7 +825,7 @@ function update(){
 
   // rail + mobile bar summary
   $("rPack").textContent = p ? p.name + (p.price ? " $" + p.price : " — free") : "—";
-  $("rSpheres").textContent = state.sel.length;
+  $("rSpheres").textContent = state.sel.filter(id => id !== LOGO_ID).length;
   $("rPhotos").textContent = photoCount();
   $("rCredit").textContent = p ? (p.credit ? "Yes — free tier" : "No") : "—";
   $("rTotal").textContent = "$" + (p ? p.price : 0);
@@ -900,11 +912,12 @@ async function send(){
     return `  · ${f.big} ${f.label}${f.sub ? " — " + f.sub : ""}`;
   }).join("\n");
   const tlNames = state.sel.map(id => { const d = getDef(id); return d.kind === "fact" ? `${d.def.big || "?"} ${d.def.label || "(fact)"}` : d.def[1]; }).join(" → ");
+  const tlCount = state.sel.filter(id => id !== LOGO_ID).length;
   $("modalSum").textContent =
 `Business: ${$("biz").value}
 Greeting for: ${$("greet").value || "—"}
 Package: ${p.name} — ${p.price ? "$" + p.price : "FREE"}
-Timeline (${state.sel.length} spheres): ${tlNames}
+Timeline (${tlCount} spheres + Brand logo ball): ${tlNames}
 Decorative spheres: ${decNames.length ? decNames.join(", ") : "none"}
 Image spheres with photos:
 ${imgLines}
@@ -964,6 +977,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
           items.push({ kind: "img", key: d.key });
         } else if(d.kind === "dec"){ items.push({ kind: "dec", key: d.key }); }
         else if(d.kind === "fact"){ const f = state.facts[id]; items.push({ kind: "fact", big: f.big, label: f.label, sub: f.sub }); }
+        else if(d.kind === "logo"){ items.push({ kind: "logo" }); }
       }
       fd.append("order", JSON.stringify({ brand: $("biz").value, greeting: $("greet").value, message: $("msg").value, email: $("email").value,
         wa: $("wa").value, consent: $("consent").checked ? "yes" : "no", paidVia: PAID ? "beacons" : (p.price===0 ? "free" : "unpaid"),
