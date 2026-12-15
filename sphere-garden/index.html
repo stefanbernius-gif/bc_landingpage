@@ -89,6 +89,8 @@
   .sphere.locked .simg::after{content:"🔒 LOCKED"; position:absolute; top:8px; left:8px; font-size:9px; font-weight:700;
     letter-spacing:.06em; background:rgba(15,20,17,.62); color:#fff; padding:3px 8px; border-radius:999px}
   .simg{position:relative; aspect-ratio:2/3; overflow:hidden; background:#f3ede1}
+  .simg .vsign{position:absolute; top:8px; left:8px; z-index:3; display:inline-flex; align-items:center; gap:4px; background:var(--wine); color:#fff; border-radius:999px; padding:3px 8px 3px 7px; font-size:9.5px; font-weight:700; letter-spacing:.04em; box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .simg .vsign b{width:7px; height:7px; border-radius:50%; background:#ff4d4d; display:inline-block; box-shadow:0 0 0 2px rgba(255,255,255,.35)}
   .simg img{width:100%; height:100%; object-fit:cover; display:block}
   .simg .fade{position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,20,17,0) 42%,rgba(15,20,17,.85) 100%)}
   .simg .txt{position:absolute; left:10px; right:10px; bottom:8px; color:#fff}
@@ -633,7 +635,8 @@ function sphereCard(kind, d){
   const src = kind === "img" ? `thumbs/card-img-${d[0]}.jpg` : `thumbs/card-${d[0]}.jpg`;
   const nm = kind === "img" ? d[1] : d[1];
   const ds = kind === "img" ? d[2] : d[2];
-  el.innerHTML = `<div class="simg"><img src="${src}" alt="" onerror="this.closest('.simg').classList.add('noimg')"><div class="fade"></div><span class="tick">✓</span><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div></div>`;
+  const vsign = (kind === "img" && d[0] === "bestie") ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
+  el.innerHTML = `<div class="simg"><img src="${src}" alt="" onerror="this.closest('.simg').classList.add('noimg')"><div class="fade"></div>${vsign}<span class="tick">✓</span><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div></div>`;
   el.onclick = () => {
     if(!allowed(id)){ showToast(lockLabel(id)); return; }
     const i = state.sel.indexOf(id);
