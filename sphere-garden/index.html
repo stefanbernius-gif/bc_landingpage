@@ -344,6 +344,7 @@
   .modal{position:fixed; inset:0; background:rgba(18,50,31,.6); display:none; align-items:center; justify-content:center; padding:20px; z-index:70}
   .modal.open{display:flex}
   .modal .box{background:var(--snow); border-radius:8px; max-width:480px; width:100%; padding:28px; max-height:86vh; overflow:auto}
+  .modal .box:focus{outline:none}
   .modal h3{font-family:var(--display); font-size:28px; line-height:1.1; margin-bottom:10px}
   .modal p{font-size:15px; color:var(--muted)}
   .modal p b{color:var(--ink)}
@@ -587,8 +588,8 @@
 </div>
 
 <div class="modal" id="modal">
-  <div class="box">
-    <h3>Ready to build</h3>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <h3 id="modalTitle">Ready to build</h3>
     <p id="modalIntro">This is a <b>draft</b>: nothing has been sent yet. Here is the summary we will receive:</p>
     <div class="sum-mini" id="modalSum"></div>
     <div id="buildBox" style="margin:10px 0"></div>
@@ -1457,7 +1458,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     note.innerHTML = `<b>Free — no payment needed.</b> Send us this summary and your Bestie Gift is on its way.`;
     intro.innerHTML = `Your free Bestie Gift is ready!`;
   }
-  $("modal").classList.add("open");
+  modalShow(true);
 
   /* LOCAL end-to-end build: POST order + files to the local receiver (node garden-server.mjs on :8298),
      which runs auto-build.mjs and returns the preview link. */
@@ -1536,9 +1537,19 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     }
   })();
 }
-$("modalClose").onclick = () => $("modal").classList.remove("open");
-addEventListener("keydown", e => { if(e.key === "Escape") $("modal").classList.remove("open"); });
-$("modal").addEventListener("click", e => { if(e.target === $("modal")) $("modal").classList.remove("open"); });
+/* order popup = a real dialog (impeccable audit 2026-12-15, P1): focus moves into it, the page behind is inert
+   (no Tab, no screen reader) while it is open, and focus returns to where it was on close */
+let modalBack = null;
+function modalShow(on){
+  const m = $("modal"); if(on === m.classList.contains("open")) return;
+  m.classList.toggle("open", on);
+  for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = on; }
+  if(on){ modalBack = document.activeElement; m.querySelector(".box").focus({ preventScroll: true }); }
+  else if(modalBack && modalBack.isConnected && modalBack.focus) modalBack.focus({ preventScroll: true });
+}
+$("modalClose").onclick = () => modalShow(false);
+addEventListener("keydown", e => { if(e.key === "Escape") modalShow(false); });
+$("modal").addEventListener("click", e => { if(e.target === $("modal")) modalShow(false); });
 
 if(PAID){ $("paidBadge").style.display = "inline-block"; $("paidNotice").style.display = "block"; }
 update();
