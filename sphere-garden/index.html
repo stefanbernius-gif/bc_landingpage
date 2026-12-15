@@ -363,8 +363,9 @@
 
 <!-- SUMMARY RAIL -->
 <aside class="rail">
-  <div class="railcard">
-    <h3>Your garden</h3>
+  <div class="railcard" id="railCard">
+    <h3 style="display:flex;align-items:center">Your garden
+      <button type="button" id="railHide" title="Hide the cart" style="margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer">🙈 Hide</button></h3>
     <div class="rrow"><span class="s">Package</span><b id="rPack">—</b></div>
     <div class="rrow"><span class="s">Spheres</span><b id="rSpheres">0</b></div>
     <div class="rrow"><span class="s">Photos</span><b id="rPhotos">0</b></div>
@@ -386,6 +387,7 @@
 </div>
 
 <!-- mobile bottom bar -->
+<button type="button" id="railShow" style="display:none;position:sticky;top:66px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer">🛒 Show your garden</button>
 <div id="mbar">
   <div class="mt"><span id="mTotal">$0</span><small id="mSub">no package yet</small></div>
   <button class="cta" id="mNext" disabled>Choose a package first</button>
@@ -642,6 +644,9 @@ function wireSingleFile(btnId, inputId, listId, setter){
 }
 
 /* ================= Timeline (rail) ================= */
+let railHidden = false;
+$("railHide").onclick = () => { railHidden = true; $("railCard").style.display = "none"; $("railShow").style.display = "block"; };
+$("railShow").onclick = () => { railHidden = false; $("railCard").style.display = ""; $("railShow").style.display = "none"; };
 let tlHidden = false;
 $("tlToggle").onclick = () => { tlHidden = !tlHidden; const tl = $("timeline"); tl.style.display = tlHidden ? "none" : ""; $("tlNote").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "👁 Show" : "🙈 Hide"; };
 function renderTimeline(){
@@ -710,7 +715,11 @@ function renderFacts(){
       inp.addEventListener("input", () => { f[inp.dataset.k] = inp.value; sync(); update(); });
       inp.addEventListener("blur", () => setTimeout(update, 0));
     });
-    card.querySelector(".fx").onclick = () => { delete state.facts[id]; state.sel = state.sel.filter(x => x !== id); update(); };
+    card.querySelector(".fx").onclick = () => {
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      delete state.facts[id]; state.sel = state.sel.filter(x => x !== id);
+      renderFacts(); update();
+    };
     sync();
     box.appendChild(card);
   });
