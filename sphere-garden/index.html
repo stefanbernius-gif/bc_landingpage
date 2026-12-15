@@ -240,7 +240,7 @@
 <header class="topbar">
   <div class="wrap">
     <h1>Build your sphere garden</h1>
-    <span id="paidBadge" style="display:none; background:#b08d3e; color:#fff; font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px">✓ Payment received — build your garden below</span>
+    <span id="paidBadge" style="display:none; background:#b08d3e; color:#fff; font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px">✓ Payment received</span>
     <span class="tag">3D Christmas greeting · ready before Dec 19</span>
   </div>
 </header>
@@ -258,6 +258,11 @@
 </nav>
 
 <div class="wrap">
+<div id="paidNotice" style="display:none; margin:18px 0 0; padding:16px 18px; border-radius:14px; background:#fdf8ee; border:2px solid var(--gold); font-size:15px; line-height:1.5">
+  <b>✓ Payment received — thank you! 🎉</b><br>
+  <b>Already built your garden in another tab?</b> Go back to that tab and press <b>“✓ I've paid — unlock my download”</b> — your photos are still there, don't upload them again.<br>
+  <b>Starting fresh here?</b> Build your garden below — payment is already covered, no Pay button will appear.
+</div>
 <div class="layout">
 <div class="maincol">
 
@@ -955,8 +960,12 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     pay.style.display = "block"; pay.href = url;
     pay.textContent = `Pay $${p.price} — unlock my garden link →`;
     note.style.display = "block";
-    note.innerHTML = `<b>Preview free — pay to unlock your shareable link.</b> The button opens our secure checkout. After payment you land straight back here and your download button unlocks.`;
-    intro.innerHTML = `Your garden preview is ready below. <b>Pay to unlock your shareable link.</b>`;
+    note.innerHTML = `<b>How to unlock your download (3 steps):</b><br>
+      1️⃣ Tap the gold <b>Pay $${p.price}</b> button — the secure beacons checkout opens in a new tab.<br>
+      2️⃣ After paying, on the beacons “Thank you” page tap our link <b>“Return to your garden”</b> (it confirms your payment).<br>
+      3️⃣ Come back to <b>this tab</b> and press <b>“✓ I've paid — unlock my download”</b> above — your ⬇ Download button appears right away.<br>
+      <span style="display:inline-block;margin-top:6px">💌 <b>Paid but still locked?</b> Email your receipt to <b>stefan@berniusconsulting.com</b> — we send your garden link by email within the hour.</span>`;
+    intro.innerHTML = `Your garden preview is ready below. <b>Pay $${p.price} to unlock your download link.</b>`;
   } else if(p.price > 0){
     pay.style.display = "block";
     pay.href = "mailto:stefan@berniusconsulting.com?subject=" + encodeURIComponent("Business Garden order — " + $("biz").value + " ($" + p.price + ")")
@@ -1011,7 +1020,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
             </div>
             <button type="button" class="upbtn" id="unlockBtn" style="margin-top:8px;width:100%;justify-content:center">✓ I've paid — unlock my download</button>`;
           const ub = $("unlockBtn");
-          ub.onclick = () => { if(paidStored()){ PAID = true; send(); } else { ub.textContent = "No payment seen yet — pay in the beacons tab first, then press this again."; } };
+          ub.onclick = () => { if(paidStored()){ PAID = true; send(); } else { ub.textContent = "⚠ No payment seen yet — finish paying in the beacons tab, then press this again. Paid already? Email your receipt to stefan@berniusconsulting.com."; } };
         } else {
           bb.innerHTML = `<a class="cta" href="${j.preview}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">⬇ Download my garden → open</a>
             <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">📋 Copy my garden link</button>
@@ -1031,7 +1040,7 @@ $("modalClose").onclick = () => $("modal").classList.remove("open");
 addEventListener("keydown", e => { if(e.key === "Escape") $("modal").classList.remove("open"); });
 $("modal").addEventListener("click", e => { if(e.target === $("modal")) $("modal").classList.remove("open"); });
 
-if(PAID) $("paidBadge").style.display = "inline-block";
+if(PAID){ $("paidBadge").style.display = "inline-block"; $("paidNotice").style.display = "block"; }
 update();
 </script>
 </body>
