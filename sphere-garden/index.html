@@ -1592,6 +1592,11 @@ update();
     const gift = document.querySelector('.pack[data-id="gift"]'); if(gift) gift.click();
   };
   $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); });
+  /* arriving from the direct demo's bottom bar: ?pick=gift&from=demo → Bestie Gift picked, counted as sg_make */
+  const qs = new URLSearchParams(location.search);
+  if(qs.get("from") === "demo") track("sg_make");
+  const pick = qs.get("pick");
+  if(pick && !state.pack){ const el = document.querySelector(`.pack[data-id="${pick === "gift" ? "gift" : pick === "business" ? "business" : "personal"}"]`); if(el) el.click(); }
 })();
 </script>
 <script>
