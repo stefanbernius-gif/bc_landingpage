@@ -607,6 +607,24 @@ function sgVideoPopup(file, opts = {}){
   return ov;
 }
 
+function sgRecordPopup(stream, onStop, onCancel){
+  sgVidCss();
+  const ov = document.createElement("div"); ov.className = "vpop";
+  ov.innerHTML = `<div class="vpopcard" role="dialog" aria-label="Recording your video message"><button type="button" class="vpopx" aria-label="Cancel">×</button><video playsinline muted autoplay style="transform:scaleX(-1)"></video><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;color:#fff;font:700 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"><span style="width:10px;height:10px;border-radius:50%;background:#e04747;display:inline-block"></span><span class="rectime">0:00 / 0:30</span></div><div class="vpoprow"><button type="button" class="primary recstop">⏹ Stop recording</button></div></div>`;
+  const v = ov.querySelector("video"); v.srcObject = stream; v.play().catch(() => {});
+  const timeEl = ov.querySelector(".rectime"), t0 = Date.now();
+  const iv = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); timeEl.textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") + " / 0:30"; }, 250);
+  let closed = false;
+  const cleanup = () => { if (closed) return; closed = true; clearInterval(iv); try { v.pause(); } catch(e){} v.srcObject = null; ov.remove(); };
+  const stop = () => { cleanup(); onStop && onStop(); };
+  const cancel = () => { cleanup(); onCancel && onCancel(); };
+  ov.querySelector(".recstop").onclick = stop;
+  ov.querySelector(".vpopx").onclick = cancel;
+  ov.addEventListener("click", e => { if (e.target === ov) cancel(); });
+  document.body.appendChild(ov);
+  return { stop, cancel };
+}
+
 /* ================= Sphere cards ================= */
 function sphereCard(kind, d){
   const id = kind + ":" + d[0];
@@ -679,7 +697,7 @@ function renderUrows(){
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
       const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev"), vpname = vwrap.querySelector(".vpname");
-      let rec = null, stream = null, chunks = [], recTick = null;
+      let rec = null, stream = null, chunks = [], recTick = null, recPop = null;
       const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
       const showV = () => {
         const v = state.videos[id];
@@ -709,6 +727,7 @@ function renderUrows(){
             rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
             rec.onstop = () => {
               if (recTick) { clearInterval(recTick); recTick = null; }
+              if (recPop) { recPop.cancel(); recPop = null; }
               const type = ((rec && rec.mimeType) || mime || "video/webm").split(";")[0];
               const ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
               const blob = new Blob(chunks, { type });
@@ -719,11 +738,13 @@ function renderUrows(){
               showV(); update();
             };
             rec.start();
+            recPop = sgRecordPopup(stream, () => { if (rec && rec.state === "recording") rec.stop(); }, () => { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } stopStream(); vbtn.textContent = "⏺ Record a video message for your bestie (optional · up to 30 s)"; });
             const t0 = Date.now();
             vbtn.textContent = "⏹ Stop recording · 0 s (max 30 s)";
             recTick = setInterval(() => { vbtn.textContent = `⏹ Stop recording · ${Math.floor((Date.now() - t0) / 1000)} s (max 30 s)`; }, 500);
             setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
           } catch(err) {
+            if (recPop) { recPop.cancel(); recPop = null; }
             stopStream(); showToast("Camera not available — use “⬆ Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
             showV(); update();
           }
