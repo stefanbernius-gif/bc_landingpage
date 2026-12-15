@@ -495,7 +495,7 @@ const IMG = [
   ["behind","BehindTheSphere","Behind the scenes: kitchen, workshop, studio",6],
   ["story","StorySphere","Then and now — your journey",6],
   ["year","YearSphere","The best moments of the year",6],
-  ["paw","PawtySphere","Your pets — the furry member of the team",6],
+  ["paw","PawtySphere","Your pets — the furry member of the team",6,"bestie"],
   ["myth","MythBusterSphere","Myth vs reality — the surprising truth about your business",4],
 ];
 /* Payment links (beacons.ai store, PayPal/card checkout). Free tier = no link. */
@@ -635,7 +635,7 @@ function sphereCard(kind, d){
   const src = kind === "img" ? `thumbs/card-img-${d[0]}.jpg` : `thumbs/card-${d[0]}.jpg`;
   const nm = kind === "img" ? d[1] : d[1];
   const ds = kind === "img" ? d[2] : d[2];
-  const vsign = (kind === "img" && d[0] === "bestie") ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
+  const vsign = (kind === "img" && (d[0] === "bestie" || d[0] === "paw")) ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
   el.innerHTML = `<div class="simg"><img src="${src}" alt="" onerror="this.closest('.simg').classList.add('noimg')"><div class="fade"></div>${vsign}<span class="tick">✓</span><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div></div>`;
   el.onclick = () => {
     if(!allowed(id)){ showToast(lockLabel(id)); return; }
@@ -691,11 +691,14 @@ function renderUrows(){
     cnt.textContent = `${files.length} / ${max} photo${max === 1 ? "" : "s"}`;
     if(vkind){
       const isBestie = vkind === "bestie";
+      const isPaw = isBestie && key === "paw";
+      const vlabel = isPaw ? "your pet" : "your bestie";
+      const vfileBase = isPaw ? "paw-video" : "bestie-video";
       const canRec = isBestie && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
       /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload, then preview in a popup before confirming */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
       vwrap.innerHTML = isBestie
-        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><div class="vprev" style="display:none;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#faf7f2;font-weight:700;font-size:13px"><span style="width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none">▶</span><span class="vpname"></span><span style="margin-left:auto;color:var(--muted);font-weight:600">Preview</span></div>`
+        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)" : "🎥 Upload a video message for " + vlabel + " (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><div class="vprev" style="display:none;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#faf7f2;font-weight:700;font-size:13px"><span style="width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none">▶</span><span class="vpname"></span><span style="margin-left:auto;color:var(--muted);font-weight:600">Preview</span></div>`
         : `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
@@ -736,12 +739,12 @@ function renderUrows(){
               const blob = new Blob(chunks, { type });
               stopStream();
               vbtn.textContent = "⏺ Record again (replaces your video)";
-              if (blob.size) confirmVideo(new File([blob], "bestie-video." + ext, { type }), "↺ Record again");
+              if (blob.size) confirmVideo(new File([blob], vfileBase + "." + ext, { type }), "↺ Record again");
               else showToast("Nothing was recorded — please try again.");
               showV(); update();
             };
             rec.start();
-            recPop = sgRecordPopup(stream, () => { if (rec && rec.state === "recording") rec.stop(); }, () => { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } stopStream(); vbtn.textContent = "⏺ Record a video message for your bestie (optional · up to 30 s)"; });
+            recPop = sgRecordPopup(stream, () => { if (rec && rec.state === "recording") rec.stop(); }, () => { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } stopStream(); vbtn.textContent = "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)"; });
             const t0 = Date.now();
             vbtn.textContent = "⏹ Stop recording · 0 s (max 30 s)";
             recTick = setInterval(() => { vbtn.textContent = `⏹ Stop recording · ${Math.floor((Date.now() - t0) / 1000)} s (max 30 s)`; }, 500);
@@ -839,12 +842,15 @@ function renderTimeline(){
   };
   if(pk && pk.id === "business"){
     if(state.videos["img:boss"]) autoRow("Video message ball", "BossSphere");
+    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
     $("tlNote").textContent = "✦ The Brand logo ball is included automatically — move it with ◀ ▶ to any position. Your logo also appears on the welcome screen.";
   } else if(pk && pk.id === "personal"){
     if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
+    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
     $("tlNote").textContent = "🔒 Brand logo on the welcome screen + Brand logo ball: Business Garden only.";
   } else if(pk && pk.id === "gift"){
     if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
+    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
     $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
   } else $("tlNote").textContent = "";
 }
@@ -1123,6 +1129,7 @@ Google Business Profile: ${state.gbp ? state.gbp : "not provided"}
 ${logoLine}
 Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
 Bestie video message (▶ ball at the end): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
+Pawty video message (▶ ball at the end): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no"}
 TOTAL: ${p.price ? "$" + p.price : "$0"}
 Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("wa").value : ""}`;
@@ -1187,6 +1194,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       if(state.logo) fd.append("logo", state.logo, state.logo.name || "logo.png");
       if(state.videos["img:boss"]) fd.append("video", state.videos["img:boss"], state.videos["img:boss"].name || "video.mp4");
       if(state.videos["img:bestie"] && p.id !== "business") fd.append("bv", state.videos["img:bestie"], state.videos["img:bestie"].name || "bestie.mp4");
+      if(state.videos["img:paw"]) fd.append("pv", state.videos["img:paw"], state.videos["img:paw"].name || "paw-video.mp4");
       const r = await fetch(BUILD_ENDPOINT, { method: "POST", body: fd });
       const j = await r.json();
       if(j.ok){
