@@ -260,6 +260,7 @@
     .peek .pi,.peek.on .pi{inset:0; aspect-ratio:auto; min-height:0; transform:none; transition:none}
     .peek::before{display:none}
     #sheet{position:relative; z-index:1; margin-top:var(--hh); background:var(--snow); min-height:100vh}
+    .peek .pi video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; display:block}
   }
   @media (prefers-reduced-motion: no-preference){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
@@ -1476,6 +1477,19 @@ update();
   const desk = matchMedia("(min-width:701px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   /* top of the page sheet: on desktop, the place where the sheet fully covers the hero */
   window.sgTop = () => desk.matches ? document.getElementById("sheet").offsetTop : 0;
+  /* desktop hero video (flat animation loop); phones and reduced motion keep the still SVG */
+  let hv = null;
+  if (desk.matches && !calm.matches) {
+    hv = document.createElement("video");
+    hv.muted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true;
+    hv.setAttribute("muted", ""); hv.setAttribute("playsinline", ""); hv.setAttribute("aria-hidden", "true");
+    hv.poster = "thumbs/hero-flat.svg"; hv.preload = "auto";
+    hv.innerHTML = '<source src="thumbs/hero-flat.webm" type="video/webm"><source src="thumbs/hero-flat.mp4" type="video/mp4">';
+    pk.querySelector(".pi").appendChild(hv);
+    /* play only while the picture can be seen; pause it under the page sheet */
+    const vis = () => { if (scrollY < window.sgTop() - 1) { if (hv.paused) hv.play().catch(() => {}); } else if (!hv.paused) hv.pause(); };
+    addEventListener("scroll", vis, { passive: true }); vis();
+  }
   /* desktop snap: when scrolling stops inside the hero zone, slide the sheet back over the picture */
   let st = null, held = false, used = false;
   addEventListener("pointerdown", () => held = true, { passive: true });
