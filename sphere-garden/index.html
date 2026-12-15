@@ -12,229 +12,311 @@
 <meta property="og:description" content="A 3D Christmas greeting with your photos inside the spheres. Free Bestie Gift — build yours in 3 minutes.">
 <meta property="og:image" content="store/beacons-order-image.jpg">
 <style>
+  /* Sphere Garden — D · Flat Christmas. Solid colour blocks, no shadows, no gradients. */
+  @font-face{font-family:"Jost"; font-style:normal; font-weight:400 700; font-display:swap; src:url("fonts/jost-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Jost"; font-style:normal; font-weight:400 700; font-display:swap; src:url("fonts/jost-latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
   :root{
-    --bg:#faf7f2; --ink:#242e28; --muted:#6b6f6a; --line:#e5ded2;
-    --card:#ffffff; --green:#2f4f3e; --wine:#7d2233; --gold:#b08d3e; --radius:14px;
+    --snow:#fffdf8; --cream:#f4eee2; --cream2:#e9e0cf; --mint:#e2eee4; --butter:#fbf1d6;
+    --ink:#12321f; --muted:#55665b; --line:#e3d8c4;
+    --red:#c8282e; --red-dk:#a91f24; --pine:#1e6b3c; --pine2:#237a45; --pine3:#2a8a4f; --gold:#f2c14e; --gold-ink:#7a5a0c; --bark:#7a4a2a;
+    /* old names, still used by inline styles in the script */
+    --bg:var(--snow); --card:#ffffff; --green:var(--pine); --wine:var(--red);
+    --radius:6px; --display:"Jost","Futura","Avenir Next","Trebuchet MS",sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box; margin:0}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth; scrollbar-color:var(--cream2) transparent}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px}
-  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
-  a{color:var(--green)}
+    background:var(--snow); color:var(--ink); line-height:1.5; font-size:16px; caret-color:var(--red); accent-color:var(--pine)}
+  ::selection{background:var(--gold); color:var(--ink)}
+  :focus-visible{outline:3px solid var(--pine); outline-offset:2px}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+  a{color:var(--pine); text-underline-offset:3px}
   button{font:inherit}
+  .num{font-variant-numeric:tabular-nums}
 
   /* Top bar */
-  .topbar{background:var(--green); color:#fff; padding:16px 0 14px}
+  .topbar{background:var(--red); color:#fff; padding:16px 0}
   .topbar .wrap{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .topbar h1{font-size:21px; font-weight:700; letter-spacing:-.3px}
-  .badge-draft{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); font-size:11px;
-    padding:2px 9px; border-radius:999px; letter-spacing:.4px}
-  .topbar .tag{margin-left:auto; font-size:13px; color:#dfe7e2}
+  .topbar h1{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:0}
+  .topbar .tag{margin-left:auto; font-size:13.5px; font-weight:600; color:#fff}
 
-  /* Stepper */
-  .stepper{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 0}
-  .steps{display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch}
-  .stp{flex:1 1 0; min-width:118px; display:flex; align-items:center; gap:8px; border:1.5px solid var(--line);
-    background:var(--card); border-radius:10px; padding:8px 10px; cursor:pointer; text-align:left; color:var(--muted)}
-  .stp .n{flex:none; width:22px; height:22px; border-radius:50%; background:var(--line); color:#fff; font-size:12px;
-    font-weight:700; display:flex; align-items:center; justify-content:center}
-  .stp .l{font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .stp.on{border-color:var(--wine); color:var(--ink)}
-  .stp.on .n{background:var(--wine)}
-  .stp.done .n{background:var(--green)}
-  .stp.done{color:var(--ink)}
-  .stp:disabled{opacity:.55; cursor:not-allowed}
+  /* Stepper: five flat blocks */
+  .stepper{position:sticky; top:0; z-index:30; background:var(--snow); padding:12px 0}
+  .steps{display:flex; gap:4px}
+  .stp{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:0;
+    background:var(--cream); min-height:46px; padding:0 10px; cursor:pointer; color:var(--muted); transition:background-color .2s}
+  .stp:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+  .stp:last-child{border-radius:0 var(--radius) var(--radius) 0}
+  .stp .n{flex:none; font-size:14px; font-weight:700; width:16px; height:16px; line-height:16px; text-align:center}
+  .stp .l{font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stp:hover:not(:disabled):not(.on){background:var(--cream2)}
+  .stp.on{background:var(--pine); color:#fff}
+  .stp.on .l{font-weight:700}
+  .stp.done{background:var(--mint); color:var(--pine)}
+  .stp.done .n{font-size:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%231e6b3c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+  .stp:disabled{cursor:not-allowed; color:#5c685f}
 
   /* Layout */
-  .layout{display:grid; grid-template-columns:1fr 320px; gap:26px; align-items:start; padding:22px 0 90px}
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:40px; align-items:start; padding:28px 0 90px}
   .pane{display:none}
   .pane.on{display:block}
-  .pane h2{font-size:23px; font-weight:700; letter-spacing:-.2px}
-  .pane .sub{color:var(--muted); font-size:14.5px; margin:4px 0 18px}
+  .pane h2{font-family:var(--display); font-size:36px; line-height:1.1; font-weight:700; letter-spacing:-.01em; text-wrap:balance}
+  .pane .sub{color:var(--muted); font-size:15.5px; margin:8px 0 22px; max-width:62ch}
+  .pane .sub b{color:var(--ink)}
 
   /* Packages */
-  .packs{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
-  .pack{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:18px 16px; cursor:pointer; position:relative; transition:border-color .15s, box-shadow .15s}
-  .pack:hover{border-color:var(--gold)}
-  .pack.sel{border-color:var(--wine); box-shadow:0 0 0 2px rgba(125,34,51,.22)}
-  .pack .pn{font-weight:800; font-size:15px}
-  .pack .pp{font-size:30px; font-weight:800; margin:6px 0 0; letter-spacing:-.6px}
-  .pack .pp small{font-size:12px; font-weight:600; color:var(--muted); letter-spacing:0}
-  .pack .pa{font-size:12.5px; color:var(--muted); margin-top:1px}
-  .pack ul{margin:12px 0 0; padding-left:16px; font-size:13px; color:#3d423d}
-  .pack li{margin:4px 0}
-  .pack .flag{position:absolute; top:-10px; right:12px; background:var(--wine); color:#fff; font-size:10px; font-weight:700;
-    letter-spacing:.08em; padding:3px 9px; border-radius:999px; text-transform:uppercase}
-  .pack.free .pp{color:var(--green)}
-  .packs-note{font-size:12.5px; color:var(--muted); margin-top:12px}
+  .packs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .pack{background:var(--cream); border:3px solid transparent; border-radius:var(--radius); padding:22px 20px 20px; cursor:pointer; position:relative; transition:border-color .15s}
+  .pack:hover{border-color:var(--cream2)}
+  .pack.sel{border-color:var(--pine); background:#fff}
+  .pack.sel::after{content:"Chosen"; position:absolute; bottom:-12px; right:16px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:4px 10px 4px 25px; border-radius:999px;
+    background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 9px center/12px no-repeat}
+  .pack .pn{font-weight:700; font-size:16px}
+  .pack .pp{font-family:var(--display); font-size:46px; line-height:1; font-weight:700; margin:12px 0 0; font-variant-numeric:tabular-nums}
+  .pack .pp small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; font-size:13px; font-weight:600; color:var(--muted)}
+  .pack .pa{font-size:14px; color:var(--muted); margin-top:6px}
+  .pack ul{margin:14px 0 0; padding-left:18px; font-size:14px; line-height:1.45; color:var(--ink)}
+  .pack li{margin:5px 0}
+  .pack .flag{position:absolute; top:-12px; left:18px; background:var(--red); color:#fff; font-size:11px; font-weight:700;
+    letter-spacing:.08em; padding:4px 10px; border-radius:999px; text-transform:uppercase}
+  .pack.free .pp{color:var(--pine)}
+  .cap{display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:12px 0; margin-top:14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .cap i, .legend i{display:inline-block; width:14px; height:14px; border-radius:50%; flex:none}
+  .cap .ph, .legend .ph{background:var(--pine)}
+  .cap .fa, .legend .fa{border:2.5px solid var(--red); background:#fff}
+  .cap .de, .legend .de{background:var(--gold)}
+  .cap .more{font-size:12.5px; font-weight:700; color:var(--muted); margin-left:2px}
+  .legend{display:flex; gap:18px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); margin-top:26px}
+  .legend span{display:inline-flex; align-items:center; gap:7px}
+  .packs-note{font-size:14px; color:var(--muted); margin-top:12px; max-width:68ch}
 
-  /* Sphere cards */
-  .subhead{margin:0 0 10px; font-size:14px; font-weight:800}
-  .subhead span{color:var(--muted); font-weight:600; font-size:12.5px}
-  .spheres{display:grid; grid-template-columns:repeat(auto-fill,minmax(146px,1fr)); gap:10px}
-  .sphere{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
-    padding:0; overflow:hidden; cursor:pointer; user-select:none; transition:border-color .15s, box-shadow .15s, transform .1s}
-  .sphere:hover{border-color:var(--gold); box-shadow:0 8px 20px rgba(36,46,40,.14); transform:translateY(-2px)}
+  /* Sphere tiles: the real ball on a flat tile */
+  .subhead{margin:0 0 10px; font-size:14px; font-weight:700}
+  .subhead span{color:var(--muted); font-weight:600; font-size:13px}
+  .spheres{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px}
+  #decGrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .sphere{position:relative; background:transparent; border-radius:var(--radius); padding:14px 8px 14px; text-align:center; cursor:pointer; user-select:none; transition:background-color .15s}
+  .sphere:hover:not(.sel){background:var(--cream)}
+  .sphere.sel{background:var(--mint)}
+  .sphere.special-sphere:not(.sel){background:var(--butter)}
+  .simg{position:relative; width:112px; margin:0 auto}
+  #decGrid .simg{width:84px}
+  .simg .ball{width:100%; aspect-ratio:1; display:block; border-radius:50%; object-fit:cover; background:var(--cream2)}
+  .sphere.sel .ball{outline:4px solid var(--pine); outline-offset:2px}
   @media (prefers-reduced-motion: no-preference){
     @keyframes ballturn{0%{transform:rotate(0) scale(1)}35%{transform:rotate(-5deg) scale(1.05)}70%{transform:rotate(4deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
-    @keyframes ballflash{0%,100%{filter:brightness(1)}40%{filter:brightness(1.22)}}
-    .sphere:hover .simg img{animation:ballturn .9s ease, ballflash .9s ease}
+    .sphere:not(.locked):hover .ball{animation:ballturn .9s var(--ease)}
   }
-  .sphere:active{transform:scale(.98)}
-  .sphere.sel{border-color:var(--wine); box-shadow:0 0 0 2px rgba(125,34,51,.22)}
-  .sphere.special-sphere{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold)}
-  .sphere.locked{opacity:.48; cursor:not-allowed}
-  .sphere.locked:hover{transform:none; box-shadow:none; border-color:var(--line)}
-  .sphere.locked .simg::after{content:"🔒 LOCKED"; position:absolute; top:8px; left:8px; font-size:9px; font-weight:700;
-    letter-spacing:.06em; background:rgba(15,20,17,.62); color:#fff; padding:3px 8px; border-radius:999px}
-  .simg{position:relative; aspect-ratio:2/3; overflow:hidden; background:#f3ede1}
-  .simg .vsign{position:absolute; top:8px; left:8px; z-index:3; display:inline-flex; align-items:center; gap:4px; background:var(--wine); color:#fff; border-radius:999px; padding:3px 8px 3px 7px; font-size:9.5px; font-weight:700; letter-spacing:.04em; box-shadow:0 2px 8px rgba(0,0,0,.25)}
-  .simg .vsign b{width:7px; height:7px; border-radius:50%; background:#ff4d4d; display:inline-block; box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-  .simg img{width:100%; height:100%; object-fit:cover; display:block}
-  .simg .fade{position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,20,17,0) 42%,rgba(15,20,17,.85) 100%)}
-  .simg .txt{position:absolute; left:10px; right:10px; bottom:8px; color:#fff}
-  .simg .txt .nm{font-weight:700; font-size:13px}
-  .simg .txt .ds{font-size:10.5px; color:#dedad2; line-height:1.3; margin-top:1px}
-  .simg .tick{position:absolute; top:8px; right:8px; width:22px; height:22px; border-radius:50%;
-    background:rgba(255,255,255,.85); color:transparent; font-size:12px; font-weight:800; line-height:22px; text-align:center}
-  .sphere.sel .tick{background:var(--wine); color:#fff}
-  .sphere.locked .tick{display:none}
+  .simg .tick{position:absolute; top:-4px; right:-4px; min-width:26px; height:26px; padding:0 6px; border-radius:999px; background:var(--gold); color:var(--ink);
+    font-size:13px; font-weight:700; line-height:26px; text-align:center; display:none; font-variant-numeric:tabular-nums}
+  .sphere.sel .tick{display:block}
+  .simg .vsign{position:absolute; top:-2px; left:-8px; z-index:3; display:inline-flex; align-items:center; gap:5px; background:var(--red); color:#fff; border-radius:999px; padding:3px 9px 3px 7px; font-size:10.5px; font-weight:700; letter-spacing:.05em}
+  .simg .vsign b{width:7px; height:7px; border-radius:50%; background:#fff; display:inline-block}
+  .sphere .txt{margin-top:10px}
+  .sphere .nm{font-family:var(--display); font-weight:600; font-size:16.5px; line-height:1.2}
+  #decGrid .nm{font-size:14.5px}
+  .sphere .ds{font-size:12.5px; color:var(--muted); line-height:1.35; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  #decGrid .ds{display:none}
+  .sphere.locked{cursor:not-allowed}
+  .sphere.locked:hover{background:transparent}
+  .sphere.locked .ball{opacity:.42; filter:grayscale(.7)}
+  .sphere.locked .nm, .sphere.locked .ds{color:#5c685f}
+  .sphere.locked .simg::after{content:"Locked"; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); font-size:11px; font-weight:700; letter-spacing:.04em;
+    background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='9' rx='2' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 8px center/11px no-repeat;
+    color:#fff; padding:3px 9px 3px 23px; border-radius:999px; white-space:nowrap}
 
-  /* Image-sphere upload rows */
-  .urows{display:flex; flex-direction:column; gap:10px; margin-top:16px}
-  .urow{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
-  .urow.special{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold)}
-  .urow .pic{flex:none; width:52px; height:52px; border-radius:50%; object-fit:cover; box-shadow:0 1px 6px rgba(0,0,0,.14)}
+  /* Decoration filter */
+  .dfilt{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px}
+  .dfilt button{min-height:38px; padding:0 16px; border-radius:999px; border:0; background:var(--cream); color:var(--ink); font-size:14px; font-weight:600; cursor:pointer}
+  .dfilt button:hover{background:var(--cream2)}
+  .dfilt button[aria-pressed="true"]{background:var(--pine); color:#fff}
+
+  /* Upload rows */
+  .urows{display:flex; flex-direction:column; gap:8px; margin-top:20px}
+  .urow{background:var(--cream); border-radius:var(--radius); padding:14px 16px; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+  .urow.special{background:var(--butter)}
+  .urow .pic{flex:none; width:52px; height:52px; border-radius:50%; object-fit:cover}
   .urow .who{flex:1 1 190px; min-width:0}
-  .urow .who .nm{font-weight:700; font-size:14.5px}
-  .urow .who .hn{font-size:12px; color:var(--muted); line-height:1.35}
-  .urow .cnt{font-size:12px; color:var(--muted); white-space:nowrap}
+  .urow .who .nm{font-family:var(--display); font-weight:700; font-size:16px}
+  .urow .who .hn{font-size:13px; color:var(--muted); line-height:1.35}
+  .urow .cnt{font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
   .urow .up{flex:0 0 auto}
-  .upbtn{border:1.5px dashed var(--line); background:#fffdf9; border-radius:10px; padding:9px 14px; cursor:pointer;
-    font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:7px; transition:border-color .15s, background .15s}
-  .upbtn:hover,.upbtn.over{border-color:var(--gold); background:#fdf8ee}
+  .upbtn{border:2px dashed #cdbfa4; background:#fff; border-radius:var(--radius); min-height:44px; padding:8px 16px; cursor:pointer; color:var(--ink);
+    font-size:14px; font-weight:600; display:inline-flex; align-items:center; gap:8px; transition:border-color .15s, background-color .15s}
+  .upbtn:hover,.upbtn.over{border-color:var(--pine); background:var(--mint)}
+  .upbtn:disabled{opacity:.5; cursor:not-allowed}
   .urow .thumbs{flex:1 1 100%; display:flex; flex-wrap:wrap; gap:8px}
-  .vrow{flex:1 1 100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding-top:10px; border-top:1px dashed var(--line)}
-  .vrow .vbtn{border-color:var(--gold)}
-  .vchip{font-size:12.5px; color:var(--green); font-weight:600}
-  .vx{border:0; background:none; color:var(--muted); cursor:pointer; font-size:14px; padding:0 4px}
-  .thumb{position:relative; width:58px; height:58px; border-radius:10px; overflow:hidden; border:1px solid var(--line)}
+  .vrow{flex:1 1 100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--line)}
+  .vrow .vbtn{border-color:var(--red)}
+  .vchip{font-size:13px; color:var(--pine); font-weight:600}
+  .vx{border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; padding:0 6px; min-width:32px; min-height:32px}
+  .thumb{position:relative; width:60px; height:60px; border-radius:var(--radius); overflow:hidden}
   .thumb img{width:100%; height:100%; object-fit:cover; display:block}
-  .thumb .ord{position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:var(--wine); color:#fff;
-    font-size:10px; font-weight:700; line-height:16px; text-align:center}
-  .thumb .x{position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; background:rgba(20,26,22,.72);
-    color:#fff; border:0; font-size:11px; line-height:18px; padding:0; cursor:pointer}
+  .thumb .ord{position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:var(--pine); color:#fff;
+    font-size:10.5px; font-weight:700; line-height:18px; text-align:center}
+  .thumb .x{position:absolute; top:2px; right:2px; width:22px; height:22px; border-radius:50%; background:var(--ink);
+    color:#fff; border:0; font-size:12px; line-height:22px; padding:0; cursor:pointer}
   .thumb video{width:100%; height:100%; object-fit:cover; display:block}
   input[type=file]{display:none}
-  .empty{font-size:14px; color:var(--muted); background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); padding:16px; text-align:center}
+  .empty{font-size:14.5px; color:var(--muted); background:var(--cream); border-radius:var(--radius); padding:18px; text-align:center}
 
-  /* Fact spheres */
-  .fcards{display:flex; flex-direction:column; gap:10px; margin-bottom:14px}
-  .fcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap}
-  .fcard .fballdrop{flex:none}
+  /* Fact spheres: a white ornament with a red ring */
+  .fcards{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+  .fcard{background:var(--cream); border-radius:var(--radius); padding:16px; display:flex; gap:18px; align-items:center; flex-wrap:wrap}
+  .fcard .fballdrop{flex:none; display:flex; flex-direction:column; align-items:center}
+  .fcard .fballdrop::before{content:""; width:20px; height:10px; background:var(--gold); border-radius:3px 3px 0 0}
   .fcard .finputs{flex:1 1 260px; display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0}
   .fcard .finputs .full{grid-column:1 / -1}
-  .fcard .fx{flex:none; border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; padding:0 4px; line-height:1}
-  .fcard .fx:hover{color:var(--wine)}
-  .fcard input{padding:8px 10px; font-size:14px}
-  .fball{width:86px; height:86px; border-radius:50%; background:#1f2b24; color:#fff; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; border:2px solid var(--gold); text-align:center; padding:0 6px; box-shadow:0 4px 12px rgba(0,0,0,.18)}
-  .fball .fb{font-weight:800; font-size:19px; line-height:1.1; letter-spacing:-.3px; max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .fball .fl{font-size:8px; letter-spacing:.14em; text-transform:uppercase; color:#d9c58b; line-height:1.25; margin-top:2px; max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .fball.sm{width:30px; height:30px; border-width:1.5px}
-  .fball.sm .fb{font-size:8.5px; max-width:26px}
+  .fcard .fx{flex:none; border:0; background:none; color:var(--muted); font-size:22px; cursor:pointer; min-width:40px; min-height:40px; line-height:1; border-radius:var(--radius)}
+  .fcard .fx:hover{color:var(--red); background:#fff}
+  .fcard input{padding:9px 11px; font-size:15px}
+  .fball{width:96px; height:96px; border-radius:50%; background:#fff; color:var(--ink); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; border:6px solid var(--red); text-align:center; padding:0 6px}
+  .fball .fb{font-family:var(--display); font-weight:700; font-size:21px; line-height:1.05; max-width:78px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .fball .fl{font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.25; margin-top:3px; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .fball.sm{width:32px; height:32px; border-width:2.5px; padding:0 2px}
+  .fball.sm .fb{font-size:9px; max-width:26px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
   .fball.sm .fl{display:none}
   .fpicks{display:flex; flex-wrap:wrap; gap:8px}
-  .fpick{display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1.5px solid var(--line);
-    border-radius:999px; padding:5px 12px 5px 6px; cursor:pointer; font:inherit; font-size:12.5px; color:var(--ink);
-    transition:border-color .15s, background .15s}
-  .fpick:hover{border-color:var(--gold); background:#fdf8ee}
+  .fpick{display:inline-flex; align-items:center; gap:9px; background:var(--cream); border:0;
+    border-radius:999px; padding:5px 14px 5px 5px; cursor:pointer; font:inherit; font-size:13.5px; color:var(--ink); min-height:44px; transition:background-color .15s}
+  .fpick:hover{background:var(--mint)}
   .fpick .t b{font-weight:700}
-  .fpick .t span{color:var(--muted); font-size:11px; margin-left:4px}
+  .fpick .t span{color:var(--muted); font-size:12px; margin-left:5px}
   .fpick:disabled{opacity:.45; cursor:not-allowed}
-  .fpick .grp{display:block; width:100%; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:6px 0 0}
+  .fpick .grp, .fpicks .grp{display:block; width:100%; font-size:13px; font-weight:700; color:var(--ink); margin:8px 0 0}
+  .fpicks:not(.all) .extra{display:none}
+  .morebtn{border:0; background:none; padding:6px 2px; min-height:40px; font-size:14px; font-weight:700; color:var(--pine); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
   /* Form */
-  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .card{background:var(--cream); border-radius:var(--radius); padding:22px}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
-  label{display:block; font-size:13px; font-weight:600; margin:0 0 5px}
+  label{display:block; font-size:13.5px; font-weight:600; margin:0 0 6px}
   input[type=text],input[type=email],input[type=url],textarea{
-    width:100%; border:1px solid var(--line); border-radius:9px; padding:10px 12px; font:inherit; font-size:15px; background:#fff; color:var(--ink)}
-  input:focus,textarea:focus{outline:2px solid var(--gold); border-color:var(--gold)}
-  .hint{font-size:12.5px; color:var(--muted); margin-top:4px}
+    width:100%; border:2px solid transparent; border-radius:var(--radius); padding:10px 12px; font:inherit; font-size:15.5px; background:#fff; color:var(--ink); transition:border-color .15s}
+  #p3 > .field input{background:var(--cream)}
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,textarea:focus{outline:none; border-color:var(--pine)}
+  .hint{font-size:13px; color:var(--muted); margin-top:5px}
   .field{margin-bottom:14px}
-  .consent{display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:var(--muted); margin:14px 0 0}
-  .consent-card{background:#fffdf5; border:1.5px solid var(--gold)}
-  .consent.big{margin:0; font-size:12.5px; line-height:1.5; color:#4a4f4a; font-weight:400; cursor:pointer}
+  .consent{display:flex; gap:10px; align-items:flex-start; font-size:14px; color:var(--muted); margin:14px 0 0}
+  .consent-card{background:var(--butter)}
+  .consent.big{margin:0; font-size:14px; line-height:1.55; color:var(--ink); font-weight:400; cursor:pointer; max-width:72ch}
   .consent.big b{color:var(--ink); font-weight:700}
-  .consent.big input{width:22px; height:22px; flex:none; margin-top:1px; accent-color:var(--wine); cursor:pointer}
-  .fairuse{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); font-size:11.5px; line-height:1.5; color:#5a5f5a}
-  .fairuse b{color:var(--wine)}
-  .sendvis{display:flex; align-items:center; gap:12px; margin:2px 0 16px; padding:14px 16px; border-radius:14px;
-    background:#fdf9f0; border:1.5px dashed var(--gold)}
+  .consent.big input{width:22px; height:22px; flex:none; margin-top:1px; accent-color:var(--pine); cursor:pointer}
+  .fairuse{margin-top:14px; padding-top:12px; border-top:1px solid #eadbb0; font-size:13px; line-height:1.55; color:#4a5249; max-width:72ch}
+  .fairuse b{color:var(--red)}
+  .sendvis{display:flex; align-items:center; gap:16px; margin:4px 0 16px; padding:18px 20px; border-radius:var(--radius); background:var(--pine); color:#fff}
   .sv-side{flex:1 1 0; min-width:0}
-  .sv-side .svlabel{display:block; font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--gold)}
-  .sv-side b{display:block; font-size:16px; line-height:1.3; overflow-wrap:anywhere}
+  .sv-side .svlabel{display:block; font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--cream)}
+  .sv-side b{display:block; font-family:var(--display); font-size:19px; line-height:1.25; overflow-wrap:anywhere}
   .sv-to{text-align:right}
-  .svmsg{display:block; font-size:12px; color:var(--muted); font-style:italic; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .sv-arrow{flex:none; font-size:26px; line-height:1; transform:translateY(2px)}
+  .svmsg{display:block; font-size:13px; color:#d6e6da; font-style:italic; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sv-arrow{flex:none; width:40px; height:40px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center}
   .consent input{margin-top:3px}
-  .warn{display:none; font-size:12.5px; color:var(--wine); margin-top:10px}
+  .warn{display:none; font-size:14px; font-weight:600; color:var(--red); margin-top:10px}
 
-  /* Rail */
-  .rail{position:sticky; top:66px}
-  .railcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
-  .railcard h3{font-size:15px; font-weight:800; margin-bottom:10px}
-  .rrow{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--line); font-size:13.5px}
+  /* Rail: the flat tree */
+  .rail{position:sticky; top:84px; max-height:calc(100vh - 96px); overflow:auto; scrollbar-width:thin}
+  .railcard{background:var(--cream); border-radius:var(--radius); padding:18px 20px 20px}
+  .railcard h3{font-family:var(--display); font-size:22px; font-weight:700; margin-bottom:2px}
+  .railtop{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .railtop .cap2{font-size:13px; color:var(--muted)}
+  .tree{position:relative; width:100%; max-width:280px; aspect-ratio:300/400; margin:6px auto 0}
+  .tree svg{position:absolute; inset:0; width:100%; height:100%}
+  .orn{position:absolute; width:17.5%; aspect-ratio:1; transform:translate(-50%,-50%)}
+  .orn img{transform:scale(1.16)}
+  .orn img, .orn .oface{width:100%; height:100%; border-radius:50%; display:block; object-fit:cover}
+  .orn .oface{display:flex; align-items:center; justify-content:center; background:#fff; color:var(--ink); font-family:var(--display); font-weight:700; font-size:11px; line-height:1; text-align:center; overflow:hidden; padding:2px}
+  .orn .oface.logo{background:var(--gold)}
+  .orn .oface.more{background:var(--gold); font-size:13px}
+  .orn .onum{position:absolute; right:-6px; top:-6px; width:19px; height:19px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:10.5px; font-weight:700; line-height:19px; text-align:center}
+  .orn.free{border:2px dashed #fff; border-radius:50%; display:flex; align-items:center; justify-content:center}
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
+    .orn.new{animation:hang .55s var(--ease) both}
+  }
+  .rsum{margin-top:12px; font-size:13.5px; color:var(--muted); line-height:1.5}
+  .rsum b{color:var(--ink)}
+  .rrow{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:14px}
   .rrow .s{color:var(--muted)}
-  .rrow.total{font-weight:800; font-size:17px; padding-top:10px}
-  .tl{margin:10px 0 0}
-  .tl .tli{display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--line)}
-  .tl .tli .tln{flex:none; width:20px; height:20px; border-radius:50%; background:var(--wine); color:#fff; font-size:11px; font-weight:700;
+  .rrow.total{align-items:baseline; font-weight:700; font-size:15px; margin-top:10px; padding-top:10px}
+  .rrow.total #rTotal{font-family:var(--display); font-size:32px; line-height:1; font-variant-numeric:tabular-nums}
+  .tlbar{display:flex; align-items:center; gap:8px; margin-top:12px}
+  .tlbar .tlh{font-size:14px; font-weight:700}
+  .linkbtn{margin-left:auto; border:0; background:#fff; border-radius:var(--radius); padding:0 12px; min-height:34px; font-size:13px; font-weight:700; color:var(--pine); cursor:pointer}
+  .linkbtn:hover{background:var(--mint)}
+  .tl{margin:8px 0 0}
+  .tl .tli{display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--line)}
+  .tl .tli .tln{flex:none; width:22px; height:22px; border-radius:50%; background:var(--pine); color:#fff; font-size:11px; font-weight:700;
     display:flex; align-items:center; justify-content:center}
   .tl .tli img{flex:none; width:30px; height:30px; border-radius:50%; object-fit:cover}
-  .tl .tli .tlb{flex:1; min-width:0; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .tl .tli .tlc{font-size:10.5px; color:var(--muted); font-weight:600}
-  .tl .tli .mv{border:1px solid var(--line); background:#fff; border-radius:6px; font-size:9px; line-height:1; padding:3px 5px; cursor:pointer; color:var(--muted)}
-  .tl .tli .mv:hover{border-color:var(--gold); color:var(--ink)}
-  .tl .empty2{font-size:12.5px; color:var(--muted); padding:6px 0}
-  .cta{width:100%; margin-top:14px; border:0; border-radius:12px; background:var(--wine); color:#fff;
-    font-size:16px; font-weight:700; padding:14px 18px; cursor:pointer}
-  .cta:hover{filter:brightness(1.08)}
-  .cta:disabled{background:#c8c2b8; cursor:not-allowed}
-  .cta.back{background:none; color:var(--muted); font-weight:600; font-size:13px; padding:8px; margin-top:6px}
-  .railcard .tiny{font-size:11.5px; color:var(--muted); margin-top:8px}
+  .tl .tli .tlb{flex:1; min-width:0; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tl .tli .tlc{font-size:11.5px; color:var(--muted); font-weight:600}
+  .tl .tli .mv{width:30px; height:30px; border:0; background:#fff; border-radius:var(--radius); padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center}
+  .tl .tli .mv:hover{background:var(--mint)}
+  .tl .empty2{font-size:13px; color:var(--muted); padding:6px 0}
+  .cta{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; border:0; border-radius:var(--radius); background:var(--red); color:#fff;
+    font-size:16px; font-weight:700; min-height:52px; padding:12px 18px; cursor:pointer; transition:background-color .15s}
+  .cta:hover{background:var(--red-dk)}
+  .cta:disabled{background:var(--cream2); color:#4f574f; cursor:not-allowed}
+  .cta.back{background:none; color:var(--muted); font-weight:600; font-size:14px; min-height:40px; padding:8px; margin-top:4px}
+  .cta.back:hover{background:none; color:var(--ink)}
+  .railcard .tiny{font-size:12.5px; color:var(--muted); margin-top:8px}
+  #tlNote{font-size:12.5px}
 
   /* Mobile bar + toast */
   #mbar{display:none}
   #toast{position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(20px); opacity:0;
-    background:#1d2721; color:#fff; font-size:13.5px; padding:11px 18px; border-radius:12px;
-    max-width:min(420px,90vw); text-align:center; transition:opacity .2s, transform .2s; z-index:60; pointer-events:none}
+    background:var(--ink); color:#fff; font-size:14px; padding:12px 18px; border-radius:var(--radius);
+    max-width:min(440px,90vw); text-align:center; transition:opacity .25s var(--ease), transform .25s var(--ease); z-index:60; pointer-events:none}
   #toast.on{opacity:1; transform:translateX(-50%)}
 
-  .modal{position:fixed; inset:0; background:rgba(20,26,22,.55); display:none; align-items:center; justify-content:center; padding:20px; z-index:70}
+  .modal{position:fixed; inset:0; background:rgba(18,50,31,.6); display:none; align-items:center; justify-content:center; padding:20px; z-index:70}
   .modal.open{display:flex}
-  .modal .box{background:#fff; border-radius:16px; max-width:460px; width:100%; padding:26px; max-height:86vh; overflow:auto}
-  .modal h3{font-size:20px; margin-bottom:8px}
-  .modal p{font-size:14.5px; color:var(--muted)}
-  .modal .sum-mini{background:#faf7f2; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:14px 0; font-size:13px; white-space:pre-line}
-  .modal .cta{margin-top:6px}
-  footer{padding:0 0 30px; color:var(--muted); font-size:12.5px}
+  .modal .box{background:var(--snow); border-radius:8px; max-width:480px; width:100%; padding:28px; max-height:86vh; overflow:auto}
+  .modal h3{font-family:var(--display); font-size:28px; line-height:1.1; margin-bottom:10px}
+  .modal p{font-size:15px; color:var(--muted)}
+  .modal p b{color:var(--ink)}
+  .modal .sum-mini{background:var(--cream); border-radius:var(--radius); padding:14px 16px; margin:14px 0; font-size:13.5px; white-space:pre-line}
+  .modal .cta{margin-top:8px}
+  footer{padding:0 0 30px; color:var(--muted); font-size:13px}
   footer a{color:var(--muted)}
 
   @media (max-width:860px){
-    .layout{grid-template-columns:1fr; padding-bottom:96px}
+    .wrap{padding:0 16px}
+    .layout{grid-template-columns:1fr; padding:20px 0 110px}
     .rail{display:none}
     .packs{grid-template-columns:1fr}
     .grid2{grid-template-columns:1fr}
+    .topbar{padding:12px 0}
+    .topbar h1{font-size:20px}
     .topbar .tag{display:none}
-    #mbar{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40; background:#fff; border-top:1px solid var(--line);
-      padding:10px 16px calc(10px + env(safe-area-inset-bottom)); gap:12px; align-items:center}
-    #mbar .mt{font-weight:800; font-size:16px}
-    #mbar .mt small{display:block; font-size:10.5px; font-weight:600; color:var(--muted)}
-    #mbar .cta{margin:0; flex:1; padding:13px 14px; font-size:15px}
-    #toast{bottom:88px}
+    .stepper{padding:8px 0}
+    .stp{min-height:36px; padding:0 6px}
+    .stp .l{display:none}
+    .stp.on{flex:3 1 0}
+    .stp.on .l{display:block; font-size:13px}
+    .pane h2{font-size:29px}
+    .spheres{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #decGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .simg{width:96px}
+    #decGrid .simg{width:72px}
+    .sendvis{flex-direction:column; align-items:stretch; gap:10px; padding:16px}
+    .sv-to{text-align:left}
+    .sv-arrow{transform:rotate(90deg); width:34px; height:34px}
+    #mbar{display:flex; flex-direction:column; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--cream);
+      padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+    #mbar .mrow{display:flex; align-items:center; gap:12px}
+    #mbar .mballs{display:flex; padding-left:8px; min-width:0; overflow:hidden}
+    #mbar .mballs img, #mbar .mballs .oface{width:32px; height:32px; border-radius:50%; margin-left:-8px; border:2px solid var(--cream); object-fit:cover; flex:none; background:#fff}
+    #mbar .mt{margin-left:auto; font-weight:700; font-size:16px; text-align:right; font-variant-numeric:tabular-nums}
+    #mbar .mt small{display:block; font-size:11.5px; font-weight:600; color:var(--muted)}
+    #mbar .cta{margin:0; width:100%; min-height:50px; font-size:15.5px}
+    #toast{bottom:128px}
   }
 </style>
 </head>
@@ -243,7 +325,7 @@
 <header class="topbar">
   <div class="wrap">
     <h1>Build your sphere garden</h1>
-    <span id="paidBadge" style="display:none; background:#b08d3e; color:#fff; font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px">✓ Payment received</span>
+    <span id="paidBadge" style="display:none; background:var(--gold); color:var(--ink); font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px">✓ Payment received</span>
     <span class="tag">3D Christmas greeting · ready before Dec 19</span>
   </div>
 </header>
@@ -261,8 +343,8 @@
 </nav>
 
 <div class="wrap">
-<div id="paidNotice" style="display:none; margin:18px 0 0; padding:16px 18px; border-radius:14px; background:#fdf8ee; border:2px solid var(--gold); font-size:15px; line-height:1.5">
-  <b>✓ Payment received — thank you! 🎉</b><br>
+<div id="paidNotice" style="display:none; margin:18px 0 0; padding:16px 18px; border-radius:6px; background:var(--butter); font-size:15px; line-height:1.55">
+  <b>✓ Payment received — thank you!</b><br>
   <b>Already built your garden in another tab?</b> Go back to that tab — it unlocks by itself 1–5 minutes after payment. Don't upload your photos again.<br>
   <b>Starting fresh here?</b> Build your garden below with the <b>same email</b> as at checkout — it unlocks by itself.
 </div>
@@ -274,6 +356,7 @@
     <h2>Start with your package</h2>
     <p class="sub">This sets what you can pick next. You can change it anytime.</p>
     <div class="packs" id="packs"></div>
+    <div class="legend" aria-hidden="true"><span><i class="ph"></i>photo sphere</span><span><i class="fa"></i>fact sphere</span><span><i class="de"></i>3D decoration</span></div>
     <p class="packs-note">Sending one bestie a gift? The free <b>Bestie Gift</b> is made for that — and it carries a small “Made in a Sphere Garden” credit.</p>
   </section>
 
@@ -307,6 +390,7 @@
   <section class="pane" id="p4">
     <h2>Set the mood <span style="font-weight:600;font-size:14px;color:var(--muted)">— optional</span></h2>
     <p class="sub">Pure 3D decorations — no photos inside. Tap a sphere: it comes alive. Pick any, or skip this step.</p>
+    <div class="dfilt" id="decFilt" role="group" aria-label="Filter decorations"></div>
     <div class="spheres" id="decGrid"></div>
     <p class="warn" id="decWarn"></p>
   </section>
@@ -319,14 +403,14 @@
     <div class="card">
       <div id="logoBiz">
         <label>Brand logo <span style="font-weight:400;color:var(--muted)">(optional — else a clean wordmark of your name is made)</span></label>
-        <button type="button" class="upbtn" id="logoBtn">✨ Upload logo</button>
+        <button type="button" class="upbtn" id="logoBtn">Upload logo</button>
         <p class="hint" style="margin-top:6px">Your Brand logo appears <b>on the welcome screen</b> and as the <b>Logo ball</b> in your garden.</p>
         <input type="file" id="logo" accept="image/*">
         <div class="thumbs" id="logoList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
         <p class="hint" id="logoMsg" style="margin-top:6px;color:var(--green);font-weight:700"></p>
       </div>
       <div id="logoLocked" style="display:none">
-        <label>Brand logo 🔒 <span style="font-weight:400;color:var(--muted)">(Business Garden only)</span></label>
+        <label>Brand logo <span style="font-weight:400;color:var(--muted)">(Business Garden only)</span></label>
         <p class="hint" style="margin-top:6px">Locked. The brand logo <b>on the welcome screen</b> and the <b>Brand logo ball</b> are included only in the <b>Business Garden</b>. Without it your garden has no brand logo and no brand ball.</p>
       </div>
     </div>
@@ -348,7 +432,7 @@
           <span class="svlabel">FROM</span>
           <b id="svFrom">Your Name or Your Business</b>
         </div>
-        <div class="sv-arrow" aria-hidden="true">✉️</div>
+        <div class="sv-arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#12321f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="sv-side sv-to">
           <span class="svlabel">TO</span>
           <b id="svTo">Who receives your greeting</b>
@@ -393,17 +477,16 @@
 <!-- SUMMARY RAIL -->
 <aside class="rail">
   <div class="railcard" id="railCard">
-    <h3 style="display:flex;align-items:center">Your garden
-      <button type="button" id="railHide" title="Hide the cart" style="margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer">🙈 Hide</button></h3>
-    <div class="rrow"><span class="s">Package</span><b id="rPack">—</b></div>
-    <div class="rrow"><span class="s">Spheres</span><b id="rSpheres">0</b></div>
-    <div class="rrow"><span class="s">Photos</span><b id="rPhotos">0</b></div>
-    <div class="rrow"><span class="s">Brand credit</span><b id="rCredit">—</b></div>
+    <div class="railtop"><h3>Your garden</h3>
+      <button type="button" id="railHide" class="linkbtn" title="Hide this panel">Hide</button></div>
+    <p class="railtop"><span class="cap2" id="treeCap">Your spheres hang here in the order guests open them.</span></p>
+    <div class="tree" id="tree" aria-label="Your spheres in the order guests open them"></div>
+    <p class="rsum"><b id="rPack">—</b><br><span id="rSpheres" class="num">0</span> spheres · <span id="rPhotos" class="num">0</span> photos · brand credit: <span id="rCredit">—</span></p>
     <div class="rrow total"><span>Total</span><span id="rTotal">$0</span></div>
 
-    <h3 style="margin-top:14px;display:flex;align-items:center;gap:8px">Timeline <span style="font-weight:500;font-size:11px;color:var(--muted)">· order they appear</span>
-      <button type="button" id="tlToggle" title="Hide or show the timeline" style="margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer">🙈 Hide</button></h3>
-    <div class="tl" id="timeline"></div>
+    <div class="tlbar"><span class="tlh">Order</span>
+      <button type="button" id="tlToggle" class="linkbtn" aria-expanded="false" title="Show the list to change the order">Change order</button></div>
+    <div class="tl" id="timeline" style="display:none"></div>
     <p id="tlNote" class="hint" style="margin-top:6px"></p>
 
     <button class="cta" id="nextBtn" disabled>Choose a package first</button>
@@ -416,19 +499,19 @@
 </div>
 
 <!-- mobile bottom bar -->
-<button type="button" id="railShow" style="display:none;position:sticky;top:66px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer">🛒 Show your garden</button>
+<button type="button" id="railShow" class="linkbtn" style="display:none;position:sticky;top:84px;width:100%;min-height:44px;background:var(--cream)">Show your garden</button>
 <div id="mbar">
-  <div class="mt"><span id="mTotal">$0</span><small id="mSub">no package yet</small></div>
+  <div class="mrow"><div class="mballs" id="mBalls"></div><div class="mt"><span id="mTotal">$0</span><small id="mSub">no package yet</small></div></div>
   <button class="cta" id="mNext" disabled>Choose a package first</button>
 </div>
 
 <div class="modal" id="modal">
   <div class="box">
-    <h3>Ready to build! 🎄</h3>
+    <h3>Ready to build</h3>
     <p id="modalIntro">This is a <b>draft</b>: nothing has been sent yet. Here is the summary we will receive:</p>
     <div class="sum-mini" id="modalSum"></div>
     <div id="buildBox" style="margin:10px 0"></div>
-    <a class="cta" id="payLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; text-decoration:none; background:var(--gold); color:#14120c">Pay with card or PayPal →</a>
+    <a class="cta" id="payLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; text-decoration:none; background:var(--gold); color:var(--ink)">Pay with card or PayPal →</a>
     <p id="payNote" style="display:none; margin-top:10px"></p>
     <p id="modalFoot">In the final version this summary goes to n8n → Odoo, and the photos and video are stored on the server.</p>
     <button class="cta" id="modalClose" style="background:none; color:var(--muted); font-size:13px; padding:8px">Close</button>
@@ -465,6 +548,12 @@ const DEC = [
   ["atomium","Atomium","Structure with purple lights"],
   ["casa","Little house","Wooden house with flowers"],
 ];
+/* Decoration filter groups (page filter only; the builder does not use them) */
+const DCAT = {disco:"fun", alebrije:"mexico", percent:"business", pinata:"mexico", clownfish:"fun", tooth:"business", lawyer:"business",
+  neon:"festive", weddingcake:"fun", xmastree:"festive", champagne:"festive", throne:"fun", turkey:"business", giftbox:"festive",
+  vocho:"mexico", fireplace:"festive", bunny:"fun", phone:"fun", snowman:"festive", chimney:"festive", angel:"mexico", atomium:"fun", casa:"mexico"};
+const ballSrc = (kind, key) => kind === "img" ? `thumbs/ball-img-${key}.webp` : `thumbs/ball-${key}.webp`;
+const ballFallback = (kind, key) => kind === "img" ? `thumbs/img-${key}.jpg` : `thumbs/${key}.jpg`;
 /* Fact sphere quick picks (one tap = prefilled fact, numbers are editable examples).
    Chosen for what makes a guest stop and tap: proof, scale, tenure, speed, warmth. */
 const FACTPICKS = [
@@ -578,12 +667,12 @@ function sgVidCss(){
   if($("sgVidCss")) return;
   const st = document.createElement("style"); st.id = "sgVidCss";
   st.textContent = `.vpop{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(10,14,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
-.vpopcard{position:relative;background:#14181a;border-radius:18px;padding:14px;max-width:min(560px,94vw);width:100%;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.vpopcard{position:relative;background:#12321f;border-radius:8px;padding:14px;max-width:min(560px,94vw);width:100%;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .vpopcard video{width:100%;max-height:70vh;display:block;border-radius:12px;background:#000}
 .vpopx{position:absolute;right:10px;top:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:36px;cursor:pointer;padding:0}
 .vpoprow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .vpoprow button{border-radius:10px;padding:11px 18px;font:700 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;border:1px solid #3a4144;background:#22282b;color:#fff}
-.vpoprow button.primary{background:#c9a13c;color:#1e1606;border-color:#c9a13c}`;
+.vpoprow button.primary{background:#c8282e;color:#fff;border-color:#c8282e}`;
   document.head.appendChild(st);
 }
 function sgVideoPopup(file, opts = {}){
@@ -634,11 +723,13 @@ function sphereCard(kind, d){
   const id = kind + ":" + d[0];
   const el = document.createElement("div"); el.className = "sphere"; el.dataset.id = id;
   if(kind === "img" && d[0] === "bestie") el.classList.add("special-sphere");
-  const src = kind === "img" ? `thumbs/card-img-${d[0]}.jpg` : `thumbs/card-${d[0]}.jpg`;
+  const src = ballSrc(kind, d[0]), fb = ballFallback(kind, d[0]);
   const nm = kind === "img" ? d[1] : d[1];
   const ds = kind === "img" ? d[2] : d[2];
   const vsign = (kind === "img" && (d[0] === "bestie" || d[0] === "paw")) ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
-  el.innerHTML = `<div class="simg"><img src="${src}" alt="" onerror="this.closest('.simg').classList.add('noimg')"><div class="fade"></div>${vsign}<span class="tick">✓</span><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div></div>`;
+  el.innerHTML = `<div class="simg"><img class="ball" src="${src}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'">${vsign}<span class="tick"></span></div><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div>`;
+  el.tabIndex = 0; el.setAttribute("role", "button");
+  el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); } });
   el.onclick = () => {
     if(!allowed(id)){ showToast(lockLabel(id)); return; }
     const i = state.sel.indexOf(id);
@@ -650,13 +741,33 @@ function sphereCard(kind, d){
 }
 IMG.forEach(d => $("imgGrid").appendChild(sphereCard("img", d)));
 DEC.forEach(d => $("decGrid").appendChild(sphereCard("dec", d)));
+(function(){
+  const box = $("decFilt");
+  const cats = [["all", `All ${DEC.length}`], ["festive", "Festive"], ["mexico", "Mexico"], ["business", "Business"], ["fun", "Fun"]];
+  box.innerHTML = cats.map(([c, l], i) => `<button type="button" data-cat="${c}" aria-pressed="${i === 0}">${l}</button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    $("decGrid").querySelectorAll(".sphere").forEach(el => {
+      const key = el.dataset.id.split(":")[1];
+      el.style.display = (b.dataset.cat === "all" || DCAT[key] === b.dataset.cat || el.classList.contains("sel")) ? "" : "none";
+    });
+  });
+})();
 
 /* ================= Packages ================= */
+function capDots(p){
+  const dots = [];
+  for(let k = 0; k < p.imgMax; k++) dots.push('<i class="ph"></i>');
+  for(let k = 0; k < p.factsMax; k++) dots.push('<i class="fa"></i>');
+  for(let k = 0; k < Math.min(p.dec, 6); k++) dots.push('<i class="de"></i>');
+  const more = p.dec > 6 ? '<span class="more">+ all 23</span>' : "";
+  return `<div class="cap" title="${p.imgMax} photo spheres · ${p.factsMax} fact spheres · ${p.dec > 6 ? "all" : p.dec} decorations">${dots.join("")}${more}</div>`;
+}
 PACKS.forEach(p => {
   const el = document.createElement("div"); el.className = "pack" + (p.id === "gift" ? " free" : ""); el.dataset.id = p.id;
   el.innerHTML = `${p.flag ? `<span class="flag">${p.flag}</span>` : ""}<div class="pn">${p.name}</div>
     <div class="pp">${p.price ? "$" + p.price : "Free"}${p.price ? ` <small>one-time</small>` : ""}</div>
-    <div class="pa">${p.audience}</div><ul>${p.feats.map(f => `<li>${f}</li>`).join("")}</ul>`;
+    <div class="pa">${p.audience}</div>${capDots(p)}<ul>${p.feats.map(f => `<li>${f.replace(/ 🔒$/, "")}</li>`).join("")}</ul>`;
   el.onclick = () => { state.pack = p.id; document.querySelectorAll(".pack").forEach(x => x.classList.toggle("sel", x === el)); update(); };
   $("packs").appendChild(el);
 });
@@ -673,7 +784,7 @@ function renderUrows(){
     row.innerHTML = `<img class="pic" src="thumbs/img-${key}.jpg" alt="" onerror="this.style.display='none'">
       <div class="who"><div class="nm">${brand}</div><div class="hn">${hint}</div></div>
       <span class="cnt"></span>
-      <span class="up"><button type="button" class="upbtn">🖼️ ${max === 1 ? "Upload 1 photo" : "Upload photos"}</button></span>
+      <span class="up"><button type="button" class="upbtn">${max === 1 ? "Upload 1 photo" : "Upload photos"}</button></span>
       <div class="thumbs"></div>`;
     const btn = row.querySelector(".upbtn"), thumbs = row.querySelector(".thumbs"), cnt = row.querySelector(".cnt");
     const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.multiple = max > 1;
@@ -706,8 +817,8 @@ function renderUrows(){
       /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload, then preview in a popup before confirming */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
       vwrap.innerHTML = isBestie
-        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)" : "🎥 Upload a video message for " + vlabel + " (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><div class="vprev" style="display:none;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#faf7f2;font-weight:700;font-size:13px"><span style="width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none">▶</span><span class="vpname"></span><span style="margin-left:auto;color:var(--muted);font-weight:600">Preview</span></div>`
-        : `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
+        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)" : "Upload a video message for " + vlabel + " (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">Upload video</button>' : ""}<span class="vchip"></span></div><div class="vprev" style="display:none;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:6px;cursor:pointer;background:#fff;font-weight:700;font-size:13.5px"><span style="width:38px;height:38px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vpname"></span><span style="margin-left:auto;color:var(--muted);font-weight:600">Preview</span></div>`
+        : `<button type="button" class="upbtn vbtn">Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
       const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev"), vpname = vwrap.querySelector(".vpname");
@@ -761,7 +872,7 @@ function renderUrows(){
             setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
           } catch(err) {
             if (recPop) { recPop.cancel(); recPop = null; }
-            stopStream(); showToast("Camera not available — use “⬆ Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
+            stopStream(); showToast("Camera not available — use “Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
             showV(); update();
           }
         };
@@ -808,15 +919,16 @@ function wireSingleFile(btnId, inputId, listId, setter){
 let railHidden = false;
 $("railHide").onclick = () => { railHidden = true; $("railCard").style.display = "none"; $("railShow").style.display = "block"; };
 $("railShow").onclick = () => { railHidden = false; $("railCard").style.display = ""; $("railShow").style.display = "none"; };
-let tlHidden = false;
-$("tlToggle").onclick = () => { tlHidden = !tlHidden; const tl = $("timeline"); tl.style.display = tlHidden ? "none" : ""; $("tlNote").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "👁 Show" : "🙈 Hide"; };
+let tlHidden = true;
+$("tlToggle").onclick = () => { tlHidden = !tlHidden; $("timeline").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "Change order" : "Done"; $("tlToggle").setAttribute("aria-expanded", String(!tlHidden)); };
 function renderTimeline(){
   const tl = $("timeline"); tl.innerHTML = "";
   $("tlNote").textContent = "";
   if(!state.sel.length){
     tl.innerHTML = '<div class="empty2">Nothing yet — pick spheres in steps 2 and 3.</div>';
+    renderTree();
     const pk0 = pack();
-    $("tlNote").textContent = pk0 && pk0.id === "personal" ? "🔒 Brand logo on the welcome screen + Brand logo ball: Business Garden only." : "";
+    $("tlNote").textContent = pk0 && pk0.id === "personal" ? "Brand logo on the welcome screen + Brand logo ball: Business Garden only." : "";
     return;
   }
   state.sel.forEach((id, i) => {
@@ -825,17 +937,17 @@ function renderTimeline(){
     const n = kind === "img" ? (state.photos[id] || []).length : null;
     const row = document.createElement("div"); row.className = "tli";
     const pic = kind === "logo"
-      ? `<span class="fball sm" style="border-color:var(--gold)"><span class="fb">✦</span></span>`
+      ? `<span class="fball sm" style="border-color:var(--gold);background:var(--gold)"><span class="fb"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" fill="#12321f"/></svg></span></span>`
       : kind === "fact"
         ? `<span class="fball sm"><span class="fb">${(def.big || "4.9★").replace(/</g, "&lt;")}</span></span>`
-        : `<img src="thumbs/${kind === "img" ? "img-" : ""}${key}.jpg" alt="" onerror="this.style.display='none'">`;
+        : `<img src="${ballSrc(kind, key)}" alt="" onerror="this.onerror=null;this.src='${ballFallback(kind, key)}'">`;
     const label = kind === "logo" ? "Brand logo ball" : kind === "fact" ? (def.label || "New fact sphere") : name;
     const right = kind === "logo"
-      ? `<span class="tlc" style="color:var(--gold);font-weight:700">${state.logo ? "your logo" : "auto wordmark"}</span>`
-      : n !== null ? `<span class="tlc" style="color:${n ? "var(--green)" : "var(--muted)"}">${n ? n + "📷" : "no photo"}</span>` : "";
-    row.innerHTML = `<span class="tln"${kind === "logo" ? ' style="background:var(--gold)" title="added automatically"' : ""}>${i + 1}</span>${pic}
+      ? `<span class="tlc" style="color:var(--gold-ink);font-weight:700">${state.logo ? "your logo" : "auto wordmark"}</span>`
+      : n !== null ? `<span class="tlc" style="color:${n ? "var(--green)" : "var(--red)"}">${n ? n + (n === 1 ? " photo" : " photos") : "no photo"}</span>` : "";
+    row.innerHTML = `<span class="tln"${kind === "logo" ? ' style="background:var(--gold);color:var(--ink)" title="added automatically"' : ""}>${i + 1}</span>${pic}
       <span class="tlb">${label}</span>${right}
-      <button type="button" class="mv" data-mv="-1" title="Move earlier">◀</button><button type="button" class="mv" data-mv="1" title="Move later">▶</button>`;
+      <button type="button" class="mv" data-mv="-1" title="Move earlier" aria-label="Move earlier"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#12321f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="mv" data-mv="1" title="Move later" aria-label="Move later"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#12321f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     row.querySelectorAll(".mv").forEach(b => b.onclick = () => {
       const j = i + Number(b.dataset.mv); if(j < 0 || j >= state.sel.length) return;
       if(kind === "logo") logoMoved = true;
@@ -847,23 +959,71 @@ function renderTimeline(){
   const pk = pack();
   const autoRow = (label, right) => {
     const r = document.createElement("div"); r.className = "tli";
-    r.innerHTML = `<span class="tln" style="background:var(--gold)" title="added automatically">✦</span>
+    r.innerHTML = `<span class="tln" style="background:var(--gold)" title="added automatically"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" fill="#12321f"/></svg></span>
       <span class="tlb">${label}</span>${right ? `<span class="tlc" style="color:var(--muted)">${right}</span>` : ""}`;
     tl.appendChild(r);
   };
   if(pk && pk.id === "business"){
     if(state.videos["img:boss"]) autoRow("Video message ball", "BossSphere");
     if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
-    $("tlNote").textContent = "✦ The Brand logo ball is included automatically — move it with ◀ ▶ to any position. Your logo also appears on the welcome screen.";
+    $("tlNote").textContent = "The Brand logo ball is added automatically. Move it with “Change order”. Your logo also appears on the welcome screen.";
   } else if(pk && pk.id === "personal"){
     if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
     if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
-    $("tlNote").textContent = "🔒 Brand logo on the welcome screen + Brand logo ball: Business Garden only.";
+    $("tlNote").textContent = "Brand logo on the welcome screen + Brand logo ball: Business Garden only.";
   } else if(pk && pk.id === "gift"){
     if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
     if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
     $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
   } else $("tlNote").textContent = "";
+  renderTree();
+}
+
+/* ================= The tree (rail) + mini balls (phone bar) =================
+   Every chosen sphere hangs on a flat tree, in the order guests open them. */
+const TREE_SLOTS = [[150,120],[118,196],[182,196],[90,266],[150,266],[210,266],[58,334],[122,334],[186,334],[250,334]];
+const TREE_SVG = '<svg viewBox="0 0 300 400" aria-hidden="true"><rect x="134" y="368" width="32" height="32" fill="#7a4a2a"/>'
+  + '<polygon points="150,190 290,372 10,372" fill="#1e6b3c"/><polygon points="150,110 250,240 50,240" fill="#237a45"/>'
+  + '<polygon points="150,40 210,150 90,150" fill="#2a8a4f"/>'
+  + '<polygon points="150,6 158,26 180,26 162,38 169,58 150,46 131,58 138,38 120,26 142,26" fill="#f2c14e"/></svg>';
+let treeSeen = new Set();
+function ornFace(id){
+  const {kind, key, def} = getDef(id);
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  if(kind === "fact") return `<span class="oface">${esc(def.big || "4.9★")}</span>`;
+  if(kind === "logo") return `<span class="oface logo"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" fill="#12321f"/></svg></span>`;
+  return `<img src="${ballSrc(kind, key)}" alt="" onerror="this.onerror=null;this.src='${ballFallback(kind, key)}'">`;
+}
+function renderTree(){
+  const tree = $("tree"); if(!tree) return;
+  const p = pack(), sel = state.sel, n = sel.length;
+  const shown = n > TREE_SLOTS.length ? TREE_SLOTS.length - 1 : n;
+  let free = 0;
+  if(p){
+    const imgLeft = Math.max(0, p.imgMax - sel.filter(id => id.startsWith("img:")).length);
+    const factLeft = Math.max(0, p.factsMax - factIds().length);
+    free = Math.min(TREE_SLOTS.length - Math.min(n, TREE_SLOTS.length), imgLeft + factLeft);
+  } else if(!n) free = TREE_SLOTS.length;
+  const pos = ([x, y]) => `left:${(x / 300 * 100).toFixed(2)}%;top:${(y / 400 * 100).toFixed(2)}%`;
+  let html = TREE_SVG;
+  const now = new Set();
+  for(let i = 0; i < shown; i++){
+    const id = sel[i]; now.add(id);
+    const isNew = !treeSeen.has(id) && treeSeen.size ? " new" : "";
+    html += `<span class="orn${isNew}" style="${pos(TREE_SLOTS[i])}">${ornFace(id)}<span class="onum">${i + 1}</span></span>`;
+  }
+  if(n > shown) html += `<span class="orn" style="${pos(TREE_SLOTS[TREE_SLOTS.length - 1])}"><span class="oface more">+${n - shown}</span></span>`;
+  for(let k = 0; k < free; k++){
+    const slot = TREE_SLOTS[Math.min(n, TREE_SLOTS.length) + k]; if(!slot) break;
+    html += `<span class="orn free" style="${pos(slot)}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>`;
+  }
+  tree.innerHTML = html;
+  treeSeen = new Set(sel);
+  if(!treeSeen.size) treeSeen.add("__start");      // first picks animate too
+  $("treeCap").textContent = n ? `Guests open them 1 → ${n}.` : "Your spheres hang here in the order guests open them.";
+  /* phone bar: first 6 balls */
+  const mb = $("mBalls");
+  if(mb) mb.innerHTML = sel.slice(0, 6).map(id => ornFace(id).replace('class="oface', 'class="oface').replace("<img ", '<img ')).join("");
 }
 
 /* ================= State → UI ================= */
@@ -937,8 +1097,12 @@ $("addFact").onclick = () => {
   const groups = [["For your business", FACTPICKS.filter(f => f.g === "b")], ["For friends & family", FACTPICKS.filter(f => f.g === "f")]];
   el.innerHTML = groups.map(([title, arr]) => `<span class="grp">${title}</span>` + arr.map(f => {
     const i = FACTPICKS.indexOf(f);
-    return `<button type="button" class="fpick" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.sub}</span></span></button>`;
+    return `<button type="button" class="fpick${arr.indexOf(f) >= 4 ? " extra" : ""}" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.sub}</span></span></button>`;
   }).join("")).join("");
+  const hidden = el.querySelectorAll(".extra").length;
+  const more = document.createElement("button"); more.type = "button"; more.className = "morebtn"; more.textContent = `${hidden} more ideas`;
+  more.onclick = () => { const all = el.classList.toggle("all"); more.textContent = all ? "Fewer ideas" : `${hidden} more ideas`; };
+  el.after(more);
   el.querySelectorAll(".fpick").forEach(b => b.onclick = () => addFactWith(FACTPICKS[+b.dataset.i]));
 })();
 $("gbp").addEventListener("input", e => { state.gbp = e.target.value; });
@@ -999,8 +1163,14 @@ function update(){
   const decSel = state.sel.filter(id => id.startsWith("dec:"));
   const imgSel = state.sel.filter(id => id.startsWith("img:"));
 
-  // lock states
-  document.querySelectorAll(".sphere").forEach(el => el.classList.toggle("locked", !allowed(el.dataset.id)));
+  // lock states + order numbers
+  document.querySelectorAll(".sphere").forEach(el => {
+    el.classList.toggle("locked", !allowed(el.dataset.id));
+    const k = state.sel.indexOf(el.dataset.id);
+    el.classList.toggle("sel", k >= 0);
+    el.setAttribute("aria-pressed", String(k >= 0));
+    el.querySelector(".tick").textContent = k >= 0 ? k + 1 : "";
+  });
 
   // rail + mobile bar summary
   $("rPack").textContent = p ? p.name + (p.price ? " $" + p.price : " — free") : "—";
@@ -1080,7 +1250,7 @@ $("logo").onchange = () => {
   let f = $("logo").files[0] || null;
   const msg = $("logoMsg");
   if(!f){ state.logo = null; $("logoList").innerHTML = ""; if(msg) msg.textContent = ""; update(); return; }
-  if(!pack() || pack().id !== "business"){ if(msg) msg.textContent = "🔒 Brand logo is included in the Business Garden only."; state.logo = null; return; }
+  if(!pack() || pack().id !== "business"){ if(msg) msg.textContent = "Brand logo is included in the Business Garden only."; state.logo = null; return; }
   try {
     const bmp = await createImageBitmap(f);
     const sc = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
@@ -1091,7 +1261,7 @@ $("logo").onchange = () => {
     if(blob) f = new File([blob], "logo.png", { type: "image/png" });
   } catch(e) {
     if(!/\.(png|jpe?g|svg|webp)$/i.test(f.name || "")){
-      if(msg) msg.textContent = "⚠ Could not read this logo file. Please upload PNG, JPG, SVG or WebP.";
+      if(msg) msg.textContent = "Could not read this logo file. Please upload PNG, JPG, SVG or WebP.";
       state.logo = null; $("logoList").innerHTML = ""; update(); return;
     }
     const base = (f.name || "logo").replace(/\.[^.]+$/, "");
@@ -1158,22 +1328,22 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
     pay.textContent = `Pay $${p.price} — unlock my garden link →`;
     note.style.display = "block";
     note.innerHTML = `<b>How to unlock your download (3 steps):</b><br>
-      1️⃣ Tap the gold <b>Pay $${p.price}</b> button — the secure beacons checkout opens in a new tab.<br>
-      2️⃣ Pay with the <b>same email</b> you typed in this form.<br>
-      3️⃣ Keep <b>this tab</b> open — your ⬇ Download button appears here by itself 1–5 minutes after payment. We also email you the link.<br>
-      <span style="display:inline-block;margin-top:6px">💌 <b>Paid but still locked?</b> Email your receipt to <b>stefan@berniusconsulting.com</b> — we send your garden link by email within the hour.</span>`;
+      1. Tap the gold <b>Pay $${p.price}</b> button — the secure beacons checkout opens in a new tab.<br>
+      2. Pay with the <b>same email</b> you typed in this form.<br>
+      3. Keep <b>this tab</b> open — your Download button appears here by itself 1–5 minutes after payment. We also email you the link.<br>
+      <span style="display:inline-block;margin-top:6px"><b>Paid but still locked?</b> Email your receipt to <b>stefan@berniusconsulting.com</b> — we send your garden link by email within the hour.</span>`;
     intro.innerHTML = `Your garden preview is ready below. <b>Pay $${p.price} to unlock your download link.</b>`;
   } else if(p.price > 0){
     pay.style.display = "block";
     pay.href = "mailto:stefan@berniusconsulting.com?subject=" + encodeURIComponent("Business Garden order — " + $("biz").value + " ($" + p.price + ")")
       + "&body=" + encodeURIComponent($("modalSum").textContent.replace(/^Order summary[^\n]*\n?/, "") + "\n\n(Please attach your logo and any video by reply, or we'll send an upload link.)");
-    pay.textContent = `✉️ Email my ${p.name} order →`;
+    pay.textContent = `Email my ${p.name} order →`;
     note.style.display = "block";
     note.innerHTML = `<b>${p.name} is invoiced personally.</b> One click emails us your order summary; we reply with a secure payment link within the hour and unlock your download.`;
     intro.innerHTML = `Your ${p.name} order is ready — send it to us to get your payment link:`;
   } else {
     pay.style.display = "none"; note.style.display = "block";
-    note.innerHTML = `🎁 <b>Free — no payment needed.</b> Send us this summary and your Bestie Gift is on its way.`;
+    note.innerHTML = `<b>Free — no payment needed.</b> Send us this summary and your Bestie Gift is on its way.`;
     intro.innerHTML = `Your free Bestie Gift is ready!`;
   }
   $("modal").classList.add("open");
@@ -1181,7 +1351,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
   /* LOCAL end-to-end build: POST order + files to the local receiver (node garden-server.mjs on :8298),
      which runs auto-build.mjs and returns the preview link. */
   const bb = $("buildBox");
-  bb.innerHTML = '<p style="margin:0">⏳ Building your garden preview… (10–20 seconds)</p>';
+  bb.innerHTML = '<p style="margin:0">Building your garden preview… (10–20 seconds)</p>';
   (async () => {
     try {
       const fd = new FormData(), items = [];
@@ -1211,8 +1381,8 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       let j = null;
       try { j = await r.json(); } catch(e) { j = { ok: false, error: r.status === 413 ? "Upload too large (max 120 MB). Try fewer or smaller photos or a shorter video." : "" }; }
       const showDone = url => {
-        bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">⬇ Download my garden → open</a>
-          <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">📋 Copy my garden link</button>
+        bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">Download my garden → open</a>
+          <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">Copy my garden link</button>
           <p class="hint" id="copyHint" style="margin-top:6px;text-align:center">This link is your garden — send it on WhatsApp, email, anywhere.</p>`;
         bb.querySelector("a.cta").href = url;
         const cp = $("copyGarden");
@@ -1221,9 +1391,9 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       if(j && j.ok){
         if(j.skipped) showToast(`${j.skipped} file${j.skipped === 1 ? "" : "s"} could not be used (unknown format) and ${j.skipped === 1 ? "was" : "were"} left out.`);
         if(j.locked){
-          bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">👁 View my garden preview →</a>
-            <div style="margin-top:10px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;text-align:center;background:#fdf8ee">
-              <div style="font-weight:800">🔒 Your garden is a preview until payment</div>
+          bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">View my garden preview →</a>
+            <div style="margin-top:10px;padding:12px 14px;border-radius:6px;text-align:center;background:var(--butter)">
+              <div style="font-weight:700">Your garden is a preview until payment</div>
               <p class="hint" style="margin:4px 0 0">After you pay $${p.price}, the PREVIEW ribbon goes away and your download button appears here (1–5 minutes). Keep this tab open.</p>
             </div>
             <button type="button" class="upbtn" id="unlockBtn" style="margin-top:8px;width:100%;justify-content:center">✓ I've paid — check now</button>`;
@@ -1236,7 +1406,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
               const st = await (await fetch(STATUS_ENDPOINT + "?slug=" + encodeURIComponent(j.slug), { cache: "no-store" })).json();
               if (st && st.ok && st.paid) { stopped = true; clearTimeout(timer); showDone(st.url || j.preview); showToast("✓ Payment confirmed — your garden is unlocked!"); return; }
             } catch(e) {}
-            if (manual) ub.textContent = "⏳ Not confirmed yet — this takes 1–5 minutes after payment. We check again automatically.";
+            if (manual) ub.textContent = "Not confirmed yet — this takes 1–5 minutes after payment. We check again automatically.";
             if (++tries > 120) { ub.textContent = "Still locked? Email your receipt to stefan@berniusconsulting.com — we unlock it by hand."; return; }
             clearTimeout(timer); timer = setTimeout(() => check(false), 10000);
           };
@@ -1247,7 +1417,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
         }
       } else {
         bb.innerHTML = `<p style="color:var(--wine);margin:0"></p>`;
-        bb.querySelector("p").textContent = (j && j.error ? j.error : "Something went wrong while building your garden.")
+        bb.querySelector("p").textContent = (j && j.error ? j.error.replace(/[.!?\s]*$/, ".") : "Something went wrong while building your garden.")
           + " Please try again. Still not working? Email stefan@berniusconsulting.com.";
       }
     } catch(e) {
