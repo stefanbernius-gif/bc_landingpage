@@ -636,18 +636,27 @@ function renderUrows(){
       /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
       vwrap.innerHTML = isBestie
-        ? `<button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span>`
+        ? `<div><button type="button" class="upbtn vbtn">${canRec ? "⏺ Record a video message for your bestie (optional · up to 30 s)" : "🎥 Upload a video message for your bestie (optional · up to 60 s)"}</button>${canRec ? ' <button type="button" class="upbtn vup">⬆ Upload video</button>' : ""}<span class="vchip"></span></div><video class="vprev" playsinline muted style="display:none;width:min(260px,100%);max-height:200px;border-radius:12px;margin-top:8px;background:#000"></video>`
         : `<button type="button" class="upbtn vbtn">🎬 Add your video message (optional · up to 60 s)</button><span class="vchip"></span>`;
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
-      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup");
+      const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev");
+      let vurl = null, rec = null, stream = null, chunks = [], recTick = null;
+      const clearPrev = () => {
+        if (vurl) { URL.revokeObjectURL(vurl); vurl = null; }
+        if (vprev) { vprev.pause(); vprev.srcObject = null; vprev.removeAttribute("src"); vprev.controls = false; vprev.style.display = "none"; }
+      };
+      const showPrevFile = f => {
+        if (!vprev) return;
+        clearPrev(); vurl = URL.createObjectURL(f);
+        vprev.src = vurl; vprev.muted = true; vprev.controls = true; vprev.style.display = "block";
+      };
       const showV = () => {
         const v = state.videos[id];
         vchip.innerHTML = v ? `${isBestie ? "🎥" : "🎬"} ${v.name} <button type="button" class="vx" title="Remove">×</button>` : "";
-        if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; showV(); update(); };
+        if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } clearPrev(); showV(); update(); };
       };
       if (isBestie && canRec) {
-        let rec = null, stream = null, chunks = [];
         vbtn.onclick = async () => {
           if (rec && rec.state === "recording") { rec.stop(); return; }
           try {
@@ -657,23 +666,32 @@ function renderUrows(){
             for (const m of ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]) {
               if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { mime = m; break; }
             }
+            // live camera preview so the sender sees themselves recording
+            if (vprev) { clearPrev(); vprev.srcObject = stream; vprev.muted = true; vprev.controls = false; vprev.style.display = "block"; vprev.play().catch(() => {}); }
             rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
             rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
             rec.onstop = () => {
+              if (recTick) { clearInterval(recTick); recTick = null; }
               const type = ((rec && rec.mimeType) || mime || "video/webm").split(";")[0];
               const ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
               const blob = new Blob(chunks, { type });
-              if (blob.size) state.videos[id] = new File([blob], "bestie-video." + ext, { type });
               if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+              if (blob.size) {
+                const file = new File([blob], "bestie-video." + ext, { type });
+                state.videos[id] = file;
+                showPrevFile(file);                       // playback preview of the recording
+              } else clearPrev();
               vbtn.textContent = "⏺ Record again (replaces your video)";
               showV(); update();
             };
             rec.start();
-            vbtn.textContent = "⏹ Stop recording (max 30 s) — recording…";
+            const t0 = Date.now();
+            vbtn.textContent = "⏹ Stop recording · 0 s (max 30 s)";
+            recTick = setInterval(() => { vbtn.textContent = `⏹ Stop recording · ${Math.floor((Date.now() - t0) / 1000)} s (max 30 s)`; }, 500);
             setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
           } catch(err) {
-            state.videos[id] = null;
-            showToast("Camera not available — use “⬆ Upload video” instead.");
+            state.videos[id] = null; clearPrev();
+            showToast("Camera not available — use “⬆ Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
             showV(); update();
           }
         };
@@ -681,10 +699,10 @@ function renderUrows(){
       } else {
         vbtn.onclick = () => vinput.click();
       }
-      vinput.onchange = () => { state.videos[id] = vinput.files[0] || null; showV(); update(); };
+      vinput.onchange = () => { state.videos[id] = vinput.files[0] || null; if (state.videos[id] && vprev) showPrevFile(state.videos[id]); showV(); update(); };
       ["dragover","dragenter"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.add("over"); }));
       ["dragleave","drop"].forEach(ev => vwrap.addEventListener(ev, e => { e.preventDefault(); vbtn.classList.remove("over"); }));
-      vwrap.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f && f.type.startsWith("video/")){ state.videos[id] = f; showV(); update(); } });
+      vwrap.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f && f.type.startsWith("video/")){ state.videos[id] = f; if (vprev) showPrevFile(f); showV(); update(); } });
       showV();
       row.appendChild(vwrap);
     }
