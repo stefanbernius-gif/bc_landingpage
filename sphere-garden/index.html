@@ -319,6 +319,7 @@
       <p class="hint" style="margin-top:6px">Your Brand logo appears <b>on the welcome screen</b> and as the <b>Logo ball</b> in your garden.</p>
       <input type="file" id="logo" accept="image/*">
       <div class="thumbs" id="logoList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      <p class="hint" id="logoMsg" style="margin-top:6px;color:var(--green);font-weight:700"></p>
     </div>
 
     <div class="card" style="margin-top:14px">
@@ -912,7 +913,35 @@ $("nextBtn").onclick = () => { if(state.step < 5) go(state.step + 1); else send(
 $("mNext").onclick = () => $("nextBtn").onclick();
 $("backBtn").onclick = () => go(Math.max(1, state.step - 1));
 ["biz","greet","msg","email","wa","consent","consent2"].forEach(id => { const el = $(id); el.addEventListener("input", update); el.addEventListener("change", update); });
-wireSingleFile("logoBtn","logo","logoList", f => state.logo = f);
+/* logo: browser-agnostic — convert any image (HEIC, AVIF, TIFF…) to a clean PNG (max 900px) so the builder always accepts it */
+let logoPending = null;
+$("logoBtn").onclick = () => $("logo").click();
+$("logo").onchange = () => {
+  logoPending = (async () => {
+  let f = $("logo").files[0] || null;
+  const msg = $("logoMsg");
+  if(!f){ state.logo = null; $("logoList").innerHTML = ""; if(msg) msg.textContent = ""; update(); return; }
+  try {
+    const bmp = await createImageBitmap(f);
+    const sc = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    if(blob) f = new File([blob], "logo.png", { type: "image/png" });
+  } catch(e) {
+    if(!/\.(png|jpe?g|svg|webp)$/i.test(f.name || "")){
+      if(msg) msg.textContent = "⚠ Could not read this logo file. Please upload PNG, JPG, SVG or WebP.";
+      state.logo = null; $("logoList").innerHTML = ""; update(); return;
+    }
+    const base = (f.name || "logo").replace(/\.[^.]+$/, "");
+    f = new File([f], base + (f.name.match(/\.[^.]+$/) || [".png"])[0], { type: f.type || "image/png" });
+  }
+  state.logo = f; $("logoList").innerHTML = ""; drawList($("logoList"), [f], false);
+  if(msg) msg.textContent = "✓ Logo ready — it will appear on the welcome screen and as the Logo ball.";
+  update();
+  })();
+};
 
 /* ================= Send (draft) =================
    In production: FormData with the photos per image sphere, logo and video
@@ -920,6 +949,7 @@ wireSingleFile("logoBtn","logo","logoList", f => state.logo = f);
    n8n stores the files on the server and puts the links in the Odoo lead note.
    HERE: it only shows the summary, nothing is sent (no test leads in the CRM). */
 async function send(){
+  if(logoPending) await logoPending.catch(() => {});
   const p = pack();
   const decNames = state.sel.filter(id => id.startsWith("dec:")).map(id => getDef(id).def[1]);
   const imgLines = state.sel.filter(id => id.startsWith("img:")).map(id => {
