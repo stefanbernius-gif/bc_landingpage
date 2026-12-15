@@ -10,7 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sphere Garden — your year, in a sphere.">
 <meta property="og:description" content="A 3D Christmas greeting with your photos inside the spheres. Free Bestie Gift — build yours in 3 minutes.">
-<meta property="og:image" content="store/beacons-order-image.jpg">
+<meta property="og:url" content="https://www.berniusconsulting.com/sphere-garden/">
+<meta property="og:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sphere Garden: a flat Christmas tree hung with 3D photo spheres. Bestie Gift free, Personal Garden $29, Business Garden $79.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
 <style>
   /* Sphere Garden — D · Flat Christmas. Solid colour blocks, no shadows, no gradients. */
   @font-face{font-family:"Jost"; font-style:normal; font-weight:400 700; font-display:swap; src:url("fonts/jost-latin.woff2") format("woff2");
@@ -238,6 +244,12 @@
   @media (prefers-reduced-motion: no-preference){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
     .orn.new{animation:hang .55s var(--ease) both}
+    /* empty slots shake now and then, each on its own random clock (Stefan 2026-12-15): a short jiggle, then still */
+    @keyframes jiggle{
+      0%,84%,100%{transform:translate(-50%,-50%) rotate(0)}
+      87%{transform:translate(-50%,-50%) rotate(-11deg)} 90%{transform:translate(-50%,-50%) rotate(9deg)}
+      93%{transform:translate(-50%,-50%) rotate(-6deg)} 96%{transform:translate(-50%,-50%) rotate(3deg)}}
+    .orn.free{animation:jiggle var(--jd,4s) ease-in-out var(--jl,0s) infinite; transform-origin:50% 50%}
   }
   .rsum{margin-top:12px; font-size:13.5px; color:var(--muted); line-height:1.5}
   .rsum b{color:var(--ink)}
@@ -1015,7 +1027,8 @@ function renderTree(){
   if(n > shown) html += `<span class="orn" style="${pos(TREE_SLOTS[TREE_SLOTS.length - 1])}"><span class="oface more">+${n - shown}</span></span>`;
   for(let k = 0; k < free; k++){
     const slot = TREE_SLOTS[Math.min(n, TREE_SLOTS.length) + k]; if(!slot) break;
-    html += `<span class="orn free" style="${pos(slot)}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>`;
+    const jd = (3 + Math.random() * 3.5).toFixed(2), jl = (-Math.random() * 6).toFixed(2);   // own speed + start = random shakes
+    html += `<span class="orn free" style="${pos(slot)};--jd:${jd}s;--jl:${jl}s"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>`;
   }
   tree.innerHTML = html;
   treeSeen = new Set(sel);
