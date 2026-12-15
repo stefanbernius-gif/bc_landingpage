@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- DRAFT — noindex until Stefan approves -->
-<meta name="robots" content="noindex, nofollow, noarchive">
 <title>Build your sphere garden — Bernius Consulting</title>
 <meta name="description" content="A 3D greeting they open on their phone: your photos inside falling snow globes. Pick your 3D snow globes and your photo spheres, upload your photos, and get your own 3D Christmas greeting link in seconds. Free Bestie Gift, Personal Garden $29, Business Garden $79.">
 <meta property="og:type" content="website">
@@ -52,6 +51,7 @@
   /* demo door (2026-12-15): the hero button (desktop) / title-bar pill (phone) opens the live demo full screen */
   .demobtn{display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; cursor:pointer; font:700 16px/1 var(--display); color:#fff; background:var(--red); padding:8px 20px 8px 8px; min-height:48px}
   .demobtn small{font:600 13px/1 inherit; opacity:.85}
+  .demobtn.hero small, .demobtn.top small{opacity:1}
   .demobtn .pl{width:32px; height:32px; border-radius:50%; background:var(--gold); position:relative; flex:none}
   .demobtn .pl::after{content:""; position:absolute; left:12px; top:9px; border-style:solid; border-width:7px 0 7px 11px; border-color:transparent transparent transparent var(--ink)}
   .demobtn:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
@@ -447,7 +447,7 @@
     <p class="sub">These carry your photos. Inside the glass your photos change on their own; one tap opens them full screen.</p>
     <div class="spheres" id="imgGrid"></div>
     <div class="urows" id="urows"></div>
-    <p class="warn" id="imgWarn"></p>
+    <p class="warn" id="imgWarn" aria-live="polite"></p>
   </section>
 
   <!-- STEP 3: FACT SPHERES -->
@@ -473,7 +473,7 @@
     <p class="sub">Pure 3D decorations — no photos inside. Tap a sphere: it comes alive. Pick any, or skip this step.</p>
     <div class="dfilt" id="decFilt" role="group" aria-label="Filter decorations"></div>
     <div class="spheres" id="decGrid"></div>
-    <p class="warn" id="decWarn"></p>
+    <p class="warn" id="decWarn" aria-live="polite"></p>
   </section>
 
   <!-- STEP 5: DETAILS -->
@@ -545,7 +545,7 @@
       <div class="fairuse">
         <b>Keep it kind.</b> No hate, violence, sexual or political content. We take down greetings that break this rule, with no refund. Your photos stay yours.
       </div>
-      <p class="warn" id="detWarn"></p>
+      <p class="warn" id="detWarn" aria-live="polite"></p>
     </div>
   </section>
 
@@ -561,7 +561,7 @@
     <div class="railtop"><h3>Your garden</h3>
       <button type="button" id="railHide" class="linkbtn" title="Hide this panel">Hide</button></div>
     <p class="railtop"><span class="cap2" id="treeCap">Your spheres hang here in the order guests open them.</span></p>
-    <div class="tree" id="tree" aria-label="Your spheres in the order guests open them"></div>
+    <div class="tree" id="tree" role="group" aria-label="Your spheres in the order guests open them"></div>
     <p class="rsum"><b id="rPack">—</b><br><span id="rSpheres" class="num">0</span> spheres · <span id="rPhotos" class="num">0</span> photos · brand credit: <span id="rCredit">—</span></p>
     <div class="rrow total"><span>Total</span><span id="rTotal">$0</span></div>
 
@@ -592,7 +592,7 @@
     <h3 id="modalTitle">Ready to build</h3>
     <p id="modalIntro">This is a <b>draft</b>: nothing has been sent yet. Here is the summary we will receive:</p>
     <div class="sum-mini" id="modalSum"></div>
-    <div id="buildBox" style="margin:10px 0"></div>
+    <div id="buildBox" aria-live="polite" style="margin:10px 0"></div>
     <p id="payMail" class="paymail" style="display:none"></p>
     <a class="cta" id="payLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; text-decoration:none; background:var(--gold); color:var(--ink)">Pay with card or PayPal →</a>
     <p id="payNote" style="display:none; margin-top:10px"></p>
@@ -600,7 +600,7 @@
     <button class="cta" id="modalClose" style="background:none; color:var(--muted); font-size:13px; padding:8px">Close</button>
   </div>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ================= Data =================
@@ -1584,12 +1584,14 @@ update();
     back = document.activeElement;
     fr.src = DEMO_URL;                                       // fresh load each time (closing unloads it, so no music keeps playing)
     ov.hidden = false; document.body.classList.add("demo-open");
+    for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = true; }   // page behind = no Tab, no screen reader
     $("demoX").focus();
     track("sg_demo");
   }
   function closeDemo(){
     if(ov.hidden) return;
     ov.hidden = true; document.body.classList.remove("demo-open");
+    for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = false; }
     fr.src = "about:blank";
     if(back && back.focus) back.focus();
   }
