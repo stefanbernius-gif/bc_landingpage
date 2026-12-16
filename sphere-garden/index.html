@@ -41,33 +41,36 @@
   button{font:inherit}
   .num{font-variant-numeric:tabular-nums}
 
-  /* Top bar */
-  .topbar{background:var(--red); color:#fff; padding:16px 0}
-  .topbar .wrap{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .topbar h1{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:0}
-  .topbar .tag{margin-left:auto; font-size:13.5px; font-weight:600; color:#fff}
-  .topbar .explain{font-size:15px; line-height:1.4; margin-top:2px; color:#fff; opacity:.95}
-  /* demo door (2026-12-15): the hero button (desktop) / title-bar pill (phone) opens the live demo full screen */
-  .demobtn{display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; cursor:pointer; font:700 16px/1 var(--display); color:#fff; background:var(--red); padding:8px 20px 8px 8px; min-height:48px}
-  .demobtn small{font:600 13px/1 inherit; opacity:.85}
-  .demobtn.hero small, .demobtn.top small{opacity:1}
-  .demobtn .pl{width:32px; height:32px; border-radius:50%; background:var(--gold); position:relative; flex:none}
-  .demobtn .pl::after{content:""; position:absolute; left:12px; top:9px; border-style:solid; border-width:7px 0 7px 11px; border-color:transparent transparent transparent var(--ink)}
-  .demobtn:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
-  .demobtn.hero{display:none}
-  .demobtn.top{margin-top:10px; background:#fff; color:var(--red); min-height:44px; font-size:15px}
+  /* home button (2026-12-15, option C): no red strip; a round red up-button leads the sticky steps back to the start screen */
+  .srow{display:flex; align-items:center; gap:10px}
+  .srow .steps{flex:1 1 auto; min-width:0}
+  .homeup{flex:none; width:46px; height:46px; border-radius:50%; border:0; background:var(--red); color:#fff; display:grid; place-items:center; cursor:pointer; transition:transform .2s var(--ease)}
+  .homeup svg{width:22px; height:22px}
+  .homeup:hover{transform:translateY(-2px)}
+  .homeup:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
   .demov{position:fixed; inset:0; z-index:200; background:#fff; display:flex; flex-direction:column}
+  .demov iframe{position:relative}
   .demov[hidden]{display:none}
   .demov iframe{flex:1; width:100%; border:0; display:block; min-height:0}
-  .demov .dx{flex:none; min-height:48px; padding:0 18px; border-radius:var(--radius); border:1.5px solid var(--ink); background:transparent; color:var(--ink); font:700 15px/1 inherit; cursor:pointer}
-  .demov .dx:hover{background:var(--cream2)}
-  .demov .dbar{display:flex; align-items:center; gap:16px; justify-content:center; flex-wrap:wrap; padding:12px 16px; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); background:var(--cream); border-top:1px solid var(--cream2)}
-  .demov .dbar p{margin:0; font-size:14px; color:var(--ink); max-width:46ch}
-  .demov .dgo{width:auto; margin:0; padding:0 22px; min-height:48px; font-size:16px}
+  /* demo window controls (Stefan 2026-12-15): no bottom strip. Top left, in a row with the demo's own menu button: Back square,
+     (menu square, moved right by the demo), then "Make one free for a friend". Was: ONE small button top left, next to the demo's own menu button
+     (that button sits at 14px / 12px, 40 × 40, inside the demo). Leaving without it: Esc, or the phone / browser Back button. */
+  .demov .dtop{position:absolute; top:12px; left:14px; z-index:2; display:flex; gap:56px; align-items:center; pointer-events:none}
+  .demov .dtop > *{pointer-events:auto}   /* the gap must let clicks through to the demo's menu button */
+  .demov .dback{width:40px; height:40px; border-radius:var(--radius); border:1.5px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; padding:0; box-shadow:0 4px 12px -6px rgba(18,50,31,.45)}
+  .demov .dback:hover{background:var(--cream)}
+  .demov .dback svg{width:20px; height:20px}
+  .demov .dback:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .demov .dgo{height:40px; border-radius:var(--radius); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    font:700 15px/1 var(--display); box-shadow:0 4px 12px -6px rgba(18,50,31,.45)}
+  .demov .dgo{background:var(--red); color:#fff; border:0; padding:0 16px}
+  .demov .dgo:hover{background:var(--red-dk)}
+  .demov .dgo:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
   body.demo-open{overflow:hidden}
 
   /* Stepper: five flat blocks */
-  .stepper{position:sticky; top:0; z-index:30; background:var(--snow); padding:12px 0}
+  .stepper{position:sticky; top:0; z-index:30; background:var(--snow); padding:24px 0 12px}
   .steps{display:flex; gap:4px}
   .stp{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:0;
     background:var(--cream); min-height:46px; padding:0 10px; cursor:pointer; color:var(--muted); transition:background-color .2s}
@@ -102,6 +105,7 @@
   .packs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
   .pack{background:var(--cream); border:3px solid transparent; border-radius:var(--radius); padding:22px 20px 20px; cursor:pointer; position:relative; transition:border-color .15s}
   .pack:hover{border-color:var(--cream2)}
+  .pack:focus-visible{outline:3px solid var(--pine); outline-offset:3px}
   .pack.sel{border-color:var(--pine); background:#fff}
   .pack.sel::after{content:"Chosen"; position:absolute; bottom:-12px; right:16px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; padding:4px 10px 4px 25px; border-radius:999px;
     background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 9px center/12px no-repeat}
@@ -123,6 +127,10 @@
   .legend{display:flex; gap:18px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); margin-top:26px}
   .legend span{display:inline-flex; align-items:center; gap:7px}
   .packs-note{font-size:14px; color:var(--muted); margin-top:12px; max-width:68ch}
+  /* made-for-you line (2026-12-15): opens the demo with the custom request form already open */
+  .custom-note{font-size:14px; color:var(--muted); margin-top:8px; max-width:68ch}
+  .custom-go{border:0; background:none; padding:0; font:inherit; font-weight:700; color:var(--red); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+  .custom-go:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
 
   /* Sphere tiles: the real ball on a flat tile */
   .subhead{margin:0 0 10px; font-size:14px; font-weight:700}
@@ -267,33 +275,42 @@
   .orn .oface.more{background:var(--gold); font-size:13px}
   .orn .onum{position:absolute; right:-6px; top:-6px; width:19px; height:19px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:10.5px; font-weight:700; line-height:19px; text-align:center}
   .orn.free{border:2px dashed #fff; border-radius:50%; display:flex; align-items:center; justify-content:center}
-  /* scroll peek (Stefan 2026-12-15): a sphere scene sits fixed at the bottom; while you scroll, a strip of it shows,
-     then it snaps back. The window moves, the picture stays still (the two opposite transforms cancel). Phones: above #mbar. */
-  .peek{position:fixed; left:0; right:0; bottom:var(--mb,0px); height:var(--ph); overflow:hidden; z-index:30; pointer-events:none;
-    --ph:clamp(120px,24vh,210px); transform:translateY(calc(var(--ph) + var(--mb,0px))); transition:transform .5s cubic-bezier(.55,0,.25,1)}
-  .peek .pi{position:absolute; left:0; right:0; bottom:0; aspect-ratio:2333/980; min-height:var(--ph);
-    background:#f4eee2 url("thumbs/hero-flat.svg") center bottom/cover no-repeat;
-    transform:translateY(calc(-1 * (var(--ph) + var(--mb,0px)))); transition:transform .5s cubic-bezier(.55,0,.25,1)}
-  .peek::before{content:""; position:absolute; left:0; right:0; top:0; height:6px; z-index:1;
-    background:linear-gradient(90deg,var(--red) 0 33.4%,var(--gold) 0 66.7%,var(--pine) 0)}
-  .peek.on{transform:none; transition-duration:.35s; transition-timing-function:cubic-bezier(.2,.7,.3,1)}
-  .peek.on .pi{transform:none; transition-duration:.35s; transition-timing-function:cubic-bezier(.2,.7,.3,1)}
-  @media (max-width:700px) and (prefers-reduced-motion: reduce){ .peek{display:none} }
-  /* desktop: the picture is a still hero; the page sheet slides over it and snaps to cover it */
-  @media (min-width:701px){
-    :root{--hh:min(calc(100vw * 980 / 2333), 72vh)}
-    .peek,.peek.on{top:0; bottom:auto; height:var(--hh); z-index:0; transform:none; transition:none}
-    .peek .pi,.peek.on .pi{inset:0; aspect-ratio:auto; min-height:0; transform:none; transition:none}
-    .peek::before{display:none}
-    #sheet{position:relative; z-index:1; margin-top:var(--hh); background:var(--snow); min-height:100vh}
-    .peek .pi video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; display:block}
-    .peek{pointer-events:auto; cursor:pointer}
-    .demobtn.hero{display:inline-flex; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; font-size:19px; min-height:56px; padding:9px 26px 9px 9px; background:#fff; color:var(--red); box-shadow:0 6px 0 rgba(18,50,31,.18)}
-    .demobtn.hero .pl{width:38px; height:38px}
-    .demobtn.hero .pl::after{left:15px; top:11px; border-width:8px 0 8px 12px}
-    .demobtn.hero:hover{background:var(--snow); box-shadow:0 8px 0 rgba(18,50,31,.22)}
-    .demobtn.top{display:none}
+  /* START SCREEN (Stefan 2026-12-15, v2): the flat animation is a FIXED full-screen background with the title and two doors
+     on top. The order page is a sheet that scrolls up over it; pull the sheet down and the same background is there again. */
+  html{scroll-snap-type:y proximity}
+  #intro{position:fixed; inset:0; z-index:0; background:var(--cream)}
+  /* the scene sits along the bottom at its full width (like the old hero); the text stands on its pale sky above */
+  #intro .ivid{position:absolute; left:0; right:0; bottom:0; height:min(max(60vh, calc(100vw * 980 / 2333)), calc(100vh - 300px));
+    background:var(--cream) url("thumbs/hero-flat.svg") center bottom/cover no-repeat}
+  #intro .ivid video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; display:block}
+  #intro .ivid::after{content:""; position:absolute; left:0; right:0; top:0; height:22%; pointer-events:none;
+    background:linear-gradient(180deg, var(--cream), rgba(244,238,226,0))}
+  #intro .itext{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:auto;
+    width:max-content; max-width:100%; margin:0 auto; padding:clamp(40px,10vh,104px) 22px 20px}
+  #intro h1{font-family:var(--display); font-weight:700; font-size:clamp(38px,5.6vw,76px); line-height:1; letter-spacing:-.015em; color:var(--ink); text-wrap:balance; max-width:13ch}
+  #intro .isub{margin-top:16px; font-size:clamp(16.5px,1.5vw,19px); line-height:1.45; color:var(--ink); max-width:42ch; text-wrap:pretty}
+  #intro .ibtns{display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:clamp(22px,4vh,34px)}
+  #intro .ib{display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:58px; padding:0 26px; border-radius:999px; cursor:pointer;
+    font:700 18px/1 var(--display); transition:transform .18s var(--ease), box-shadow .18s var(--ease), background-color .18s}
+  #intro .ib.go{background:var(--red); color:#fff; border:0; box-shadow:0 10px 22px -10px rgba(169,31,36,.7)}
+  #intro .ib.go:hover{background:var(--red-dk); transform:translateY(-1px); box-shadow:0 14px 26px -10px rgba(169,31,36,.75)}
+  #intro .ib.look{background:#fff; color:var(--ink); border:2px solid var(--ink); padding-left:9px}
+  #intro .ib.look:hover{background:var(--snow); transform:translateY(-1px)}
+  #intro .ib.look .pl{width:38px; height:38px; border-radius:50%; background:var(--gold); position:relative; flex:none}
+  #intro .ib.look .pl::after{content:""; position:absolute; left:15px; top:11px; border-style:solid; border-width:8px 0 8px 12px; border-color:transparent transparent transparent var(--ink)}
+  #intro .ib:focus-visible{outline:3px solid var(--pine); outline-offset:3px}
+  #intro .iprice{margin-top:16px; font-size:14px; font-weight:600; color:var(--ink); background:rgba(244,238,226,.94); padding:7px 16px; border-radius:14px; box-shadow:0 6px 16px -10px rgba(18,50,31,.35)}
+  #intro .iprice span{white-space:nowrap}
+  @media (max-width:700px){
+    #intro .itext{width:auto}
+    #intro .ibtns{flex-direction:column; align-items:stretch; width:100%; max-width:360px}
+    #intro .ib{font-size:17px}
   }
+  /* the order page: a sheet that starts one screen down and slides over the fixed background */
+  #sheet{position:relative; z-index:1; margin-top:100vh; margin-top:100svh; background:var(--snow); min-height:100vh;
+    scroll-snap-align:start; box-shadow:0 -22px 44px -24px rgba(18,50,31,.45)}
+  #introSnap{position:absolute; top:0; left:0; width:1px; height:1px; scroll-snap-align:start}
+  html.atintro #mbar{visibility:hidden}
   @media (prefers-reduced-motion: no-preference){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
     .orn.new{animation:hang .55s var(--ease) both}
@@ -360,14 +377,10 @@
     .rail{display:none}
     .packs{grid-template-columns:1fr}
     .grid2{grid-template-columns:1fr}
-    .topbar{padding:12px 0}
-    .topbar h1{font-size:20px}
-    .topbar .explain{font-size:14px}
-    .demov .dbar p{display:none}
-    .demov .dbar{flex-wrap:nowrap; gap:10px}
-    .demov .dgo{flex:1; padding:0 12px; font-size:15px}
-    .topbar .tag{display:none}
-    .stepper{padding:8px 0}
+    .demov .dgo{padding:0 12px; font-size:14px}
+    .homeup{width:40px; height:40px}
+    .srow{gap:8px}
+    .stepper{padding:16px 0 8px}
     .steps{--tip:10px}
     .stp{min-height:36px; padding:0 calc(var(--tip) + 2px)}
     .stp:first-child{padding-left:6px}
@@ -395,29 +408,42 @@
 </style>
 </head>
 <body>
-<div class="peek" id="peek"><div class="pi" aria-hidden="true"></div><button type="button" class="demobtn hero" data-demo><span class="pl" aria-hidden="true"></span>Open a real garden <small>20 s</small></button></div>
+<script>/* start at the top (the start screen) unless the visitor comes back with a purpose (paid, a picked package, from the demo)
+   or already went to the order page in this tab: then start on the order page. ?intro=1 = always start at the top (test switch). */
+(function(){ var q = new URLSearchParams(location.search), k = false, inn = false;
+  try { k = localStorage.getItem("sg_paid_token") === "sg7f3k2"; inn = sessionStorage.getItem("sg_in") === "1"; } catch(e) {}
+  if(q.get("intro") !== "1" && (q.get("paid") === "1" || q.get("pick") || q.get("from") || k || inn || location.hash)) document.documentElement.classList.add("sg-skip"); })();</script>
+<span id="introSnap" aria-hidden="true"></span>
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="ivid" aria-hidden="true"></div>
+  <div class="itext">
+    <h1 id="introTitle">A 3D Christmas greeting</h1>
+    <p class="isub">They open it on their phone: your photos inside falling snow globes. Send it tonight, even on Christmas Eve.</p>
+    <div class="ibtns">
+      <button type="button" class="ib look" data-demo><span class="pl" aria-hidden="true"></span>Discover all 3D spheres</button>
+      <button type="button" class="ib go" id="introGo">Configure your own garden →</button>
+    </div>
+    <p class="iprice"><span>Bestie Gift <b>free</b></span> · <span>Personal Garden <b>$29</b></span> · <span>Business Garden <b>$79</b></span></p>
+  </div>
+</section>
 <div class="demov" id="demov" role="dialog" aria-modal="true" aria-label="Live Sphere Garden demo" hidden>
   <iframe id="demoFrame" title="Sphere Garden live demo: 3D snow globes" allow="autoplay; fullscreen"></iframe>
-  <div class="dbar"><button type="button" class="dx" id="demoX">← Close</button><p>Tap the empty space for the next sphere. Tap a sphere to bring it to life.</p><button type="button" class="cta dgo" id="demoGo">Make one free for a friend →</button></div>
+  <div class="dtop"><button type="button" class="dback" id="demoBack" aria-label="Back to the store" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button><button type="button" class="dgo" id="demoGo">Make one free for a friend →</button></div>
 </div>
 
 <div id="sheet">
-<header class="topbar">
-  <div class="wrap">
-    <div class="ttl"><h1>Build your sphere garden</h1><p class="explain">A 3D greeting they open on their phone: your photos inside falling snow globes.</p><button type="button" class="demobtn top" data-demo><span class="pl" aria-hidden="true"></span>Open a real garden <small>20 s</small></button></div>
-    <span id="paidBadge" style="display:none; background:var(--gold); color:var(--ink); font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px">✓ Payment received</span>
-    <span class="tag">3D Christmas greeting · send it tonight, even on Christmas Eve</span>
-  </div>
-</header>
 
 <nav class="stepper" aria-label="Steps">
   <div class="wrap">
+    <div class="srow">
+    <button type="button" class="homeup" id="homeUp" aria-label="Back to the start screen" title="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
     <div class="steps" id="steps">
       <button class="stp" data-go="1"><span class="n">1</span><span class="l">Package</span></button>
       <button class="stp" data-go="2"><span class="n">2</span><span class="l">Photo spheres</span></button>
       <button class="stp" data-go="3"><span class="n">3</span><span class="l">Fact spheres</span></button>
       <button class="stp" data-go="4"><span class="n">4</span><span class="l">3D decorations</span></button>
       <button class="stp" data-go="5"><span class="n">5</span><span class="l">Your details</span></button>
+    </div>
     </div>
   </div>
 </nav>
@@ -438,6 +464,7 @@
     <div class="packs" id="packs"></div>
     <div class="legend" aria-hidden="true"><span><i class="ph"></i>photo sphere</span><span><i class="fa"></i>fact sphere</span><span><i class="de"></i>3D decoration</span></div>
     <p class="packs-note">Sending one bestie a gift? The free <b>Bestie Gift</b> is made for that — and it carries a small “Made in a Sphere Garden” credit.</p>
+    <p class="custom-note">Want your own product, building or mascot as a 3D sphere? <button type="button" class="custom-go" id="customGo">We make it for you, from $149 →</button></p>
   </section>
 
   <!-- STEP 2: PHOTO SPHERES -->
@@ -538,7 +565,7 @@
 
     <div class="card consent-card" style="margin-top:14px">
       <label class="consent big"><input type="checkbox" id="consent">
-        <span><b>1 · Privacy.</b> We keep your details and files only to build and send your greeting. We share them with no one. <b>Your garden stays online for 30 days, then it and your files are deleted.</b> Want them gone sooner? Email stefan@berniusconsulting.com.</span></label>
+        <span><b>1 · Privacy.</b> We keep your details and files only to build and send your greeting. We share them with no one. <b>Your garden stays online for 30 days, then it and your files are deleted.</b> Want them gone sooner? Email stefan@berniusconsulting.com. Full details: <a href="https://www.berniusconsulting.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>
       <label class="consent big" style="margin-top:16px"><input type="checkbox" id="consent2">
         <span><b>2 · Your photos.</b> I may use every photo, video and name I upload (they are mine, or I have permission). They are used only for this greeting. I am 18 or older.</span></label>
       <div class="fairuse">
@@ -549,7 +576,7 @@
   </section>
 
   <footer style="margin-top:22px">
-    Bernius Consulting · <a href="https://www.berniusconsulting.com/demo-spheres/">See the demo</a> ·
+    Bernius Consulting · <a href="https://www.berniusconsulting.com/demo-spheres/">See the demo</a> · <a href="https://www.berniusconsulting.com/privacy">Privacy policy</a> ·
     Prices in USD, plus tax where it applies · Built instantly — your garden link is ready in seconds.
   </footer>
 </div>
@@ -850,7 +877,10 @@ PACKS.forEach(p => {
   el.innerHTML = `${p.flag ? `<span class="flag">${p.flag}</span>` : ""}<div class="pn">${p.name}</div>
     <div class="pp">${p.price ? "$" + p.price : "Free"}${p.price ? ` <small>one-time</small>` : ""}</div>
     <div class="pa">${p.audience}</div>${capDots(p)}<ul>${p.feats.map(f => `<li>${f.replace(/ 🔒$/, "")}</li>`).join("")}</ul>`;
-  el.onclick = () => { state.pack = p.id; document.querySelectorAll(".pack").forEach(x => x.classList.toggle("sel", x === el)); update(); };
+  /* real button for keyboard, screen reader and voice (buyer-journey screening 2026-12-15, P1): focus, Enter/Space, pressed state */
+  el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-pressed", "false");
+  el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); } });
+  el.onclick = () => { state.pack = p.id; document.querySelectorAll(".pack").forEach(x => { x.classList.toggle("sel", x === el); x.setAttribute("aria-pressed", x === el ? "true" : "false"); }); update(); };
   $("packs").appendChild(el);
 });
 
@@ -1542,7 +1572,8 @@ let modalBack = null;
 function modalShow(on){
   const m = $("modal"); if(on === m.classList.contains("open")) return;
   m.classList.toggle("open", on);
-  for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = on; }
+  for(const id of ["intro", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = on; }
+  if(!on) dispatchEvent(new Event("scroll"));             // the start screen re-checks whether it is covered
   if(on){ modalBack = document.activeElement; m.querySelector(".box").focus({ preventScroll: true }); }
   else if(modalBack && modalBack.isConnected && modalBack.focus) modalBack.focus({ preventScroll: true });
 }
@@ -1550,7 +1581,7 @@ $("modalClose").onclick = () => modalShow(false);
 addEventListener("keydown", e => { if(e.key === "Escape") modalShow(false); });
 $("modal").addEventListener("click", e => { if(e.target === $("modal")) modalShow(false); });
 
-if(PAID){ $("paidBadge").style.display = "inline-block"; $("paidNotice").style.display = "block"; }
+if(PAID){ $("paidNotice").style.display = "block"; }
 update();
 
 /* ===== Demo door + visit counts (Stefan 2026-12-15, option A) =====
@@ -1576,32 +1607,49 @@ update();
   addEventListener("pagehide", flush);
   track("sg_open");
 
-  const ov = $("demov"), fr = $("demoFrame"), desk = matchMedia("(min-width:701px)");
+  const ov = $("demov"), desk = matchMedia("(min-width:701px)");
   let back = null;
-  function openDemo(){
+  function openDemo(extra){
     if(!ov.hidden) return;
     back = document.activeElement;
-    fr.src = DEMO_URL;                                       // fresh load each time (closing unloads it, so no music keeps playing)
+    $("demoFrame").src = DEMO_URL + (typeof extra === "string" ? extra : "");                           // fresh load each time (closing swaps in an empty frame, so no music keeps playing)
     ov.hidden = false; document.body.classList.add("demo-open");
-    for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = true; }   // page behind = no Tab, no screen reader
-    $("demoX").focus();
+    for(const id of ["intro", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = true; }   // page behind = no Tab, no screen reader
+    $("demoGo").focus();
+    try { history.pushState({ sgDemo: 1 }, ""); } catch(e) {}   // the phone / browser Back button closes the demo
     track("sg_demo");
   }
-  function closeDemo(){
+  function closeDemo(fromBack){
     if(ov.hidden) return;
+    /* swap in an empty frame (not src = about:blank: that would add a browser-history step and break the Back button) */
+    const old = $("demoFrame"), fresh = old.cloneNode(false); fresh.removeAttribute("src"); old.replaceWith(fresh);
+    if(fromBack !== true && history.state && history.state.sgDemo){ try { history.back(); } catch(e) {} }   // drop the demo's history entry
     ov.hidden = true; document.body.classList.remove("demo-open");
-    for(const id of ["peek", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = false; }
-    fr.src = "about:blank";
+    for(const id of ["intro", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = false; }
+    dispatchEvent(new Event("scroll"));                    // the start screen re-checks whether it is covered
     if(back && back.focus) back.focus();
   }
   document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openDemo(); }));
-  $("peek").addEventListener("click", () => { if(desk.matches) openDemo(); });   // desktop: the whole hero is the door
-  $("demoX").onclick = closeDemo;
+  // the hero video is NOT a door to the demo (Stefan 2026-12-15): only the two buttons do something
+  $("customGo").addEventListener("click", e => { e.stopPropagation(); openDemo("&customize=1"); });   // demo opens with the custom request form up
+  addEventListener("popstate", () => closeDemo(true));
+  $("demoBack").onclick = closeDemo;
+  /* the demo's menu item "You customize" (inside the store): close the demo and show the order page */
+  addEventListener("message", e => {
+    if(e.origin !== "https://xmas3d.srv840520.hstgr.cloud" || !e.data || e.data.sg !== "configure" || ov.hidden) return;
+    const next = () => { if(window.sgEnter) window.sgEnter(); };
+    if(history.state && history.state.sgDemo){ let done = false; const run = () => { if(!done){ done = true; next(); } };
+      addEventListener("popstate", () => setTimeout(run, 0), { once: true }); setTimeout(run, 400); closeDemo(); }
+    else { closeDemo(); next(); }
+  });
   addEventListener("keydown", e => { if(e.key === "Escape") closeDemo(); });
   $("demoGo").onclick = () => {
     track("sg_make");
-    closeDemo(); go(1);
-    const gift = document.querySelector('.pack[data-id="gift"]'); if(gift) gift.click();
+    const next = () => { go(1); const gift = document.querySelector('.pack[data-id="gift"]'); if(gift) gift.click(); };
+    /* a scroll right away would cancel the history step that removes the demo entry: wait for it (max 400 ms) */
+    if(history.state && history.state.sgDemo){ let done = false; const run = () => { if(!done){ done = true; next(); } };
+      addEventListener("popstate", () => setTimeout(run, 0), { once: true }); setTimeout(run, 400); closeDemo(); }
+    else { closeDemo(); next(); }
   };
   $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); });
   /* arriving from the direct demo's bottom bar: ?pick=gift&from=demo → Bestie Gift picked, counted as sg_make */
@@ -1612,51 +1660,41 @@ update();
 })();
 </script>
 <script>
-/* scroll peek: show the strip while the page scrolls, snap back 0.42 s after it stops */
+/* start screen v2: fixed background; "Configure your own garden" scrolls the order sheet up over it */
 (() => {
-  const pk = document.getElementById("peek");
-  if (!pk) return;
-  const desk = matchMedia("(min-width:701px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  /* top of the page sheet: on desktop, the place where the sheet fully covers the hero */
-  window.sgTop = () => desk.matches ? document.getElementById("sheet").offsetTop : 0;
-  /* desktop hero video (flat animation loop); phones and reduced motion keep the still SVG */
+  const root = document.documentElement, intro = document.getElementById("intro"), sheet = document.getElementById("sheet");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const sheetTop = () => sheet.offsetTop;
+  window.sgTop = sheetTop;                                    // step changes scroll to the top of the order sheet
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (root.classList.contains("sg-skip")) window.scrollTo(0, sheetTop());
+  /* the flat animation loop (still picture with reduced motion or Save-Data); plays only while the background can be seen */
   let hv = null;
-  if (desk.matches && !calm.matches) {
+  if (!calm.matches && !(navigator.connection && navigator.connection.saveData)) {
     hv = document.createElement("video");
     hv.muted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true;
     hv.setAttribute("muted", ""); hv.setAttribute("playsinline", ""); hv.setAttribute("aria-hidden", "true");
     hv.poster = "thumbs/hero-flat.svg"; hv.preload = "auto";
     hv.innerHTML = '<source src="thumbs/hero-flat.webm" type="video/webm"><source src="thumbs/hero-flat.mp4" type="video/mp4">';
-    pk.querySelector(".pi").appendChild(hv);
-    /* play only while the picture can be seen; pause it under the page sheet */
-    const vis = () => { if (scrollY < window.sgTop() - 1) { if (hv.paused) hv.play().catch(() => {}); } else if (!hv.paused) hv.pause(); };
-    addEventListener("scroll", vis, { passive: true }); vis();
+    intro.querySelector(".ivid").appendChild(hv);
   }
-  /* desktop snap: when scrolling stops inside the hero zone, slide the sheet back over the picture */
-  let st = null, held = false, used = false;
-  addEventListener("pointerdown", () => held = true, { passive: true });
-  addEventListener("pointerup", () => { held = false; kick(); }, { passive: true });
-  const snap = () => {
-    if (!desk.matches || calm.matches || held || !used) return;
-    const top = window.sgTop();
-    if (scrollY < top - 1) window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+  const vis = () => {
+    const covered = scrollY >= sheetTop() - 1;
+    root.classList.toggle("atintro", scrollY < sheetTop() * .5);
+    intro.inert = covered;                                   // fully covered = not in the Tab order
+    if (hv) { if (!covered) { if (hv.paused) hv.play().catch(() => {}); } else if (!hv.paused) hv.pause(); }
+    if (covered) { try { sessionStorage.setItem("sg_in", "1"); } catch (e) {} }
   };
-  const kick = () => { clearTimeout(st); st = setTimeout(snap, 160); };
-  addEventListener("wheel", () => { used = true; }, { passive: true });
-  addEventListener("touchmove", () => { used = true; }, { passive: true });
-  addEventListener("keydown", e => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) used = true; });
-  addEventListener("scroll", () => { if (scrollY > 2) used = true; kick(); }, { passive: true });
-  if (calm.matches && !desk.matches) return;
-  const mb = () => { const b = document.getElementById("mbar");
-    const h = b && getComputedStyle(b).display !== "none" ? b.offsetHeight : 0;
-    document.documentElement.style.setProperty("--mb", h + "px"); };
-  mb(); addEventListener("resize", mb); setTimeout(mb, 600);
-  let t = null, lastY = scrollY;
-  addEventListener("scroll", () => {
-    if (Math.abs(scrollY - lastY) < 3) return; lastY = scrollY;
-    if (!pk.classList.contains("on")) mb();
-    pk.classList.add("on"); clearTimeout(t); t = setTimeout(() => pk.classList.remove("on"), 420);
-  }, { passive: true });
+  addEventListener("scroll", vis, { passive: true }); addEventListener("resize", vis); vis();
+  window.sgEnter = () => window.scrollTo({ top: sheetTop(), behavior: calm.matches ? "auto" : "smooth" });
+  document.getElementById("introGo").addEventListener("click", e => {
+    e.stopPropagation(); window.sgEnter();
+    const h = sheet.querySelector(".stp.on") || sheet.querySelector(".stp"); if (h) setTimeout(() => h.focus({ preventScroll: true }), 700);
+  });
+  document.getElementById("homeUp").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+    setTimeout(() => document.getElementById("introGo").focus({ preventScroll: true }), 700);
+  });
 })();
 </script>
 </body>
