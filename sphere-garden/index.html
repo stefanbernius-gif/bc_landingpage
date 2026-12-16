@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Build your sphere garden — Bernius Consulting</title>
-<meta name="description" content="A 3D greeting they open on their phone: your photos inside falling snow globes. Pick your 3D snow globes and your photo spheres, upload your photos, and get your own 3D Christmas greeting link in seconds. Free Bestie Gift, Personal Garden $29, Business Garden $79.">
+<title>Digital Christmas Card in 3D, with Your Photos | Sphere Garden</title>
+<link rel="canonical" href="https://www.berniusconsulting.com/sphere-garden/">
+<meta name="description" content="Send a digital Christmas card in 3D: your photos glow inside snow-globe spheres they open on their phone. Free Bestie Gift, Personal $29, Business $79.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sphere Garden — your year, in a sphere.">
 <meta property="og:description" content="A 3D greeting they open on their phone: your photos inside falling snow globes. Free Bestie Gift — build yours in 3 minutes.">
@@ -15,6 +16,18 @@
 <meta property="og:image:alt" content="Sphere Garden: a flat Christmas tree hung with 3D photo spheres. Bestie Gift free, Personal Garden $29, Business Garden $79.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product",
+ "name":"Sphere Garden: Digital Christmas Card in 3D",
+ "description":"A digital 3D Christmas card: your photos inside snow-globe spheres in a garden the receiver opens on their phone.",
+ "image":"https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg",
+ "url":"https://www.berniusconsulting.com/sphere-garden/",
+ "brand":{"@type":"Brand","name":"Bernius Consulting"},
+ "offers":[
+  {"@type":"Offer","name":"Bestie Gift","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.berniusconsulting.com/sphere-garden/"},
+  {"@type":"Offer","name":"Personal Garden","price":"29","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.berniusconsulting.com/sphere-garden/"},
+  {"@type":"Offer","name":"Business Garden","price":"79","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.berniusconsulting.com/sphere-garden/"}]}
+</script>
 <style>
   /* Sphere Garden — D · Flat Christmas. Solid colour blocks, no shadows, no gradients. */
   @font-face{font-family:"Jost"; font-style:normal; font-weight:400 700; font-display:swap; src:url("fonts/jost-latin.woff2") format("woff2");
@@ -1154,9 +1167,9 @@ function renderFacts(){
     const card = document.createElement("div"); card.className = "fcard"; card.dataset.id = id;
     card.innerHTML = `<div class="fballdrop"><div class="fball"><span class="fb"></span><span class="fl"></span></div></div>
       <div class="finputs">
-        <div><label>Big text (max 8)</label><input type="text" data-k="big" maxlength="8" placeholder="4.9★"></div>
-        <div><label>Label (max 18)</label><input type="text" data-k="label" maxlength="18" placeholder="${lastAud === "f" ? "Friends since" : "Google rating"}"></div>
-        <div class="full"><label>Small line (optional, max 28)</label><input type="text" data-k="sub" maxlength="28" placeholder="${lastAud === "f" ? "and counting" : "1,080 reviews"}"></div>
+        <div><label>Big text (max 8)</label><input type="text" aria-label="Big text" data-k="big" maxlength="8" placeholder="4.9★"></div>
+        <div><label>Label (max 18)</label><input type="text" aria-label="Label" data-k="label" maxlength="18" placeholder="${lastAud === "f" ? "Friends since" : "Google rating"}"></div>
+        <div class="full"><label>Small line (optional, max 28)</label><input type="text" aria-label="Small line" data-k="sub" maxlength="28" placeholder="${lastAud === "f" ? "and counting" : "1,080 reviews"}"></div>
       </div><button type="button" class="fx" title="Remove this fact sphere">×</button>`;
     const fb = card.querySelector(".fb"), fl = card.querySelector(".fl");
     const sync = () => { fb.textContent = f.big || "4.9★"; fl.textContent = f.label || "Label"; };
