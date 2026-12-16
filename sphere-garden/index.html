@@ -16,6 +16,15 @@
 <meta property="og:image:alt" content="Sphere Garden: a flat Christmas tree hung with 3D photo spheres. Bestie Gift free, Personal Garden $29, Business Garden $79.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
+<!-- Analytics: Microsoft Clarity + GA4, same IDs as the live page. Loads only on the live domain, so local previews never count as visits. -->
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
+  (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xxyzw8y39e");
+  var gs=document.createElement('script');gs.async=1;gs.src='https://www.googletagmanager.com/gtag/js?id=G-4MWZQEG2HE';document.head.appendChild(gs);
+  gtag('js',new Date());gtag('config','G-4MWZQEG2HE');
+}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product",
  "name":"Sphere Garden: Digital Christmas Card in 3D",
@@ -1384,9 +1393,18 @@ function update(){
   renderTimeline();
 }
 function upTo(n){ for(let k = 1; k <= n; k++) if(!stepReady(k)) return false; return true; }
+/* Funnel markers for Clarity + GA4 (live domain only; on localhost window.clarity is missing and gtag only queues).
+   One event per step reached, so the dashboards show where people drop out. */
+const sgMarked = new Set();
+function sgMark(name, params){
+  if(sgMarked.has(name)) return; sgMarked.add(name);
+  try { if(typeof window.clarity === "function") window.clarity("event", name); } catch(e) {}
+  try { if(typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch(e) {}
+}
+window.sgMark = sgMark; window.sgMarkLog = () => [...sgMarked];                    // for tests
 function go(n){
   if(n > state.step){ for(let k = state.step; k < n; k++) if(!stepReady(k)) return; }
-  state.step = n; update(); window.scrollTo({ top: window.sgTop ? window.sgTop() : 0, behavior: "smooth" });
+  state.step = n; sgMark("sg_step_" + n, { step: n, pack: state.pack || "" }); update(); window.scrollTo({ top: window.sgTop ? window.sgTop() : 0, behavior: "smooth" });
 }
 $("steps").addEventListener("click", e => { const b = e.target.closest(".stp"); if(b && !b.disabled) go(Number(b.dataset.go)); });
 $("nextBtn").onclick = () => { if(state.step < 5) go(state.step + 1); else send(); };
@@ -1431,6 +1449,7 @@ $("logo").onchange = () => {
    This page polls /orders/status?slug= and then shows the download button for the SAME link. */
 const STATUS_ENDPOINT = BUILD_ENDPOINT.replace(/\/order$/, "/orders/status");
 async function send(){
+  sgMark("sg_summary", { pack: state.pack || "" });
   if(logoPending) await logoPending.catch(() => {});
   const p = pack();
   const decNames = state.sel.filter(id => id.startsWith("dec:")).map(id => getDef(id).def[1]);
@@ -1543,6 +1562,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
         cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = "✓ Link copied!"; } catch(e) { $("copyHint").textContent = url; } };
       };
       if(j && j.ok){
+        sgMark("sg_built", { pack: state.pack || "" });
         if(j.skipped) showToast(`${j.skipped} file${j.skipped === 1 ? "" : "s"} could not be used (unknown format) and ${j.skipped === 1 ? "was" : "were"} left out.`);
         if(j.locked){
           bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">View my garden preview →</a>
@@ -1558,7 +1578,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
             if (stopped) return;
             try {
               const st = await (await fetch(STATUS_ENDPOINT + "?slug=" + encodeURIComponent(j.slug), { cache: "no-store" })).json();
-              if (st && st.ok && st.paid) { stopped = true; clearTimeout(timer); showDone(st.url || j.preview); showToast("✓ Payment confirmed — your garden is unlocked!"); return; }
+              if (st && st.ok && st.paid) { sgMark("sg_paid", { pack: state.pack || "" }); stopped = true; clearTimeout(timer); showDone(st.url || j.preview); showToast("✓ Payment confirmed — your garden is unlocked!"); return; }
             } catch(e) {}
             if (manual) ub.textContent = "Not confirmed yet — this takes 1–5 minutes after payment. We check again automatically.";
             if (++tries > 120) { ub.textContent = "Still locked? Email your receipt to stefan@berniusconsulting.com — we unlock it by hand."; return; }
@@ -1664,7 +1684,7 @@ update();
       addEventListener("popstate", () => setTimeout(run, 0), { once: true }); setTimeout(run, 400); closeDemo(); }
     else { closeDemo(); next(); }
   };
-  $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); });
+  $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); if(window.sgMark) sgMark("sg_pay_click", { pack: state.pack || "" }); });
   /* arriving from the direct demo's bottom bar: ?pick=gift&from=demo → Bestie Gift picked, counted as sg_make */
   const qs = new URLSearchParams(location.search);
   if(qs.get("from") === "demo") track("sg_make");
@@ -1699,6 +1719,11 @@ update();
     if (covered) { try { sessionStorage.setItem("sg_in", "1"); } catch (e) {} }
   };
   addEventListener("scroll", vis, { passive: true }); addEventListener("resize", vis); vis();
+  /* funnel: step 1 counts when the order sheet is really on screen (button OR plain scrolling) */
+  if("IntersectionObserver" in window && document.getElementById("sheet")){
+    const so = new IntersectionObserver(es => { if(es.some(x => x.isIntersecting)){ if(window.sgMark) sgMark("sg_step_1", { step: 1, pack: "" }); so.disconnect(); } }, { threshold: 0.3 });
+    so.observe(document.getElementById("sheet"));
+  }
   window.sgEnter = () => window.scrollTo({ top: sheetTop(), behavior: calm.matches ? "auto" : "smooth" });
   document.getElementById("introGo").addEventListener("click", e => {
     e.stopPropagation(); window.sgEnter();
