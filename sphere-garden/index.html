@@ -1611,12 +1611,25 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
             <button type="button" class="upbtn" id="unlockBtn" style="margin-top:8px;width:100%;justify-content:center">✓ I've paid — check now</button>`;
           bb.querySelector("a.cta").href = j.preview;
           const ub = $("unlockBtn");
+          /* paid (Stefan 2026-12-16: "clean interface"): the dashed status box turns into ONE solid green Download button;
+             the preview box and all payment hints disappear. Copy-link stays as a small helper under it. */
+          const paidDone = url => {
+            ["payMail", "payLink", "payNote"].forEach(id => { const el = $(id); if (el) el.style.display = "none"; });
+            intro.innerHTML = `<b>✓ Payment received — thank you!</b> Your garden is ready.`;
+            bb.innerHTML = `<a class="upbtn" id="dlBtn" target="_blank" rel="noopener" style="width:100%;justify-content:center;text-decoration:none;min-height:64px;font-size:17px;font-weight:700;text-align:center;line-height:1.3;background:var(--green);border:2px solid var(--green);color:#fff">✓ Payment received — Download now</a>
+              <button type="button" class="upbtn" id="copyGarden" style="margin-top:8px;width:100%;justify-content:center">Copy my garden link</button>
+              <p class="hint" id="copyHint" style="margin-top:6px;text-align:center">This link is your garden — send it on WhatsApp, email, anywhere.</p>`;
+            $("dlBtn").href = url;
+            const cp = $("copyGarden");
+            cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = "✓ Link copied!"; } catch(e) { $("copyHint").textContent = url; } };
+            $("dlBtn").focus({ preventScroll: true }); $("dlBtn").scrollIntoView({ block: "center", behavior: "smooth" });
+          };
           let tries = 0, timer = null, stopped = false;
           const check = async manual => {
             if (stopped) return;
             try {
               const st = await (await fetch(STATUS_ENDPOINT + "?slug=" + encodeURIComponent(j.slug), { cache: "no-store" })).json();
-              if (st && st.ok && st.paid) { sgMark("sg_paid", { pack: state.pack || "" }); stopped = true; clearTimeout(timer); showDone(st.url || j.preview); showToast("✓ Payment confirmed — your garden is unlocked!"); return; }
+              if (st && st.ok && st.paid) { sgMark("sg_paid", { pack: state.pack || "" }); stopped = true; clearTimeout(timer); paidDone(st.url || j.preview); return; }
             } catch(e) {}
             if (manual) ub.textContent = "Not confirmed yet — this takes 1–5 minutes after payment. We check again automatically.";
             if (++tries > 120) { ub.textContent = "Still locked? Email your receipt to stefan@berniusconsulting.com — we unlock it by hand."; return; }
