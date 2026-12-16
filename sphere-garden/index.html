@@ -474,8 +474,9 @@ if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
 <div class="wrap">
 <div id="paidNotice" style="display:none; margin:18px 0 0; padding:16px 18px; border-radius:6px; background:var(--butter); font-size:15px; line-height:1.55">
   <b>✓ Payment received — thank you!</b><br>
-  <b>Already built your garden in another tab?</b> Go back to that tab — it unlocks by itself 1–5 minutes after payment. Don't upload your photos again.<br>
-  <b>Starting fresh here?</b> Build your garden below with the <b>same email</b> as at checkout — it unlocks by itself.
+  <b>Check your email.</b> Your garden link arrives within about 5 minutes (also look in your spam folder).<br>
+  <b>Built your garden in another tab?</b> It unlocks there by itself too. Don't upload your photos again.<br>
+  <b>Not built yet?</b> Build your garden below — it unlocks by itself.
 </div>
 <div class="layout">
 <div class="maincol">
@@ -1532,15 +1533,15 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
   } else if(p.price > 0 && url){
     pay.style.display = "block"; pay.href = url;
     const em = $("email").value.trim();
-    pm.innerHTML = em ? `<b>Important:</b> on the payment page, use this email:<br><b></b><br>Then your garden unlocks by itself.` : `<b>Important:</b> on the payment page, use the same email you typed in this form. Then your garden unlocks by itself.`;
+    pm.innerHTML = em ? `<b>Best:</b> on the payment page, use this email:<br><b></b><br>Then your garden unlocks by itself.` : `<b>Best:</b> on the payment page, use the same email you typed in this form. Then your garden unlocks by itself.`;
     if(em) pm.querySelectorAll("b")[1].textContent = em;
     pm.style.display = "block";
     pay.textContent = `Pay $${p.price} — unlock my garden link →`;
     note.style.display = "block";
     note.innerHTML = `<b>How to unlock your download (3 steps):</b><br>
       1. Tap the gold <b>Pay $${p.price}</b> button — the secure beacons checkout opens in a new tab.<br>
-      2. Pay with the <b>same email</b> you typed in this form.<br>
-      3. Keep <b>this tab</b> open — your Download button appears here by itself 1–5 minutes after payment. We also email you the link.<br>
+      2. Best: pay with the <b>same email</b> you typed in this form.<br>
+      3. <b>Check your email</b> — your garden link arrives within about 5 minutes. If this tab is still open, the Download button also appears here.<br>
       <span style="display:inline-block;margin-top:6px"><b>Paid but still locked?</b> Email your receipt to <b>stefan@berniusconsulting.com</b> — we send your garden link by email within the hour.</span>`;
     intro.innerHTML = `Your garden preview is ready below. <b>Pay $${p.price} to unlock your download link.</b>`;
   } else if(p.price > 0){
