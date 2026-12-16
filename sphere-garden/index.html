@@ -429,6 +429,18 @@ if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
     #toast{bottom:128px}
   }
 </style>
+<style>/* night hero 2026-12-16: flat night scene, 12 s video loop (hero-night.mp4 / -tall.mp4) over a still SVG */
+#intro{background:#1d1d44}
+/* night hero: still picture underneath, 12 s video loop on top (an animated SVG stuttered on desktop) */
+#intro .ivid{top:0; height:auto; background:#1d1d44 url("thumbs/hero-night.svg") center bottom/cover no-repeat}
+@media (min-aspect-ratio:4/3){ #intro .ivid{background-size:100% auto} #intro .ivid video{top:auto; height:auto} }   /* wide: whole scene, pinned to the bottom */
+@media (max-aspect-ratio:3/4){ #intro .ivid{background-image:url("thumbs/hero-night-tall.svg")} }                 /* phones: tall layout */
+#intro .ivid::after{height:46%; background:linear-gradient(180deg, rgba(13,27,42,.82), rgba(13,27,42,0))}
+#intro h1, #intro .isub{color:#fffdf8; text-shadow:0 2px 18px rgba(7,18,28,.55)}
+#intro .ib.look{border-color:#fffdf8}
+#intro .ib.go, #intro .ib.go:hover{box-shadow:0 10px 22px -12px rgba(0,0,0,.55)}   /* night: neutral shadow, a red blur would glow on navy */
+#intro .iprice{background:rgba(13,27,42,.82); color:#fffdf8; box-shadow:0 6px 16px -10px rgba(0,0,0,.6)}
+</style>
 </head>
 <body>
 <script>/* start at the top (the start screen) unless the visitor comes back with a purpose (paid, a picked package, from the demo)
@@ -1760,8 +1772,9 @@ update();
     hv = document.createElement("video");
     hv.muted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true;
     hv.setAttribute("muted", ""); hv.setAttribute("playsinline", ""); hv.setAttribute("aria-hidden", "true");
-    hv.poster = "thumbs/hero-flat.svg"; hv.preload = "auto";
-    hv.innerHTML = '<source src="thumbs/hero-flat.webm" type="video/webm"><source src="thumbs/hero-flat.mp4" type="video/mp4">';
+    const tall = matchMedia("(max-aspect-ratio:3/4)").matches;   /* phones get the tall layout */
+    hv.poster = tall ? "thumbs/hero-night-tall.svg" : "thumbs/hero-night.svg"; hv.preload = "auto";
+    hv.innerHTML = `<source src="thumbs/hero-night${tall ? "-tall" : ""}.mp4" type="video/mp4">`;
     intro.querySelector(".ivid").appendChild(hv);
   }
   const vis = () => {
