@@ -16,13 +16,23 @@
 <meta property="og:image:alt" content="Sphere Garden: a flat Christmas tree hung with 3D photo spheres. Bestie Gift free, Personal Garden $29, Business Garden $79.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.berniusconsulting.com/sphere-garden/og-sphere-garden.jpg">
-<!-- Analytics: Microsoft Clarity + GA4, same IDs as the live page. Loads only on the live domain, so local previews never count as visits. -->
+<!-- Analytics: Microsoft Clarity + GA4, same IDs as the live page. Loads only on the live domain, so local previews never count as visits.
+     Consent (Stefan 2026-12-16, soft mode): GA4 starts in Google Consent Mode with every cookie DENIED (cookieless pings only);
+     Clarity does not load at all. "Accept" in the cookie bar grants analytics_storage and starts Clarity. Ads storage stays denied
+     (no ads here). The choice is stored as localStorage "cookie_consent" = the same key as the homepage banner. -->
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
+var SG_CK=(function(){try{return localStorage.getItem('cookie_consent')}catch(e){return null}})();
+var SG_LIVE=/(^|\.)berniusconsulting\.com$/.test(location.hostname);
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:SG_CK==='accepted'?'granted':'denied'});
+function sgClarity(){
+  if(!SG_LIVE||window.__sgClarity)return; window.__sgClarity=1;
   (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xxyzw8y39e");
+}
+if(SG_LIVE){
   var gs=document.createElement('script');gs.async=1;gs.src='https://www.googletagmanager.com/gtag/js?id=G-4MWZQEG2HE';document.head.appendChild(gs);
   gtag('js',new Date());gtag('config','G-4MWZQEG2HE');
+  if(SG_CK==='accepted')sgClarity();
 }
 </script>
 <script type="application/ld+json">
@@ -1817,6 +1827,38 @@ update();
     window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
     setTimeout(() => document.getElementById("introGo").focus({ preventScroll: true }), 700);
   });
+})();
+</script>
+
+<!-- cookie bar (Stefan 2026-12-16): shown until the visitor picks. Accept = analytics cookies on + Clarity; Decline = stays cookieless. -->
+<style>
+  .sgck{position:fixed; left:0; right:0; bottom:0; z-index:60; display:none; background:var(--ink); color:#fff; border-top:3px solid var(--gold);
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom)); font-size:14px; line-height:1.5}
+  .sgck.on{display:block}
+  .sgck .in{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; max-width:1100px; margin:0 auto}
+  .sgck p{margin:0; flex:1; min-width:230px}
+  .sgck a{color:var(--gold)}
+  .sgck .b{display:flex; gap:10px}
+  .sgck button{font:700 15px/1 inherit; font-family:inherit; min-height:44px; padding:0 20px; border-radius:var(--radius,10px); cursor:pointer; border:2px solid #fff}
+  .sgck .ok{background:var(--gold); color:var(--ink); border-color:var(--gold)}
+  .sgck .no{background:transparent; color:#fff}
+  .sgck button:focus-visible{outline:3px solid #fff; outline-offset:2px}
+</style>
+<div class="sgck" id="sgck" role="region" aria-label="Cookie notice">
+  <div class="in">
+    <p>We use cookies to see how people use this page. <a href="https://www.berniusconsulting.com/privacy">Privacy Policy</a></p>
+    <div class="b"><button type="button" class="ok" id="sgck-ok">Accept</button><button type="button" class="no" id="sgck-no">Decline</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('sgck');
+  function save(v){try{localStorage.setItem('cookie_consent',v)}catch(e){} bar.classList.remove('on')}
+  if(!SG_CK) bar.classList.add('on');
+  document.getElementById('sgck-ok').addEventListener('click',function(){
+    save('accepted'); gtag('consent','update',{analytics_storage:'granted'}); sgClarity();
+  });
+  document.getElementById('sgck-no').addEventListener('click',function(){ save('declined'); });
 })();
 </script>
 </body>
