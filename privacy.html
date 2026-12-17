@@ -1,21 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xxyzw8y39e");
-  </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MWZQEG2HE"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-4MWZQEG2HE');
-  </script>
+<script src="/assets/consent.js"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -200,7 +186,7 @@ img,svg,canvas{display:block}
 
       <h2>What we collect</h2>
       <ul>
-      <li><strong>Analytics data</strong> — pages visited, device and browser type, approximate location, collected via Google Analytics (anonymised where possible).</li>
+      <li><strong>Analytics data</strong> — pages visited, device and browser type, approximate location, collected via Google Analytics (anonymised where possible) and, only if you accept cookies, Microsoft Clarity.</li>
       <li><strong>Contact details you give us</strong> — name, email, and anything you share when you book a call (Calendly), fill in a form (Tally), email us, or message us on WhatsApp.</li>
       <li><strong>Payment information</strong> — processed directly by Stripe or PayPal; we never see or store your card details.</li>
       </ul>
@@ -214,11 +200,12 @@ img,svg,canvas{display:block}
       <p>We do not sell your data, and we do not share it with third parties for their own marketing.</p>
 
       <h2>Cookies</h2>
-      <p>We use cookies for site analytics and functionality. On your first visit you can accept or decline via the cookie banner; your choice is stored in your browser's local storage. You can clear it anytime in your browser settings.</p>
+      <p>Without your OK we use no analytics cookies: Google Analytics only counts page visits without cookies, and Microsoft Clarity does not run. On your first visit the cookie banner asks you. If you accept, Google Analytics may set cookies and Microsoft Clarity records how pages are used (clicks, scrolling, page views). If you decline, nothing changes. Your choice is stored in your browser's local storage; clear it anytime in your browser settings to choose again.</p>
 
       <h2>Third-party services</h2>
       <ul>
-      <li><strong>Google Analytics</strong> — site usage statistics (Google LLC).</li>
+      <li><strong>Google Analytics</strong> — site usage statistics (Google LLC). Cookieless until you accept cookies.</li>
+      <li><strong>Microsoft Clarity</strong> — how pages are used, as heatmaps and session recordings (Microsoft Corporation). Runs only after you accept cookies.</li>
       <li><strong>Calendly</strong> — call scheduling.</li>
       <li><strong>Tally</strong> — forms and quizzes.</li>
       <li><strong>Stripe / PayPal</strong> — payment processing.</li>
@@ -260,7 +247,7 @@ img,svg,canvas{display:block}
 
 <div class="ck" id="cookie-banner" role="region" aria-label="Cookie notice">
   <div class="ck-in">
-    <p>We use cookies to analyse site traffic and improve your experience. By continuing, you agree to our use of cookies.</p>
+    <p>We count visits without cookies. With your OK, Google Analytics and Microsoft Clarity use cookies to see how people use this site.</p>
     <div class="ck-b"><button class="ok" id="cookie-accept" type="button">Accept</button><button class="no" id="cookie-decline" type="button">Decline</button></div>
   </div>
 </div>

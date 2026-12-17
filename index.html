@@ -26,15 +26,7 @@
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<!-- Analytics: Microsoft Clarity + GA4, same IDs as the live page. Loads only on the live domain, so local previews never count as visits. -->
-<script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
-  (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xxyzw8y39e");
-  var gs=document.createElement('script');gs.async=1;gs.src='https://www.googletagmanager.com/gtag/js?id=G-4MWZQEG2HE';document.head.appendChild(gs);
-  gtag('js',new Date());gtag('config','G-4MWZQEG2HE');
-}
-</script>
+<script src="/assets/consent.js"></script>
 <!-- Schema: LocalBusiness + Person -->
   <script type="application/ld+json">
   {
@@ -1765,7 +1757,7 @@ addEventListener('load',size); size();
 </script>
 <div class="ck" id="cookie-banner" role="region" aria-label="Cookie notice">
   <div class="ck-in">
-    <p>We use cookies to analyse site traffic and improve your experience. By continuing, you agree to our use of cookies. <a href="/privacy">Privacy Policy</a></p>
+    <p>We count visits without cookies. With your OK, Google Analytics and Microsoft Clarity use cookies to see how people use this site. <a href="/privacy">Privacy Policy</a></p>
     <div class="ck-b"><button class="ok" id="cookie-accept" type="button">Accept</button><button class="no" id="cookie-decline" type="button">Decline</button></div>
   </div>
 </div>
