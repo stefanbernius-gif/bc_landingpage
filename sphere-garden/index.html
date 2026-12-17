@@ -1507,6 +1507,14 @@ $("logo").onchange = () => {
    (PREVIEW ribbon) until the n8n Beacons watcher confirms the payment and calls /orders/unlock.
    This page polls /orders/status?slug= and then shows the download button for the SAME link. */
 const STATUS_ENDPOINT = BUILD_ENDPOINT.replace(/\/order$/, "/orders/status");
+/* Pay click → tell the builder which garden is being paid (Stefan 2026-12-16). The payment robot then prefers this
+   garden when the checkout email differs from the form email. Sends only the garden id; fire-and-forget. */
+const INTENT_ENDPOINT = BUILD_ENDPOINT.replace(/\/order$/, "/orders/intent");
+let sgSlug = "", sgPayClicked = false;
+function sendPayIntent(){
+  if (!sgSlug) return;
+  try { fetch(INTENT_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ slug: sgSlug }) }); } catch(e) {}
+}
 async function send(){
   sgMark("sg_summary", { pack: state.pack || "" });
   if(logoPending) await logoPending.catch(() => {});
@@ -1622,6 +1630,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       };
       if(j && j.ok){
         sgMark("sg_built", { pack: state.pack || "" });
+        if (j.slug) { sgSlug = j.slug; if (sgPayClicked) sendPayIntent(); }   // Pay was clicked before the build finished
         if(j.skipped) showToast(`${j.skipped} file${j.skipped === 1 ? "" : "s"} could not be used (unknown format) and ${j.skipped === 1 ? "was" : "were"} left out.`);
         if(j.locked){
           bb.innerHTML = `<a class="cta" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:var(--green)">View my garden preview →</a>
@@ -1758,7 +1767,7 @@ update();
       addEventListener("popstate", () => setTimeout(run, 0), { once: true }); setTimeout(run, 400); closeDemo(); }
     else { closeDemo(); next(); }
   };
-  $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); if(window.sgMark) sgMark("sg_pay_click", { pack: state.pack || "" }); });
+  $("payLink").addEventListener("click", () => { track("sg_pay"); flush(); if(window.sgMark) sgMark("sg_pay_click", { pack: state.pack || "" }); sgPayClicked = true; sendPayIntent(); });
   /* arriving from the direct demo's bottom bar: ?pick=gift&from=demo → Bestie Gift picked, counted as sg_make */
   const qs = new URLSearchParams(location.search);
   if(qs.get("from") === "demo") track("sg_make");
