@@ -628,8 +628,8 @@ if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
     <p class="rsum"><b id="rPack">—</b><br><span id="rSpheres" class="num">0</span> spheres · <span id="rPhotos" class="num">0</span> photos · brand credit: <span id="rCredit">—</span></p>
     <div class="rrow total"><span>Total</span><span id="rTotal">$0</span></div>
 
-    <div class="tlbar"><span class="tlh">Order</span>
-      <button type="button" id="tlToggle" class="linkbtn" aria-expanded="false" title="Show the list to change the order">Change order</button></div>
+    <div class="tlbar"><span class="tlh">Sphere position</span>
+      <button type="button" id="tlToggle" class="linkbtn" aria-expanded="false" title="Show the list to move the spheres">Move spheres</button></div>
     <div class="tl" id="timeline" style="display:none"></div>
     <p id="tlNote" class="hint" style="margin-top:6px"></p>
 
@@ -1103,7 +1103,7 @@ let railHidden = false;
 $("railHide").onclick = () => { railHidden = true; $("railCard").style.display = "none"; $("railShow").style.display = "block"; };
 $("railShow").onclick = () => { railHidden = false; $("railCard").style.display = ""; $("railShow").style.display = "none"; };
 let tlHidden = true;
-$("tlToggle").onclick = () => { tlHidden = !tlHidden; $("timeline").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "Change order" : "Done"; $("tlToggle").setAttribute("aria-expanded", String(!tlHidden)); };
+$("tlToggle").onclick = () => { tlHidden = !tlHidden; $("timeline").style.display = tlHidden ? "none" : ""; $("tlToggle").textContent = tlHidden ? "Move spheres" : "Done"; $("tlToggle").setAttribute("aria-expanded", String(!tlHidden)); };
 function renderTimeline(){
   const tl = $("timeline"); tl.innerHTML = "";
   $("tlNote").textContent = "";
@@ -1149,7 +1149,7 @@ function renderTimeline(){
   if(pk && pk.id === "business"){
     if(state.videos["img:boss"]) autoRow("Video message ball", "BossSphere");
     if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
-    $("tlNote").textContent = "The Brand logo ball is added automatically. Move it with “Change order”. Your logo also appears on the welcome screen.";
+    $("tlNote").textContent = "The Brand logo ball is added automatically. Move it with “Move spheres”. Your logo also appears on the welcome screen.";
   } else if(pk && pk.id === "personal"){
     if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
     if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
