@@ -567,7 +567,7 @@ if(/(^|\.)berniusconsulting\.com$/.test(location.hostname)){
         <div class="field">
           <label for="greet">Who are you sending it to?</label>
           <input type="text" id="greet" placeholder="e.g. The García Family (max. 60)">
-          <p class="hint">Shows on open: “Merry Christmas, García Family”.</p>
+          <p class="hint">Keep this text to send one garden to everyone — or type one name, e.g. “The García Family”.</p>
         </div>
       </div>
       <div class="sendvis" aria-live="polite">
@@ -951,9 +951,18 @@ PACKS.forEach(p => {
   /* real button for keyboard, screen reader and voice (buyer-journey screening 2026-12-15, P1): focus, Enter/Space, pressed state */
   el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-pressed", "false");
   el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); } });
-  el.onclick = () => { state.pack = p.id; document.querySelectorAll(".pack").forEach(x => { x.classList.toggle("sel", x === el); x.setAttribute("aria-pressed", x === el ? "true" : "false"); }); update(); };
+  el.onclick = () => { state.pack = p.id; document.querySelectorAll(".pack").forEach(x => { x.classList.toggle("sel", x === el); x.setAttribute("aria-pressed", x === el ? "true" : "false"); }); greetDefault(); update(); };
   $("packs").appendChild(el);
 });
+
+/* "Who are you sending it to?" starts with a general text for the package (Stefan 2026-12-16), so one garden can go to
+   ALL clients or ALL family. It changes with the package only while the buyer has not typed their own text. */
+const GREET_DEFAULT = { business: "dear clients & friends", personal: "dear family & friends", gift: "my bestie" };
+function greetDefault(){
+  const g = $("greet"), v = g.value.trim();
+  if (v && !Object.values(GREET_DEFAULT).includes(v)) return;          // the buyer typed their own text: keep it
+  g.value = GREET_DEFAULT[state.pack] || "";
+}
 
 /* ================= Uploads ================= */
 function renderUrows(){
