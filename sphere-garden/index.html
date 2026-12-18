@@ -64,6 +64,7 @@ if(SG_LIVE){
   }
   *{box-sizing:border-box; margin:0}
   html{scroll-behavior:smooth; scrollbar-color:var(--cream2) transparent}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--snow); color:var(--ink); line-height:1.5; font-size:16px; caret-color:var(--red); accent-color:var(--pine)}
   ::selection{background:var(--gold); color:var(--ink)}
@@ -130,7 +131,8 @@ if(SG_LIVE){
   .pane{display:none}
   .pane.on{display:block}
   .pane h2{font-family:var(--display); font-size:36px; line-height:1.1; font-weight:700; letter-spacing:-.01em; text-wrap:balance}
-  .pane .sub{color:var(--muted); font-size:15.5px; margin:8px 0 22px; max-width:62ch}
+  .pane .sub{color:var(--muted); font-size:15.5px; margin:8px 0 22px; max-width:62ch; text-wrap:pretty}
+  .pack li, .hint, .custom-note{text-wrap:pretty}
   .pane .sub b{color:var(--ink)}
 
   /* Packages */
@@ -161,7 +163,7 @@ if(SG_LIVE){
   .packs-note{font-size:14px; color:var(--muted); margin-top:12px; max-width:68ch}
   /* made-for-you line (2026-12-15): opens the demo with the custom request form already open */
   .custom-note{font-size:14px; color:var(--muted); margin-top:8px; max-width:68ch}
-  .custom-go{border:0; background:none; padding:0; font:inherit; font-weight:700; color:var(--red); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+  .custom-go{border:0; background:none; padding:12px 2px; margin:-12px -2px; font:inherit; font-weight:700; color:var(--red); text-decoration:underline; text-underline-offset:3px; cursor:pointer}   /* 44px tap height, inline flow unchanged */
   .custom-go:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
 
   /* Sphere tiles: the real ball on a flat tile */
@@ -216,7 +218,7 @@ if(SG_LIVE){
   .dempty b{color:var(--ink)}
   .dempty button{border:0; background:none; padding:0; color:var(--pine); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer}
   .dfilt{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px}
-  .dfilt button{min-height:38px; padding:0 16px; border-radius:999px; border:0; background:var(--cream); color:var(--ink); font-size:14px; font-weight:600; cursor:pointer}
+  .dfilt button{min-height:44px; padding:0 16px; border-radius:999px; border:0; background:var(--cream); color:var(--ink); font-size:14px; font-weight:600; cursor:pointer}
   .dfilt button:hover{background:var(--cream2)}
   .dfilt button[aria-pressed="true"]{background:var(--pine); color:#fff}
 
@@ -277,7 +279,7 @@ if(SG_LIVE){
   .fpick .grp, .fpicks .grp{display:block; width:100%; font-size:13px; font-weight:700; color:var(--ink); margin:8px 0 0}
   .fpicks:not(.all) .extra{display:none}
   .fpicks[data-aud="f"] [data-g="b"], .fpicks[data-aud="b"] [data-g="f"], .fpicks[data-aud] .grp{display:none}
-  .morebtn{border:0; background:none; padding:6px 2px; min-height:40px; font-size:14px; font-weight:700; color:var(--pine); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+  .morebtn{border:0; background:none; padding:6px 2px; min-height:44px; font-size:14px; font-weight:700; color:var(--pine); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
   /* Form */
   .card{background:var(--cream); border-radius:var(--radius); padding:22px}
@@ -363,11 +365,10 @@ if(SG_LIVE){
     @keyframes hang{from{transform:translate(-50%,-110%) scale(.7)} to{transform:translate(-50%,-50%) scale(1)}}
     .orn.new{animation:hang .55s var(--ease) both}
     /* empty slots shake now and then, each on its own random clock (Stefan 2026-12-15): a short jiggle, then still */
-    @keyframes jiggle{
-      0%,84%,100%{transform:translate(-50%,-50%) rotate(0)}
-      87%{transform:translate(-50%,-50%) rotate(-11deg)} 90%{transform:translate(-50%,-50%) rotate(9deg)}
-      93%{transform:translate(-50%,-50%) rotate(-6deg)} 96%{transform:translate(-50%,-50%) rotate(3deg)}}
-    .orn.free{animation:jiggle var(--jd,4s) ease-in-out var(--jl,0s) infinite; transform-origin:50% 50%}
+    @keyframes freeSway{
+      0%,86%,100%{transform:translate(-50%,-50%) rotate(0)}
+      92%{transform:translate(-50%,-50%) rotate(6deg)}}
+    .orn.free{animation:freeSway var(--jd,4s) cubic-bezier(.16,1,.3,1) var(--jl,0s) infinite; transform-origin:50% 50%}
   }
   .rsum{margin-top:12px; font-size:13.5px; color:var(--muted); line-height:1.5}
   .rsum b{color:var(--ink)}
@@ -1022,13 +1023,13 @@ const paidStored = () => { try { return localStorage.getItem("sg_paid_token") ==
 /* Pricing ladder: free bestie gift = distribution engine; the garden itself is never free; BossSphere = business only. */
 const PACKS = [
   {id:"gift", name:"Bestie Gift", price:0, flag:null, audience:"One friend",
-   feats:["1 BestieSphere + PawtySphere for your pet","5 decorative 3D spheres of your choice","Small “Made in a Sphere Garden” credit","Sent by WhatsApp — one tap to view"],
+   feats:["1 BestieSphere + PawtySphere for your pet","5 decorative 3D spheres of your choice","Small “Made in a Sphere Garden” credit","Sent by WhatsApp: one tap to view"],
    dec:5, img:["bestie","paw"], imgMax:2, factsMax:0, credit:true},
   {id:"personal", name:"Personal Garden", price:29, flag:"Most popular", audience:"Your family and friends",
-   feats:["Any of the 256 decorative 3D spheres","Up to 5 photo spheres (BossSphere excluded)","2 fact spheres — numbers guests remember","No brand credit on screen — just a tiny link in the menu","Brand logo (welcome screen + Logo ball) — Business only 🔒"],
+   feats:["Any of the 256 decorative 3D spheres","Up to 5 photo spheres (no BossSphere)","2 fact spheres for numbers guests remember","No brand credit on screen, just a tiny link in the menu","Brand logo (welcome screen + Logo ball): Business only 🔒"],
    dec:99, img:["team","behind","story","year","paw","memorial","bestie"], imgMax:5, factsMax:2, credit:false},
   {id:"business", name:"Business Garden", price:79, flag:null, audience:"Your clients and team",
-   feats:["All Personal photo spheres except BestieSphere","BossSphere — the owner's personal video message","4 fact spheres (rating, years, reviews…)","Your logo on the welcome screen and as the Brand logo ball — no brand credit on screen"],
+   feats:["All Personal photo spheres except BestieSphere","BossSphere: owner's personal video message","4 fact spheres (rating, years, reviews…)","Your logo on the welcome screen and Brand logo ball, no brand credit on screen"],
    dec:99, img:["team","boss","behind","story","year","paw","memorial"], imgMax:7, factsMax:4, credit:false},
 ];
 
@@ -1162,13 +1163,20 @@ function sphereCard(kind, d){
   return el;
 }
 IMG.forEach(d => $("imgGrid").appendChild(sphereCard("img", d)));
-DEC.forEach(d => $("decGrid").appendChild(sphereCard("dec", d)));
 (function(){
   const box = $("decFilt"), grid = $("decGrid"), inp = $("decSearch"), clr = $("decSearchClear"), empty = $("decEmpty");
   const cats = [["all", `All ${DEC.length}`], ["world", "World"], ["cities", "Cities"], ["neon", "Neon"], ["legend", "Myth & Legend"], ["garden", "Garden Gnomes"], ["cosmic", "Cosmic"], ["festive", "Festive"], ["mexico", "Mexico"], ["business", "Business"], ["fun", "Fun"]];
   box.innerHTML = cats.map(([c, l], i) => `<button type="button" data-cat="${c}" aria-pressed="${i === 0}">${l}</button>`).join("");
-  let cat = "all";
-  const cards = [...grid.querySelectorAll(".sphere")];
+  let cat = "all", cards = [], deb = 0;
+  /* 2026-12-18 impeccable optimize: build the 256 decoration cards only when step 4 is first opened (was up front on load) */
+  window.sgBuildDec = () => {
+    if(cards.length) return;
+    const frag = document.createDocumentFragment();
+    DEC.forEach(d => frag.appendChild(sphereCard("dec", d)));
+    grid.appendChild(frag);
+    cards = [...grid.querySelectorAll(".sphere")];
+    apply();
+  };
   const names = new Map(DEC.map(d => [d[0], `${d[1]} ${d[2] || ""}`]));
   const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   function setChip(c){
@@ -1193,14 +1201,16 @@ DEC.forEach(d => $("decGrid").appendChild(sphereCard("dec", d)));
   }
   box.querySelectorAll("button").forEach(b => b.onclick = () => { setChip(b.dataset.cat); apply(); });
   inp.addEventListener("input", () => {
-    if (inp.value.trim() && cat !== "all") setChip("all");   // search runs across all decorations
-    apply();
+    clearTimeout(deb);
+    deb = setTimeout(() => {                                     // debounce: no filtering 256 cards per keystroke
+      if (inp.value.trim() && cat !== "all") setChip("all");     // search runs across all decorations
+      apply();
+    }, 110);
   });
-  inp.addEventListener("keydown", e => { if (e.key === "Escape" && inp.value) { e.preventDefault(); inp.value = ""; apply(); } });
-  const clearSearch = () => { inp.value = ""; apply(); inp.focus(); };
+  inp.addEventListener("keydown", e => { if (e.key === "Escape" && inp.value) { e.preventDefault(); clearTimeout(deb); inp.value = ""; apply(); } });
+  const clearSearch = () => { clearTimeout(deb); inp.value = ""; apply(); inp.focus(); };
   clr.onclick = clearSearch;
-  $("decEmptyClear").onclick = () => { inp.value = ""; setChip("all"); apply(); };
-  apply();
+  $("decEmptyClear").onclick = () => { clearTimeout(deb); inp.value = ""; setChip("all"); apply(); };
 })();
 
 /* ================= Packages ================= */
@@ -1679,6 +1689,7 @@ function update(){
     const n = Number(b.dataset.go);
     b.classList.toggle("on", n === state.step);
     b.classList.toggle("done", n < state.step);
+    if(n === state.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     let reachable = true;
     for(let k = state.step; k < n; k++) if(!stepReady(k)) reachable = false;   // forward jumps only through ready steps
     b.disabled = n > state.step && !reachable;                                   // going back is always ok
@@ -1732,7 +1743,11 @@ function sgMark(name, params){
 window.sgMark = sgMark; window.sgMarkLog = () => [...sgMarked];                    // for tests
 function go(n){
   if(n > state.step){ for(let k = state.step; k < n; k++) if(!stepReady(k)) return; }
-  state.step = n; sgMark("sg_step_" + n, { step: n, pack: state.pack || "" }); update(); window.scrollTo({ top: window.sgTop ? window.sgTop() : 0, behavior: "smooth" });
+  if(n === 4 && window.sgBuildDec) window.sgBuildDec();   // first open of step 4 builds the decoration cards
+  state.step = n; sgMark("sg_step_" + n, { step: n, pack: state.pack || "" }); update();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: window.sgTop ? window.sgTop() : 0, behavior: reduce ? "auto" : "smooth" });
+  const h = document.querySelector(`#p${n} h2`); if(h) h.focus({ preventScroll: true });   // announce the new step
 }
 $("steps").addEventListener("click", e => { const b = e.target.closest(".stp"); if(b && !b.disabled) go(Number(b.dataset.go)); });
 $("nextBtn").onclick = () => { if(state.step < 5) go(state.step + 1); else send(); };
@@ -1955,16 +1970,28 @@ let modalBack = null;
 function modalShow(on){
   const m = $("modal"); if(on === m.classList.contains("open")) return;
   m.classList.toggle("open", on);
-  for(const id of ["intro", "sheet", "mbar"]){ const el = $(id); if(el) el.inert = on; }
+  for(const id of ["intro", "sheet", "mbar", "sgck"]){ const el = $(id); if(el) el.inert = on; }
   if(!on) dispatchEvent(new Event("scroll"));             // the start screen re-checks whether it is covered
   if(on){ modalBack = document.activeElement; m.querySelector(".box").focus({ preventScroll: true }); }
   else if(modalBack && modalBack.isConnected && modalBack.focus) modalBack.focus({ preventScroll: true });
 }
 $("modalClose").onclick = () => modalShow(false);
-addEventListener("keydown", e => { if(e.key === "Escape") modalShow(false); });
+/* 2026-12-18 impeccable harden: real focus trap inside the aria-modal dialog (Tab / Shift+Tab loop, Escape closes) */
+addEventListener("keydown", e => {
+  const m = $("modal"); if(!m.classList.contains("open")) return;
+  if(e.key === "Escape"){ modalShow(false); return; }
+  if(e.key !== "Tab") return;
+  const box = m.querySelector(".box");
+  const f = [...m.querySelectorAll('button,[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length);
+  if(!f.length){ e.preventDefault(); box.focus(); return; }
+  const first = f[0], last = f[f.length - 1], a = document.activeElement;
+  if(e.shiftKey){ if(a === first || a === box || !m.contains(a)){ e.preventDefault(); last.focus(); } }
+  else if(a === last){ e.preventDefault(); first.focus(); }
+});
 $("modal").addEventListener("click", e => { if(e.target === $("modal")) modalShow(false); });
 
 if(PAID){ $("paidNotice").style.display = "block"; }
+document.querySelectorAll(".pane h2").forEach(h => { h.tabIndex = -1; });
 update();
 
 /* ===== Demo door + visit counts (Stefan 2026-12-15, option A) =====
