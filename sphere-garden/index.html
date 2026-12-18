@@ -426,11 +426,11 @@ if(SG_LIVE){
     .packs{grid-template-columns:1fr}
     .grid2{grid-template-columns:1fr}
     .demov .dgo{padding:0 12px; font-size:14px}
-    .homeup{width:40px; height:40px}
+    .homeup{width:44px; height:44px}
     .srow{gap:8px}
     .stepper{padding:16px 0 8px}
     .steps{--tip:10px}
-    .stp{min-height:36px; padding:0 calc(var(--tip) + 2px)}
+    .stp{min-height:44px; padding:0 calc(var(--tip) + 2px)}
     .stp:first-child{padding-left:6px}
     .stp .l{display:none}
     .stp.on{flex:3.4 1 0; gap:6px; padding:0 var(--tip) 0 calc(var(--tip) + 1px)}
@@ -443,8 +443,9 @@ if(SG_LIVE){
     .sendvis{flex-direction:column; align-items:stretch; gap:10px; padding:16px}
     .sv-to{text-align:left}
     .sv-arrow{transform:rotate(90deg); width:34px; height:34px}
-    #mbar{display:flex; flex-direction:column; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--cream);
-      padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+    #mbar{display:flex; flex-direction:column; gap:10px; position:fixed; left:0; right:0; bottom:calc(var(--vv-b,0px) + var(--sgck-h,0px)); z-index:40; background:var(--cream);
+      padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); box-shadow:0 -10px 22px -18px rgba(18,50,31,.45); max-height:70vh; overflow-y:auto}
+    .layout{padding-bottom:calc(var(--mbar-h,125px) + var(--sgck-h,0px) + 28px)}
     #mbar .mrow{display:flex; align-items:center; gap:12px}
     #mbar .mballs{display:flex; padding-left:8px; min-width:0; overflow:hidden}
     #mbar .mballs img, #mbar .mballs .oface{width:32px; height:32px; border-radius:50%; margin-left:-8px; border:2px solid var(--cream); object-fit:cover; flex:none; background:#fff}
@@ -2090,13 +2091,20 @@ update();
 
 <!-- cookie bar (Stefan 2026-12-16): shown until the visitor picks. Accept = analytics cookies on + Clarity; Decline = stays cookieless. -->
 <style>
-  .sgck{position:fixed; left:0; right:0; bottom:0; z-index:60; display:none; background:var(--ink); color:#fff; border-top:3px solid var(--gold);
+  .sgck{position:fixed; left:0; right:0; bottom:var(--vv-b,0px); z-index:60; display:none; background:var(--ink); color:#fff; border-top:3px solid var(--gold);
     padding:14px 16px calc(14px + env(safe-area-inset-bottom)); font-size:14px; line-height:1.5}
   .sgck.on{display:block}
   .sgck .in{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; max-width:1100px; margin:0 auto}
   .sgck p{margin:0; flex:1; min-width:230px}
   .sgck a{color:var(--gold)}
   .sgck .b{display:flex; gap:10px}
+  @media (max-width:700px){
+    .sgck{padding:10px 14px calc(10px + env(safe-area-inset-bottom)); font-size:13px; line-height:1.42}
+    .sgck .in{gap:8px 12px}
+    .sgck p{min-width:0; flex:1 1 100%}
+    .sgck .b{width:100%}
+    .sgck .b button{flex:1 1 0; padding:0 12px}
+  }
   .sgck button{font:700 15px/1 inherit; font-family:inherit; min-height:44px; padding:0 20px; border-radius:var(--radius,10px); cursor:pointer; border:2px solid #fff}
   .sgck .ok{background:var(--gold); color:var(--ink); border-color:var(--gold)}
   .sgck .no{background:transparent; color:#fff}
@@ -2110,9 +2118,28 @@ update();
 </div>
 <script>
 (function(){
-  var bar=document.getElementById('sgck');
-  function save(v){try{localStorage.setItem('cookie_consent',v)}catch(e){} bar.classList.remove('on')}
+  var bar=document.getElementById('sgck'), root=document.documentElement;
+  // 2026-12-18 mobile polish: the fixed bottom action dock must stay on screen with real phone browser chrome and
+  // the on-screen keyboard, and must sit ABOVE the cookie notice instead of underneath it (it was unclickable).
+  //   --vv-b   = part of the layout viewport hidden by browser UI / keyboard (visualViewport), 0 on desktop
+  //   --mbar-h = real height of the action dock (changes with wrapped labels / font size) -> layout bottom clearance
+  //   --sgck-h = height of the cookie notice while shown -> lifts the action dock above it
+  function sync(){
+    var vv=window.visualViewport, occ=0;
+    if(vv && (!vv.scale || Math.abs(vv.scale-1)<0.02)) occ=Math.max(0, Math.round(window.innerHeight-(vv.height+vv.offsetTop)));
+    root.style.setProperty('--vv-b', occ+'px');
+    var mb=document.getElementById('mbar');
+    if(mb) root.style.setProperty('--mbar-h', Math.round(mb.getBoundingClientRect().height)+'px');
+    var open=bar.classList.contains('on');
+    root.style.setProperty('--sgck-h', open ? Math.round(bar.getBoundingClientRect().height)+'px' : '0px');
+    root.classList.toggle('sgck-open', open);
+  }
+  if(window.visualViewport){ visualViewport.addEventListener('resize', sync); visualViewport.addEventListener('scroll', sync); }
+  addEventListener('resize', sync); addEventListener('orientationchange', function(){ setTimeout(sync, 250); });
+  if(window.ResizeObserver){ var ro=new ResizeObserver(sync); ro.observe(bar); var mb=document.getElementById('mbar'); if(mb) ro.observe(mb); }
+  function save(v){try{localStorage.setItem('cookie_consent',v)}catch(e){} bar.classList.remove('on'); sync()}
   if(!SG_CK) bar.classList.add('on');
+  sync();
   document.getElementById('sgck-ok').addEventListener('click',function(){
     save('accepted'); gtag('consent','update',{analytics_storage:'granted'}); sgClarity();
   });
