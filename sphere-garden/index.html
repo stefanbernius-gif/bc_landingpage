@@ -199,7 +199,22 @@ if(SG_LIVE){
     background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='9' rx='2' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 8px center/11px no-repeat;
     color:#fff; padding:3px 9px 3px 23px; border-radius:999px; white-space:nowrap}
 
-  /* Decoration filter */
+  /* Decoration search + filter */
+  .dsearch{position:relative; display:flex; align-items:center; max-width:460px; margin:0 0 12px}
+  .dsearch svg{position:absolute; left:15px; width:18px; height:18px; color:var(--muted); pointer-events:none}
+  .dsearch input{width:100%; height:44px; border-radius:999px; border:1.5px solid transparent; background:var(--cream); color:var(--ink);
+    padding:0 44px 0 42px; font:inherit; font-size:15px; font-weight:500; -webkit-appearance:none; appearance:none}
+  .dsearch input::placeholder{color:var(--muted); opacity:.9}
+  .dsearch input::-webkit-search-cancel-button,.dsearch input::-webkit-search-decoration{-webkit-appearance:none; display:none}
+  .dsearch input:focus{outline:none; border-color:var(--pine); background:#fff}
+  .dsearch .dx{position:absolute; right:6px; width:34px; height:34px; border:0; border-radius:50%; background:transparent; color:var(--muted);
+    font-size:22px; line-height:1; cursor:pointer; display:grid; place-items:center}
+  .dsearch .dx:hover{background:var(--cream2); color:var(--ink)}
+  .dsearch .dx[hidden]{display:none}
+  .dempty{margin:2px 0 14px; font-size:14.5px; color:var(--muted)}
+  .dempty[hidden]{display:none}
+  .dempty b{color:var(--ink)}
+  .dempty button{border:0; background:none; padding:0; color:var(--pine); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer}
   .dfilt{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px}
   .dfilt button{min-height:38px; padding:0 16px; border-radius:999px; border:0; background:var(--cream); color:var(--ink); font-size:14px; font-weight:600; cursor:pointer}
   .dfilt button:hover{background:var(--cream2)}
@@ -543,7 +558,13 @@ if(SG_LIVE){
   <section class="pane" id="p4">
     <h2>Set the mood <span style="font-weight:600;font-size:14px;color:var(--muted)">— optional</span></h2>
     <p class="sub">Pure 3D decorations — no photos inside. Tap a sphere: it comes alive. Pick any, or skip this step.</p>
+    <div class="dsearch" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input type="search" id="decSearch" placeholder="Search decorations by name…" aria-label="Search decorations by name" autocomplete="off" spellcheck="false">
+      <button type="button" class="dx" id="decSearchClear" aria-label="Clear search" title="Clear search" hidden>×</button>
+    </div>
     <div class="dfilt" id="decFilt" role="group" aria-label="Filter decorations"></div>
+    <p class="dempty" id="decEmpty" role="status" aria-live="polite" hidden>No decorations match “<b id="decEmptyQ"></b>”. <button type="button" id="decEmptyClear">Show all decorations</button></p>
     <div class="spheres" id="decGrid"></div>
     <p class="warn" id="decWarn" aria-live="polite"></p>
   </section>
@@ -680,6 +701,100 @@ if(SG_LIVE){
    Two catalogues: DEC = 3D object spheres (decoration only, no photos inside);
    IMG = image spheres (carry the uploaded photos, change inside the glass, tap = full screen). */
 const DEC = [
+  ["dmt_library","The Library of Everything","Living books fan open around a blazing golden book"],
+  ["dmt_fountain","Fountain of Living Light","A crystal chalice fountain pouring ribbons of light"],
+  ["dmt_mirrors","Hall of Mirrors","Nested glowing portals receding into infinite light"],
+  ["dmt_tree","Tree of Life","A glass tree of jewel leaves and glowing fruit"],
+  ["dmt_crown","Crown of Singularity","A colossal radiant crown around a blazing core"],
+  ["gnome_swing","Swing Gnome","A happy red-hatted gnome swinging on a rope swing"],
+  ["gnome_swingnap","Sleeping Swing Gnome","A sleepy gnome napping in a woven wicker pod swing"],
+  ["sport_soccer","Soccer Ball","A glossy classic football on a mini pitch with goal"],
+  ["sport_basketball","Basketball","An orange basketball spinning into a mini hoop"],
+  ["sport_tennis","Tennis","A big tennis racket and yellow ball on a grass court"],
+  ["sport_baseball","Baseball","A red-stitched baseball, wooden bat and leather mitt"],
+  ["sport_cricket","Cricket","A willow bat, red cricket ball and three stumps"],
+  ["sport_football","American Football","A laced football spiralling through yellow goalposts"],
+  ["sport_hockey","Ice Hockey","A puck and stick on an ice rink with a goal"],
+  ["sport_volleyball","Volleyball","A bright panel volleyball spiking over the net"],
+  ["sport_golf","Golf","A dimpled golf ball, club and red flag on the green"],
+  ["sport_boxing","Boxing","A pair of red boxing gloves in a ring corner"],
+  ["dmt_witness","The Witness","A colossal watching eye with a kaleidoscope iris"],
+  ["dmt_cathedral","Cathedral of Light","An impossible temple of neon arches and a rose window"],
+  ["dmt_gardener","Garden of Everything","Hyperspace flowers blooming on a crystal island"],
+  ["dmt_weaver","Loom of Stars","A cosmic loom weaving the fabric of reality"],
+  ["dmt_choir","The Singing Ones","Crystal monoliths singing rings of light"],
+  ["dino_trex","T. rex Skeleton","A museum T. rex mount roaring in a hall of marble columns"],
+  ["gnome_lantern_blender","Lantern Gnome (Blender)","A hand-sculpted gnome in a red coat holding a black iron lantern"],
+  ["dmt_hypercube","Hypercube Gate","A glowing tesseract folding through the fourth dimension"],
+  ["dmt_merkaba","Merkaba Star","Two spinning tetrahedra of white-gold and violet light"],
+  ["dmt_lattice","Harmonic Web","Metatron's Cube — thirteen jewel spheres joined by living light"],
+  ["dmt_torus","Torus Flow","A glowing ring with a spiral of light beads around a pearl"],
+  ["dmt_fractal","Infinite Recursion","Nested crystal shells unfolding around a blazing gold core"],
+  ["dmt_mantis","Mantis Sage","A wise emerald mantis of light holding a blooming rainbow orb"],
+  ["dmt_bloom","Chrysanthemum Gate","A giant crystal flower blooming in orange, gold and rose"],
+  ["dmt_jelly","Luminous Jellyfish","A crystal jellyfish drifting with glowing blue ribbon tentacles"],
+  ["dmt_serpent","Plasma Serpent","A jeweled emerald serpent coiling around a golden sun"],
+  ["dmt_bluepearl","The Blue Pearl","A glowing pearl inside crystal shells that open like a lotus"],
+  ["gnome_classic","Classic Gartenzwerg","The original garden gnome — red hat, white beard, blue coat"],
+  ["gnome_gardener","Gardener Gnome","Watering the flowers with a bright watering can"],
+  ["gnome_wheelbarrow","Wheelbarrow Gnome","Pushing a wheelbarrow full of flowers and pumpkins"],
+  ["gnome_welcome","Welcome Gnome","Waving at the garden gate beside a WILLKOMMEN sign"],
+  ["gnome_reader","Reading Gnome","Reading the newspaper on a bench with a steaming mug"],
+  ["gnome_fisherman","Fisherman Gnome","Fishing at the garden pond — watch the fish jump"],
+  ["gnome_oktoberfest","Oktoberfest Gnome","Raising a foamy beer stein beside a giant pretzel"],
+  ["gnome_miner","Miner Gnome","Mining glowing crystals with a headlamp and pickaxe"],
+  ["dmt_machineelf","Machine Elf","A jeweled clockwork elf of light and spinning geometry"],
+  ["dmt_jester","Cosmic Jester","A harlequin trickster juggling glowing polytopes"],
+  ["dmt_ophanim","Wheels Within Wheels","A seraphic gyroscope of glowing rings and watching eyes"],
+  ["dmt_mandala","Flower of Life","A rainbow sacred-geometry mandala blooming with light"],
+  ["dmt_tunnel","Hyperspace Tunnel","A glowing tunnel of rings rushing to a white-gold core"],
+  ["city_newyork","New York","Yellow taxi, skyscrapers and steam in the city that never sleeps"],
+  ["city_london","London","Tower Bridge, red phone box and a rainy London cab"],
+  ["city_paris","Paris","Arc de Triomphe, café terrace and Métro sign"],
+  ["city_losangeles","Los Angeles","Hollywood sign, palm trees and a film clapperboard"],
+  ["city_mexicocity","Mexico City","Palacio de Bellas Artes, golden Angel and tacos al pastor"],
+  ["city_singapore","Singapore","Marina Bay Sands, Peranakan shophouses and orchids"],
+  ["city_dubai","Dubai","Burj Al Arab, golden dhow and desert dunes"],
+  ["city_sydney","Sydney","Harbour Bridge, green ferry and Bondi surfboard"],
+  ["city_bangkok","Bangkok","Floating-market boat, golden spire and noodle bowl"],
+  ["city_seoul","Seoul","N Seoul Tower with love locks, hanok roof and bibimbap"],
+  ["city_rome","Rome","Trevi Fountain, red Vespa and gelato"],
+  ["city_barcelona","Barcelona","Park Güell mosaic dragon, mosaic bench and tapas"],
+  ["city_istanbul","Istanbul","Galata Tower, Bosphorus ferry and tulip glass of çay"],
+  ["city_moscow","Moscow","Kremlin clock tower, ruby star and samovar"],
+  ["city_shanghai","Shanghai","Oriental Pearl Tower and a bamboo steamer of dumplings"],
+  ["city_rio","Rio de Janeiro","Sugarloaf Mountain, cable car and Copacabana beach"],
+  ["city_berlin","Berlin","TV Tower, colourful Berlin Wall and Currywurst"],
+  ["city_amsterdam","Amsterdam","Leaning canal houses, canal bridge and a bicycle with tulips"],
+  ["japan_neonstreet","Tokyo Neon Street","A wet alley glowing with ramen, karaoke and izakaya neon signs"],
+  ["hongkong_neonstreet","Hong Kong Neon Street","Overhanging Chinese neon signs, a tram and colourful wet-street reflections"],
+  ["pennyfarthing","Penny-Farthing","A Victorian high-wheel bicycle with a brass bell and spinning wheels"],
+  ["ferriswheel","Colorful Ferris Wheel","A bright rainbow Ferris wheel that turns with little swaying gondolas"],
+  ["neon_love","Neon LOVE","Hot pink outline neon tubes spelling LOVE, with a heart for the O"],
+  ["neon_heart","Neon Heart","One big glowing outline heart in hot pink neon"],
+  ["neon_hearts","Neon Two Hearts","A big pink heart and a smaller coral heart floating together"],
+  ["neon_thankyou","Neon Thank You","Golden THANK and pink YOU in floating outline neon tubes"],
+  ["neon_peace","Neon Peace","Electric cyan outline neon tubes spelling PEACE"],
+  ["greek_zeus","Zeus","King of the gods — golden thunderbolt, storm clouds and an eagle"],
+  ["greek_hera","Hera","Queen of the gods with her golden crown and fanned peacock"],
+  ["greek_poseidon","Poseidon","God of the sea with his golden trident and curling waves"],
+  ["greek_athena","Athena","Goddess of wisdom — golden helmet, wise owl and olive branch"],
+  ["greek_apollo","Apollo","God of the sun and music with his golden lyre and laurel wreath"],
+  ["greek_artemis","Artemis","Goddess of the hunt — silver crescent moon, golden bow and deer"],
+  ["greek_aphrodite","Aphrodite","Goddess of love rising from a pink shell with a glowing pearl"],
+  ["greek_hermes","Hermes","Messenger of the gods — winged sandals and golden caduceus"],
+  ["greek_ares","Ares","God of war with bronze helmet, round shield and crossed swords"],
+  ["greek_hades","Hades","Lord of the underworld with Cerberus and ghostly teal flames"],
+  ["german_rubezahl","Rübezahl","The mountain spirit of the Riesengebirge with staff, snow and treasure"],
+  ["german_loreley","Loreley","The golden-haired Rhine maiden on her rock above the river"],
+  ["german_wichtel","Wichtel","A German garden gnome with red hat, lantern and toadstool"],
+  ["german_drache","Drache","The German dragon guarding a hoard of gold and jewels"],
+  ["german_einhorn","Einhorn","The unicorn in an enchanted forest with a golden horn"],
+  ["german_froschkoenig","Froschkönig","The Frog Prince with his golden crown and bouncing golden ball"],
+  ["german_rumpelstilzchen","Rumpelstilzchen","The little man at his spinning wheel turning straw into gold"],
+  ["german_hexe","Hexe","The fairy-tale witch with pointy hat, broom and bubbling cauldron"],
+  ["german_kater","Gestiefelter Kater","Puss in Boots — a tabby cat in a feathered hat and red boots"],
+  ["german_rotkaeppchen","Rotkäppchen","Little Red Riding Hood with her basket and the wolf peeking out"],
   ["emoji_joy","Face with Tears of Joy","The classic laughing emoji in 3D — tears and all"],
   ["emoji_heart","Red Heart","A big glossy heart that beats for you"],
   ["emoji_hearteyes","Heart Eyes","Heart eyes pop out and little hearts burst"],
@@ -850,6 +965,8 @@ const DCAT = {disco:"fun", alebrije:"mexico", percent:"business", pinata:"mexico
   sparkler:"festive", cocoa:"festive", frost:"festive", teacher:"business", graduation:"festive", travel:"fun", memorial:"festive", newhome:"business",
   engagement:"fun", countdown:"festive", register:"business", aurora:"fun", camera:"fun", skate:"fun", cupcake:"fun", hotair:"fun", penguin:"fun",
   lantern:"festive", dreidel:"festive", target:"business", valentine:"fun", baby:"fun", location:"business", mexiflag:"mexico", rosca:"mexico", egypt_pyramids:"world", egypt_camel:"world", france_eiffel:"world", france_croissant:"world", italy_colosseum:"world", italy_gondola:"world", spain_sagrada:"world", spain_guitar:"world", uk_bigben:"world", uk_bus:"world", germany_brandenburg:"world", germany_pretzel:"world", netherlands_windmill:"world", netherlands_clog:"world", switzerland_matterhorn:"world", switzerland_clock:"world", greece_parthenon:"world", greece_santorini:"world", turkey_bluemosque:"world", turkey_cappadocia:"world", russia_saintbasil:"world", russia_matryoshka:"world", sweden_dala:"world", sweden_cinnamonbun:"world", norway_vikingship:"world", norway_fjord:"world", denmark_nyhavn:"world", denmark_danish:"world", ireland_shamrock:"world", ireland_castle:"world", portugal_tram:"world", portugal_rooster:"world", czech_astroclock:"world", czech_beer:"world", austria_sacher:"world", austria_schonbrunn:"world", hungary_parliament:"world", hungary_goulash:"world", iceland_volcano:"world", iceland_puffin:"world", ukraine_sophia:"world", ukraine_sunflower:"world", morocco_chefchaouen:"world", morocco_tagine:"world", southafrica_tablemountain:"world", southafrica_lion:"world", kenya_safarijeep:"world", kenya_giraffe:"world", tanzania_kilimanjaro:"world", tanzania_zebra:"world", ethiopia_lalibela:"world", ethiopia_jebena:"world", china_greatwall:"world", china_panda:"world", japan_fuji:"world", japan_torii:"world", skorea_palace:"world", skorea_kimchi:"world", india_tajmahal:"world", india_elephant:"world", thailand_temple:"world", thailand_tuktuk:"world", vietnam_junkboat:"world", vietnam_pho:"world", indonesia_borobudur:"world", indonesia_komodo:"world", philippines_jeepney:"world", philippines_mayon:"world", malaysia_petronas:"world", malaysia_wau:"world", singapore_merlion:"world", singapore_supertrees:"world", uae_burj:"world", uae_falcon:"world", jordan_petra:"world", jordan_wadirum:"world", mexico_chichenitza:"world", mexico_luchamask:"world", brazil_redeemer:"world", brazil_carnival:"world", argentina_obelisco:"world", argentina_bandoneon:"world", peru_machupicchu:"world", peru_llama:"world", chile_moai:"world", chile_wine:"world", colombia_coffee:"world", colombia_toucan:"world", cuba_car:"world", cuba_guitar:"world", canada_maple:"world", canada_hockey:"world", usa_liberty:"world", usa_burger:"world", australia_operahouse:"world", australia_kangaroo:"world", newzealand_kiwi:"world", newzealand_sheep:"world", belgium_waffle:"world", belgium_chocolate:"world", emoji_joy:"fun", emoji_heart:"fun", emoji_hearteyes:"fun", emoji_cool:"fun", emoji_smile:"fun", emoji_thumbs:"fun", emoji_fire:"fun", emoji_party:"fun", emoji_pray:"fun", emoji_sparkles:"fun", match_ship:"fun", match_moto:"fun", match_wheel:"fun", match_rex:"fun" };
+const CAT_NEW = {"dmt_library": "cosmic", "dmt_fountain": "cosmic", "dmt_mirrors": "cosmic", "dmt_tree": "cosmic", "dmt_crown": "cosmic", "gnome_swing": "garden", "gnome_swingnap": "garden", "sport_soccer": "fun", "sport_basketball": "fun", "sport_tennis": "fun", "sport_baseball": "fun", "sport_cricket": "fun", "sport_football": "fun", "sport_hockey": "fun", "sport_volleyball": "fun", "sport_golf": "fun", "sport_boxing": "fun", "dmt_witness": "cosmic", "dmt_cathedral": "cosmic", "dmt_gardener": "cosmic", "dmt_weaver": "cosmic", "dmt_choir": "cosmic", "dino_trex": "fun", "gnome_lantern_blender": "garden", "dmt_hypercube": "cosmic", "dmt_merkaba": "cosmic", "dmt_lattice": "cosmic", "dmt_torus": "cosmic", "dmt_fractal": "cosmic", "dmt_mantis": "cosmic", "dmt_bloom": "cosmic", "dmt_jelly": "cosmic", "dmt_serpent": "cosmic", "dmt_bluepearl": "cosmic", "gnome_classic": "garden", "gnome_gardener": "garden", "gnome_wheelbarrow": "garden", "gnome_welcome": "garden", "gnome_reader": "garden", "gnome_fisherman": "garden", "gnome_oktoberfest": "garden", "gnome_miner": "garden", "dmt_machineelf": "cosmic", "dmt_jester": "cosmic", "dmt_ophanim": "cosmic", "dmt_mandala": "cosmic", "dmt_tunnel": "cosmic", "city_newyork": "cities", "city_london": "cities", "city_paris": "cities", "city_losangeles": "cities", "city_mexicocity": "cities", "city_singapore": "cities", "city_dubai": "cities", "city_sydney": "cities", "city_bangkok": "cities", "city_seoul": "cities", "city_rome": "cities", "city_barcelona": "cities", "city_istanbul": "cities", "city_moscow": "cities", "city_shanghai": "cities", "city_rio": "cities", "city_berlin": "cities", "city_amsterdam": "cities", "japan_neonstreet": ["cities", "neon"], "hongkong_neonstreet": ["cities", "neon"], "pennyfarthing": "fun", "ferriswheel": "fun", "neon_love": "neon", "neon_heart": "neon", "neon_hearts": "neon", "neon_thankyou": "neon", "neon_peace": "neon", "greek_zeus": "legend", "greek_hera": "legend", "greek_poseidon": "legend", "greek_athena": "legend", "greek_apollo": "legend", "greek_artemis": "legend", "greek_aphrodite": "legend", "greek_hermes": "legend", "greek_ares": "legend", "greek_hades": "legend", "german_rubezahl": "legend", "german_loreley": "legend", "german_wichtel": "legend", "german_drache": "legend", "german_einhorn": "legend", "german_froschkoenig": "legend", "german_rumpelstilzchen": "legend", "german_hexe": "legend", "german_kater": "legend", "german_rotkaeppchen": "legend", "neon": "neon", "percent": "neon"};
+Object.assign(DCAT, CAT_NEW);
 const ballSrc = (kind, key) => kind === "img" ? `thumbs/ball-img-${key}.webp` : `thumbs/ball-${key}.webp`;
 const ballFallback = (kind, key) => kind === "img" ? `thumbs/img-${key}.jpg` : `thumbs/${key}.jpg`;
 /* Fact sphere quick picks (one tap = prefilled fact, numbers are editable examples).
@@ -907,7 +1024,7 @@ const PACKS = [
    feats:["1 BestieSphere + PawtySphere for your pet","5 decorative 3D spheres of your choice","Small “Made in a Sphere Garden” credit","Sent by WhatsApp — one tap to view"],
    dec:5, img:["bestie","paw"], imgMax:2, factsMax:0, credit:true},
   {id:"personal", name:"Personal Garden", price:29, flag:"Most popular", audience:"Your family and friends",
-   feats:["Any of the 162 decorative 3D spheres","Up to 5 photo spheres (BossSphere excluded)","2 fact spheres — numbers guests remember","No brand credit on screen — just a tiny link in the menu","Brand logo (welcome screen + Logo ball) — Business only 🔒"],
+   feats:["Any of the 256 decorative 3D spheres","Up to 5 photo spheres (BossSphere excluded)","2 fact spheres — numbers guests remember","No brand credit on screen — just a tiny link in the menu","Brand logo (welcome screen + Logo ball) — Business only 🔒"],
    dec:99, img:["team","behind","story","year","paw","memorial","bestie"], imgMax:5, factsMax:2, credit:false},
   {id:"business", name:"Business Garden", price:79, flag:null, audience:"Your clients and team",
    feats:["All Personal photo spheres except BestieSphere","BossSphere — the owner's personal video message","4 fact spheres (rating, years, reviews…)","Your logo on the welcome screen and as the Brand logo ball — no brand credit on screen"],
@@ -1046,16 +1163,43 @@ function sphereCard(kind, d){
 IMG.forEach(d => $("imgGrid").appendChild(sphereCard("img", d)));
 DEC.forEach(d => $("decGrid").appendChild(sphereCard("dec", d)));
 (function(){
-  const box = $("decFilt");
-  const cats = [["all", `All ${DEC.length}`], ["world", "World"], ["festive", "Festive"], ["mexico", "Mexico"], ["business", "Business"], ["fun", "Fun"]];
+  const box = $("decFilt"), grid = $("decGrid"), inp = $("decSearch"), clr = $("decSearchClear"), empty = $("decEmpty");
+  const cats = [["all", `All ${DEC.length}`], ["world", "World"], ["cities", "Cities"], ["neon", "Neon"], ["legend", "Myth & Legend"], ["garden", "Garden Gnomes"], ["cosmic", "Cosmic"], ["festive", "Festive"], ["mexico", "Mexico"], ["business", "Business"], ["fun", "Fun"]];
   box.innerHTML = cats.map(([c, l], i) => `<button type="button" data-cat="${c}" aria-pressed="${i === 0}">${l}</button>`).join("");
-  box.querySelectorAll("button").forEach(b => b.onclick = () => {
-    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    $("decGrid").querySelectorAll(".sphere").forEach(el => {
+  let cat = "all";
+  const cards = [...grid.querySelectorAll(".sphere")];
+  const names = new Map(DEC.map(d => [d[0], `${d[1]} ${d[2] || ""}`]));
+  const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  function setChip(c){
+    cat = c;
+    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === c)));
+  }
+  function apply(){
+    const q = norm(inp.value);
+    let vis = 0;
+    cards.forEach(el => {
       const key = el.dataset.id.split(":")[1];
-      el.style.display = (b.dataset.cat === "all" || DCAT[key] === b.dataset.cat || el.classList.contains("sel")) ? "" : "none";
+      const name = names.get(key) || (el.querySelector(".nm") || {}).textContent || "";
+      const catOk = cat === "all" || [].concat(DCAT[key]).includes(cat) || el.classList.contains("sel");
+      const qOk = !q || norm(name).includes(q);
+      const show = catOk && qOk;
+      el.style.display = show ? "" : "none";
+      if (show) vis++;
     });
+    clr.hidden = !inp.value;
+    empty.hidden = vis > 0 || !q;
+    $("decEmptyQ").textContent = inp.value.trim();
+  }
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { setChip(b.dataset.cat); apply(); });
+  inp.addEventListener("input", () => {
+    if (inp.value.trim() && cat !== "all") setChip("all");   // search runs across all decorations
+    apply();
   });
+  inp.addEventListener("keydown", e => { if (e.key === "Escape" && inp.value) { e.preventDefault(); inp.value = ""; apply(); } });
+  const clearSearch = () => { inp.value = ""; apply(); inp.focus(); };
+  clr.onclick = clearSearch;
+  $("decEmptyClear").onclick = () => { inp.value = ""; setChip("all"); apply(); };
+  apply();
 })();
 
 /* ================= Packages ================= */
