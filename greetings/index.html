@@ -58,7 +58,7 @@
   /* full-screen photo hero (2026-12-13): the photoreal render fills the first screen, text sits on a soft dark shade */
   .hero { position: relative; min-height: 100vh; min-height: 100svh; padding: 0; display: flex; align-items: center;
           overflow: hidden; background: #07080b; color: #fff; text-align: left; }
-  .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; }
   .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
                   background: linear-gradient(180deg, rgba(5,6,9,.6) 0, rgba(5,6,9,0) 140px),
                               linear-gradient(90deg, rgba(5,6,9,.86) 0%, rgba(5,6,9,.62) 32%, rgba(5,6,9,.12) 62%, rgba(5,6,9,0) 100%),
@@ -77,10 +77,15 @@
   /* phone: the photo fills the first screen with only the title on its lower part; the rest follows below on dark */
   @media (max-width: 700px) {
     .hero { display: block; min-height: 0; --ph: 100vh; --ph: 100svh; }
-    .hero-photo { inset: 0 0 auto 0; height: var(--ph); object-position: 72% 50%; }
+    .hero-photo { inset: 0 0 auto 0; height: var(--ph); object-position: 56% 50%; }
     .hero::before { inset: 0 0 auto 0; height: var(--ph);
                     background: linear-gradient(180deg, rgba(5,6,9,.5) 0%, rgba(5,6,9,0) 22%, rgba(5,6,9,.55) 62%, #07080b 100%); }
     .hero .wrap { padding-top: calc(var(--ph) - 250px); padding-bottom: 88px; }
+  }
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .hero::before { background: linear-gradient(180deg, rgba(5,6,9,.6) 0, rgba(5,6,9,0) 140px),
+                                linear-gradient(90deg, rgba(5,6,9,.92) 0%, rgba(5,6,9,.82) 34%, rgba(5,6,9,.64) 60%, rgba(5,6,9,.34) 80%, rgba(5,6,9,.05) 100%),
+                                linear-gradient(0deg, rgba(5,6,9,.55) 0%, rgba(5,6,9,0) 30%); }
   }
   .deadline { display: inline-flex; gap: 10px; align-items: center; margin-top: 26px; font-size: 14px; color: #444; }
   .deadline i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; box-shadow: 0 0 0 4px rgba(179,18,42,.14); }
@@ -96,6 +101,7 @@
   .scroll-cue.gone { opacity: 0; pointer-events: none; animation: none; }   /* animation: none — the blink keyframes set opacity and kept the arrow visible */
   @keyframes cue { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(8px); opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
+  @media (max-width: 700px) { .scroll-cue { display: none; } }
 
   /* ===== 2026-12-13 tight + CRO layout: hero → 15 small business tiles → how → prices → form → FAQ ===== */
   section { padding: clamp(56px, 7vw, 92px) 0; }
@@ -237,7 +243,7 @@
 
 <main>
   <section class="hero">
-    <img class="hero-photo" src="img/hero-photo.jpg" srcset="img/hero-photo-1200.jpg 1200w, img/hero-photo.jpg 2400w" sizes="100vw" width="2400" height="1227" fetchpriority="high" alt="Glass snow globes on a dark glossy table: a pink neon percent sign, tropical fish, a gift box, champagne on ice, a disco ball, a red Christmas bauble and a small red robot duck">
+    <img class="hero-photo" src="img/hero-aurora.jpg" srcset="img/hero-aurora-1200.jpg 1200w, img/hero-aurora.jpg 2000w" sizes="100vw" width="2000" height="1116" fetchpriority="high" alt="Dozens of glass snow globes with tiny Christmas scenes and a disco ball on a snowy stage, under green northern lights">
     <div class="wrap"><div class="hero-copy">
       <p class="eyebrow">3D Christmas greetings · 2026</p>
       <h1>A Christmas greeting<br>your clients can play with</h1>
