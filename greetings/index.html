@@ -250,7 +250,7 @@
 <main>
   <section class="hero">
     <video class="hero-photo hero-video" autoplay muted loop playsinline preload="auto" poster="img/hero-aurora.jpg" width="2000" height="1116" role="img" aria-label="Animated hero: glass snow globes and a mirror disco ball on a snowy stage under shimmering green northern lights">
-      <source src="img/hero-aurora-loop.mp4" type="video/mp4">
+      <source src="img/hero-aurora-loop-v2.mp4" type="video/mp4">
     </video>
     <script>(() => {
       const v = document.querySelector(".hero-video"); if (!v) return;
@@ -262,6 +262,10 @@
         img.alt = "Dozens of glass snow globes with tiny Christmas scenes and a disco ball on a snowy stage, under green northern lights";
         v.parentNode.insertBefore(img, v);
         v.pause(); v.removeAttribute("autoplay"); const s = v.querySelector("source"); if (s) s.remove(); v.load(); return;
+      }
+      if (matchMedia("(max-width: 700px)").matches) {
+        const s = v.querySelector("source");
+        if (s && s.getAttribute("src") !== "img/hero-aurora-loop-v2-mobile.mp4") { s.setAttribute("src", "img/hero-aurora-loop-v2-mobile.mp4"); v.load(); }
       }
       v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {});
     })();</script>
