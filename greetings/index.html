@@ -103,21 +103,31 @@
   .sec-head h2 { margin-bottom: 8px; }
   .sec-head .sub { margin: 0; color: var(--muted); font-size: 16px; }
 
-  /* Sphere Arena: the one demo everybody should play */
-  .arena { background: var(--paper); border-bottom: 1px solid var(--line); }
-  .arena .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
-  .arena h2 { font-size: clamp(36px, 4.4vw, 56px); }
-  .arena p.txt { color: var(--muted); font-size: 18px; margin: 0 0 26px; max-width: 30em; }
-  .arena .btn { padding: 18px 30px; }
-  .arena .small { display: block; margin-top: 14px; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
-  .arena-pic { position: relative; display: block; overflow: hidden; aspect-ratio: 1800/766; background: #111; }
-  .arena-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
-  .arena-pic:hover img { transform: scale(1.04); }
-  .arena-pic .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
-    background: rgba(255,255,255,.92); box-shadow: 0 10px 30px rgba(0,0,0,.3); display: grid; place-items: center; transition: transform .3s; }
-  .arena-pic .play::before { content: ""; margin-left: 6px; border-left: 22px solid #111; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
-  .arena-pic:hover .play { transform: scale(1.08); }
-  .arena-pic:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  /* Sphere Arena: full-width cinematic stage (2026-12-19): the image spans all 5 columns and the copy sits on top */
+  .arena { background: #07080b; border-bottom: 1px solid var(--line); padding: clamp(20px, 3.2vw, 40px) 0 clamp(28px, 4vw, 48px); }
+  .arena-stage { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 2400 / 1260; min-height: 520px; display: flex; align-items: flex-end;
+                 background: #07080b; color: #fff; }
+  .arena-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 50%; display: block;
+              transform: scale(1.001); transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+  .arena-stage:hover .arena-bg { transform: scale(1.035); }
+  .arena-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+                        background: linear-gradient(90deg, rgba(5,6,9,.95) 0%, rgba(5,6,9,.86) 24%, rgba(5,6,9,.54) 48%, rgba(5,6,9,.08) 74%, rgba(5,6,9,0) 100%),
+                                    linear-gradient(180deg, rgba(5,6,9,.38) 0%, rgba(5,6,9,0) 24%, rgba(5,6,9,0) 58%, rgba(5,6,9,.62) 100%); }
+  .arena-copy { position: relative; z-index: 1; width: min(640px, 62%); padding: clamp(30px, 4.4vw, 58px); }
+  .arena .eyebrow { color: var(--gold-soft); margin-bottom: 18px; }
+  .arena h2 { font-size: clamp(52px, 6.6vw, 88px); line-height: .93; letter-spacing: -.015em; margin: 0 0 18px; color: #fff; text-shadow: 0 2px 26px rgba(0,0,0,.45); }
+  .arena h2 em { font-style: italic; color: var(--gold-soft); }
+  .arena p.txt { color: rgba(255,255,255,.86); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; margin: 0 0 28px; max-width: 29em; text-shadow: 0 1px 14px rgba(0,0,0,.5); }
+  .arena .btn { background: var(--gold-soft); color: #111; padding: 18px 32px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+  .arena .btn:hover { background: #f3d991; color: #000; }
+  .arena .small { display: block; margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.68); letter-spacing: .02em; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+  .arena-play { position: absolute; z-index: 2; right: clamp(28px, 4.4vw, 58px); top: 50%; width: 96px; height: 96px; margin-top: -48px; border-radius: 50%;
+                display: grid; place-items: center; background: rgba(255,255,255,.94); box-shadow: 0 16px 44px rgba(0,0,0,.4), 0 0 0 10px rgba(255,255,255,.12);
+                transition: transform .3s cubic-bezier(.2,.7,.2,1), background .3s; }
+  .arena-play::before { content: ""; margin-left: 7px; border-left: 27px solid #111; border-top: 17px solid transparent; border-bottom: 17px solid transparent; }
+  .arena-play:hover { transform: scale(1.08); background: #fff; }
+  .arena-play:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 6px; }
+  @media (prefers-reduced-motion: reduce) { .arena-bg, .arena-play { transition: none; } .arena-stage:hover .arena-bg { transform: none; } }
 
   /* business tiles: 5 across, small */
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: left; }
@@ -199,8 +209,11 @@
 
   @media (max-width: 1000px) {
     .grid { grid-template-columns: repeat(3, 1fr); }
-    .arena .wrap { grid-template-columns: 1fr; }
-    .arena .copy { order: 2; }
+    .arena-stage { aspect-ratio: auto; min-height: 520px; }
+    .arena-copy { width: min(640px, 82%); padding: 38px; }
+    .arena-play { display: none; }
+    .arena-stage::after { background: linear-gradient(90deg, rgba(5,6,9,.95) 0%, rgba(5,6,9,.82) 44%, rgba(5,6,9,.3) 100%),
+                                      linear-gradient(180deg, rgba(5,6,9,.35) 0%, rgba(5,6,9,0) 20%, rgba(5,6,9,.62) 100%); }
   }
   @media (max-width: 860px) {
     .bar nav a:not(.btn) { display: none; }
@@ -226,7 +239,15 @@
     .tile-own { grid-column: 1 / -1; aspect-ratio: auto; min-height: 120px; }
     .more { display: block; width: 100%; margin-top: 10px; background: #fff; color: var(--ink); border: 1px solid var(--ink); }
     .more:hover { background: var(--ink); color: #fff; }
-    .arena .btn { display: block; text-align: center; }
+    .arena { padding: 12px 0 22px; }
+    .arena-stage { min-height: 580px; }
+    .arena-bg { object-position: 66% 50%; }
+    .arena-stage::after { background: linear-gradient(180deg, rgba(5,6,9,.03) 0%, rgba(5,6,9,.2) 22%, rgba(5,6,9,.8) 44%, rgba(5,6,9,.96) 64%, #07080b 100%); }
+    .arena-copy { width: 100%; padding: 28px 24px 30px; }
+    .arena .eyebrow { margin-bottom: 12px; }
+    .arena h2 { font-size: clamp(46px, 13vw, 62px); margin-bottom: 14px; }
+    .arena p.txt { font-size: 16px; margin-bottom: 22px; }
+    .arena .btn { display: block; width: 100%; text-align: center; padding: 17px 20px; }
     .bar nav .btn { display: none; }
     .mbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.94);
@@ -274,14 +295,17 @@
 
   <section id="arena" class="arena">
     <div class="wrap">
-      <div class="copy">
-        <p class="eyebrow">Live demo · free to play</p>
-        <h2>The Sphere Arena</h2>
-        <p class="txt">23 snow globes, a disco ball and a grumpy robot duck. Tap the red ball and watch them land. Tap a sphere and see its magic.</p>
-        <a class="btn" href="/demo-spheres/">Play the Sphere Arena &rarr;</a>
-        <span class="small">No app. Works on your phone and computer.</span>
+      <div class="arena-stage">
+        <img class="arena-bg" src="img/arena-duck.jpg" width="2000" height="1050" alt="A red robot duck under fireworks, surrounded by 3D snow globes and a disco ball, with a giant red ornament" loading="lazy">
+        <div class="arena-copy">
+          <p class="eyebrow">Live demo · free to play</p>
+          <h2>The Sphere<br><em>Arena</em></h2>
+          <p class="txt">Hundreds of snow globes, a disco ball and a grumpy robot duck. Tap the red ball and watch them land. Tap a sphere and see its magic.</p>
+          <a class="btn" href="/demo-spheres/">Play the Sphere Arena &rarr;</a>
+          <span class="small">No app. Works on your phone and computer.</span>
+        </div>
+        <a class="arena-play" href="/demo-spheres/" aria-label="Play the Sphere Arena"></a>
       </div>
-      <a class="arena-pic" href="/demo-spheres/" aria-label="Play the Sphere Arena"><img src="img/tiles/custom-spheres.jpg" width="1800" height="766" alt="Snow globes with a neon Merry Xmas sign, a piñata under party lights, a wedding cake and clownfish" loading="lazy"><span class="play" aria-hidden="true"></span></a>
     </div>
   </section>
 
