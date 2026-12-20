@@ -241,6 +241,9 @@ if(SG_LIVE){
   .vrow{flex:1 1 100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--line)}
   .vrow .vbtn{border-color:var(--red)}
   .vchip{font-size:13px; color:var(--pine); font-weight:600}
+  .mpick{flex:1 1 100%; display:none; gap:10px; align-items:center; flex-wrap:wrap; margin-top:2px}
+  .mpick label{font-size:12.5px; font-weight:700; color:var(--pine)}
+  .mpick .msel{flex:1 1 220px; max-width:340px; padding:9px 11px; font-size:14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink)}
   .vx{border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; padding:0 6px; min-width:32px; min-height:32px}
   .thumb{position:relative; width:60px; height:60px; border-radius:var(--radius); overflow:hidden}
   .thumb img{width:100%; height:100%; object-fit:cover; display:block}
@@ -273,6 +276,10 @@ if(SG_LIVE){
   .fpick{display:inline-flex; align-items:center; gap:9px; background:var(--cream); border:0;
     border-radius:999px; padding:5px 14px 5px 5px; cursor:pointer; font:inherit; font-size:13.5px; color:var(--ink); min-height:44px; transition:background-color .15s}
   .fpick:hover{background:var(--mint)}
+  .fcard input.ro{background:#f1ede3; color:var(--muted); cursor:not-allowed; border-color:#e4dccb}
+  .fcard .fhint{grid-column:1 / -1; margin:2px 0 0; font-size:12px; line-height:1.45; color:var(--pine)}
+  .fcard .fhint b{display:inline-block; background:var(--gold); color:#fff; border-radius:4px; padding:1px 5px; font-size:10px; letter-spacing:.06em; margin-right:6px}
+  .fpick .fp3d{background:var(--gold); color:#fff; font-size:9px; font-weight:700; letter-spacing:.08em; border-radius:4px; padding:2px 5px; margin-left:2px}
   .fpick .t b{font-weight:700}
   .fpick .t span{color:var(--muted); font-size:12px; margin-left:5px}
   .fpick:disabled{opacity:.45; cursor:not-allowed}
@@ -975,25 +982,26 @@ const ballFallback = (kind, key) => kind === "img" ? `thumbs/img-${key}.jpg` : `
    Chosen for what makes a guest stop and tap: proof, scale, tenure, speed, warmth. */
 const FACTPICKS = [
   // business
-  {g:"b", big:"4.9★",  label:"Google rating",       sub:"1,080 reviews"},
-  {g:"b", big:"2012",  label:"Founded in",          sub:"family-run ever since"},
-  {g:"b", big:"2,400", label:"Clients served",      sub:"and counting"},
-  {g:"b", big:"15",    label:"Years in business",   sub:"same family, same care"},
-  {g:"b", big:"7 of 10", label:"Clients come back", sub:"since we opened"},
-  {g:"b", big:"98%",   label:"Would recommend",     sub:"asked our clients"},
-  {g:"b", big:"<1 h",  label:"Reply time",          sub:"we answer fast"},
-  {g:"b", big:"40+",   label:"Projects done",       sub:"delivered on time"},
-  {g:"b", big:"12",    label:"Rooms",               sub:"each one different"},
-  {g:"b", big:"5,000+", label:"Cups poured",        sub:"since day one"},
-  {g:"b", big:"3",     label:"Awards won",          sub:"and still counting"},
-  {g:"b", big:"4",     label:"Languages",           sub:"we speak your language"},
+  {g:"b", big:"4.9★",  label:"Google rating",       sub:"1,080 reviews", preset:"star"},
+  {g:"b", big:"2012",  label:"Founded in",          sub:"family-run ever since", preset:"date", variant:"founded"},
+  {g:"b", big:"2,400", label:"Clients served",      sub:"and counting", preset:"tally"},
+  {g:"b", big:"15",    label:"Years in business",   sub:"same family, same care", preset:"growth", variant:"business"},
+  {g:"b", big:"7/10", label:"Clients come back", sub:"since we opened", preset:"returners"},
+  {g:"b", big:"98%",   label:"Would recommend",     sub:"asked our clients", preset:"seal", variant:"recommend"},
+  {g:"b", big:"<1 h",  label:"Reply time",          sub:"we answer fast", preset:"speed"},
+  {g:"b", big:"40+",   label:"Projects done",       sub:"delivered on time", preset:"tally"},
+  {g:"b", big:"12",    label:"Rooms",               sub:"each one different", preset:"keys"},
+  {g:"b", big:"5,000+", label:"Cups poured",        sub:"since day one", preset:"tally"},
+  {g:"b", big:"3",     label:"Awards won",          sub:"and still counting", preset:"podium"},
+  {g:"b", big:"4",     label:"Languages",           sub:"we speak your language", preset:"languages"},
+  {g:"b", big:"#1",    label:"Ranked in",           sub:"chosen by our clients", loc:"San Miguel de Allende", preset:"rank"},
   // friends & family
-  {g:"f", big:"2010",  label:"Friends since",       sub:"15 years and counting"},
-  {g:"f", big:"12",    label:"Road trips",          sub:"one playlist, zero fights"},
-  {g:"f", big:"34",    label:"Concerts together",   sub:"front row on most"},
-  {g:"f", big:"48",    label:"Coffee dates",        sub:"and counting"},
-  {g:"f", big:"100%",  label:"Secrets kept",        sub:"you know what I mean"},
-  {g:"f", big:"9",     label:"Years of friendship", sub:"through thick and thin"},
+  {g:"f", big:"2010",  label:"Friends since",       sub:"15 years and counting", preset:"date", variant:"friends"},
+  {g:"f", big:"12",    label:"Road trips",          sub:"one playlist, zero fights", preset:"tally"},
+  {g:"f", big:"34",    label:"Concerts together",   sub:"front row on most", preset:"tally"},
+  {g:"f", big:"48",    label:"Coffee dates",        sub:"and counting", preset:"tally"},
+  {g:"f", big:"100%",  label:"Secrets kept",        sub:"you know what I mean", preset:"seal", variant:"secrets"},
+  {g:"f", big:"9",     label:"Years of friendship", sub:"through thick and thin", preset:"growth", variant:"friendship"},
 ];
 const IMG = [
   ["bestie","BestieSphere","The #1 favorite moment — you and your bestie",1,"bestie"],
@@ -1033,7 +1041,25 @@ const PACKS = [
    dec:99, img:["team","boss","behind","story","year","paw","memorial"], imgMax:7, factsMax:4, credit:false},
 ];
 
-const state = {step:1, sel:[], photos:{}, videos:{}, logo:null, pack:null, facts:{}, gbp:""};
+const state = {step:1, sel:[], photos:{}, videos:{}, logo:null, pack:null, facts:{}, gbp:"", movieAssets:{ boss:"cinemaseat", bestie:"videomessage", pet:"crttv" }};
+/* Movie sphere picker (2026-12-19): which 3D movie globe plays each video message (boss / bestie / pet) */
+const MOVIE_OPTIONS = [
+  ["cinemaseat", "Cinema Seat — red velvet chair"],
+  ["videomessage", "Video Message screen"],
+  ["crttv", "CRT TV (dog theme)"],
+  ["cattv", "CRT TV (cat theme)"],
+  ["bigplay", "Big Play button"],
+  ["cinema", "Movie Palace"],
+  ["projector", "Film Projector"],
+  ["filmribbon", "Film Ribbon"],
+  ["clapper", "Clapperboard"],
+  ["directorscut", "Director'''s Cut (camcorder)"],
+  ["imax", "IMAX"],
+  ["reeldeck", "Reel Deck"],
+  ["drivein", "Drive-In"],
+];
+const MOVIE_NAMES = Object.fromEntries(MOVIE_OPTIONS.map(([k, n]) => [k, n.split(" — ")[0]]));
+const MOVIE_DEFAULTS = { boss: "cinemaseat", bestie: "videomessage", pet: "crttv" };
 let factSeq = 0;
 const $ = id => document.getElementById(id);
 /* shrink a photo to max 1600px JPG in the browser (phones send 5-12 MB images otherwise; keeps upload + build fast) */
@@ -1293,6 +1319,14 @@ function renderUrows(){
       const vinput = document.createElement("input"); vinput.type = "file"; vinput.accept = "video/*";
       vwrap.appendChild(vinput);
       const vbtn = vwrap.querySelector(".vbtn"), vchip = vwrap.querySelector(".vchip"), vup = vwrap.querySelector(".vup"), vprev = vwrap.querySelector(".vprev"), vpname = vwrap.querySelector(".vpname");
+      const mslot = key === "boss" ? "boss" : isPaw ? "pet" : "bestie";
+      const mpick = document.createElement("div"); mpick.className = "mpick";
+      mpick.innerHTML = `<label for="mv_${key}">Video sphere</label><select id="mv_${key}" class="msel" aria-label="Video sphere style">${MOVIE_OPTIONS.map(([val, txt]) => `<option value="${val}">${txt}</option>`).join("")}</select>`;
+      const msel = mpick.querySelector("select");
+      msel.value = state.movieAssets[mslot] || MOVIE_DEFAULTS[mslot];
+      state.movieAssets[mslot] = msel.value;
+      msel.onchange = () => { state.movieAssets[mslot] = msel.value; update(); };
+      vwrap.appendChild(mpick);
       let rec = null, stream = null, chunks = [], recTick = null, recPop = null;
       const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
       const showV = () => {
@@ -1300,6 +1334,7 @@ function renderUrows(){
         vchip.innerHTML = v ? `<button type="button" class="vx" title="Remove">×</button>` : "";
         if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; stopStream(); showV(); update(); };
         if (vprev) { vprev.style.display = v ? "flex" : "none"; if (v) vpname.textContent = (v.name || "video") + " — tap to preview"; }
+        mpick.style.display = v ? "flex" : "none";
       };
       const vidOk = f => { if (f && f.size > 60 * 1024 * 1024) { showToast("This video is too big (max 60 MB). Please use a shorter video."); vinput.value = ""; return false; } return true; };
       const confirmVideo = (file, retryLabel) => {
@@ -1435,16 +1470,16 @@ function renderTimeline(){
     tl.appendChild(r);
   };
   if(pk && pk.id === "business"){
-    if(state.videos["img:boss"]) autoRow("Video message ball", "BossSphere");
-    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
+    if(state.videos["img:boss"]) autoRow("Video message sphere ▶", MOVIE_NAMES[state.movieAssets.boss] || "Cinema Seat");
+    if(state.videos["img:paw"]) autoRow("Pawty video sphere ▶", MOVIE_NAMES[state.movieAssets.pet] || "CRT TV");
     $("tlNote").textContent = "The Brand logo ball is added automatically. Move it with “Move spheres”. Your logo also appears on the welcome screen.";
   } else if(pk && pk.id === "personal"){
-    if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
-    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
+    if(state.videos["img:bestie"]) autoRow("Bestie video sphere ▶", MOVIE_NAMES[state.movieAssets.bestie] || "Video Message");
+    if(state.videos["img:paw"]) autoRow("Pawty video sphere ▶", MOVIE_NAMES[state.movieAssets.pet] || "CRT TV");
     $("tlNote").textContent = "Brand logo on the welcome screen + Brand logo ball: Business Garden only.";
   } else if(pk && pk.id === "gift"){
-    if(state.videos["img:bestie"]) autoRow("Bestie video ball ▶", "plays your video");
-    if(state.videos["img:paw"]) autoRow("Pawty video ball ▶", "plays your video");
+    if(state.videos["img:bestie"]) autoRow("Bestie video sphere ▶", MOVIE_NAMES[state.movieAssets.bestie] || "Video Message");
+    if(state.videos["img:paw"]) autoRow("Pawty video sphere ▶", MOVIE_NAMES[state.movieAssets.pet] || "CRT TV");
     $("tlNote").textContent = "The free Bestie Gift never adds a brand logo ball.";
   } else $("tlNote").textContent = "";
   renderTree();
@@ -1501,7 +1536,70 @@ function renderTree(){
 /* ================= State → UI ================= */
 function photoCount(){ return state.sel.filter(id => id.startsWith("img:")).reduce((n, id) => n + ((state.photos[id] || []).length), 0); }
 function factIds(){ return state.sel.filter(id => id.startsWith("fact:")); }
-function factsValid(){ return factIds().every(id => { const f = state.facts[id]; return f && f.big.trim() && f.label.trim(); }); }
+function factPresetError(f){
+  if(!f || !f.preset) return "";
+  const big = String(f.big || "").trim().toUpperCase();
+  if(f.preset === "star"){
+    const r = big.replace(/[^0-9.,]/g, "").replace(",", ".");
+    if(!/^\d(?:\.\d)?$/.test(r) || parseFloat(r) > 5) return "Enter a rating from 0 to 5, like 4.9★.";
+    const rev = String(f.sub || "").trim().replace(/reviews?/ig, "").trim();
+    if(!/^\d[\d,]*$/.test(rev) || rev.replace(/,/g, "").length > 7) return "Enter the review count like 1,080 reviews.";
+    return "";
+  }
+  if(f.preset === "tally"){
+    if(!/^\d{1,3}(,\d{3})*\+?$/.test(big) || big.length > 6) return "Enter a number like 2,400, 40+ or 5,000+ (max 6 characters).";
+    return "";
+  }
+  if(f.preset === "growth"){
+    if(!/^\d{1,3}$/.test(big) || parseInt(big, 10) < 1) return "Enter the number of years, like 15 or 9.";
+    return "";
+  }
+  if(f.preset === "date"){
+    if(!/^(19|20)\d{2}$/.test(big)) return "Enter a 4-digit year, like 2012 or 2010.";
+    return "";
+  }
+  if(f.preset === "seal"){
+    if(f.variant === "secrets"){ if(big !== "100%") return "Secrets kept stays fixed at 100%."; return ""; }
+    const raw = big.endsWith("%") ? big.slice(0, -1) : big;
+    if(!/^\d{1,3}$/.test(raw) || parseInt(raw, 10) > 100) return "Enter a percentage from 0 to 100, like 98%.";
+    return "";
+  }
+  if(f.preset === "speed"){
+    const m = big.match(/^<?\s*(\d+(?:\.\d+)?)\s*(H|HR|HRS|HOUR|HOURS|MIN|MINS|MINUTE|MINUTES)$/);
+    if(!m) return "Enter a reply time like <1 h, 2 h or 30 min.";
+    const mins = parseFloat(m[1]) * (/^H/.test(m[2]) ? 60 : 1);
+    if(!(mins >= 1 && mins <= 1440)) return "Reply time must be between 1 minute and 24 hours.";
+    return "";
+  }
+  if(f.preset === "keys"){
+    if(!/^\d{1,3}$/.test(big) || parseInt(big, 10) < 1) return "Enter the number of rooms, like 12.";
+    return "";
+  }
+  if(f.preset === "podium"){
+    if(!/^\d{1,2}$/.test(big) || parseInt(big, 10) < 1) return "Enter the number of awards, like 3.";
+    return "";
+  }
+  if(f.preset === "rank"){
+    if(!/^#?[1-9]\d?$/.test(big)) return "Enter a rank from 1 to 99, like #1.";
+    const loc = String(f.loc || "").trim().replace(/\s+/g, " ");
+    if(!loc) return "Enter the location, like San Miguel de Allende.";
+    if(loc.length > 24 || !/^[\p{L}\p{N} .&'’,-]+$/u.test(loc)) return "Use up to 24 letters, numbers, spaces or & . - , ' in the location.";
+    return "";
+  }
+  if(f.preset === "languages"){
+    if(!/^\d{1,2}$/.test(big) || parseInt(big, 10) < 1 || parseInt(big, 10) > 12) return "Enter the number of languages from 1 to 12, like 4.";
+    return "";
+  }
+  if(f.preset === "returners"){
+    const m = big.match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);
+    if(!m) return "Enter the ratio like 7/10.";
+    const x = parseInt(m[1], 10), y = parseInt(m[2], 10);
+    if(!(x >= 1 && y >= 2 && x < y && y <= 99)) return "Use a ratio like 7/10 (first number smaller than the second).";
+    return "";
+  }
+  return "";
+}
+function factsValid(){ return factIds().every(id => { const f = state.facts[id]; return f && f.big.trim() && f.label.trim() && !factPresetError(f); }); }
 
 /* Fact spheres: manual entries (big / label / small line). Optional Google Business Profile link is stored in state.gbp;
    in production n8n will read rating + review count from it (Places API) and prefill the first fact sphere. */
@@ -1510,12 +1608,38 @@ function renderFacts(){
   const ids = factIds(), p = pack();
   ids.forEach(id => {
     const f = state.facts[id] || (state.facts[id] = {big:"", label:"", sub:""});
-    const card = document.createElement("div"); card.className = "fcard"; card.dataset.id = id;
+    const card = document.createElement("div"); card.className = "fcard" + (f.preset ? " preset" : ""); card.dataset.id = id;
+    const lockLabel = !!f.preset, lockSub = !!f.preset && f.preset !== "star", lockBig = f.preset === "seal" && f.variant === "secrets";
+    const bigLabel = f.preset === "star" ? "Rating (editable)" : f.preset === "tally" ? "Number (editable, max 6 characters)"
+      : f.preset === "growth" ? "Years (editable, 1–999)" : f.preset === "date" ? "Year (editable, 4 digits)"
+      : f.preset === "seal" ? (lockBig ? "Value (fixed at 100%)" : "Percent (editable, 0–100)")
+      : f.preset === "speed" ? "Reply time (editable, e.g. <1 h, 2 h, 30 min)"
+      : f.preset === "keys" ? "Rooms (editable, 1–999)"
+      : f.preset === "podium" ? "Awards (editable, 1–99)"
+      : f.preset === "rank" ? "Rank (editable, 1–99, e.g. #1)"
+      : f.preset === "languages" ? "Languages (editable, 1–12)"
+      : f.preset === "returners" ? "Ratio (editable, like 7/10)" : "Big text (max 8)";
+    const subLabel = f.preset === "star" ? "Reviews (editable, e.g. 1,080 reviews)"
+      : (f.preset === "rank" || f.preset === "languages" || f.preset === "returners") ? "Small line (fixed for 3D preset)" : "Small line (optional, max 28)";
+    const hint = f.preset === "star" ? "Preset sphere — edit the rating and review count. Label stays fixed."
+      : f.preset === "tally" ? "Preset sphere — edit only the number (like 2,400, 40+ or 5,000+). Label and small line stay fixed."
+      : f.preset === "growth" ? "Preset sphere — edit only the number of years. Label and small line stay fixed."
+      : f.preset === "date" ? "Preset sphere — edit only the year. Label and small line stay fixed."
+      : f.preset === "seal" && lockBig ? "Preset sphere — secrets kept stays fixed at 100%. Everything stays as designed."
+      : f.preset === "seal" ? "Preset sphere — edit only the percentage (0–100). Label and small line stay fixed."
+      : f.preset === "speed" ? "Preset sphere — edit only the reply time (like <1 h, 2 h or 30 min, max 24 h). Label and small line stay fixed."
+      : f.preset === "keys" ? "Preset sphere — edit only the number of rooms. Label and small line stay fixed."
+      : f.preset === "podium" ? "Preset sphere — edit only the number of awards. Label and small line stay fixed."
+      : f.preset === "rank" ? "Preset sphere — edit the rank (#1–#99) and the location. Label and small line stay fixed."
+      : f.preset === "languages" ? "Preset sphere — edit only the number of languages (1–12). Label and small line stay fixed."
+      : f.preset === "returners" ? "Preset sphere — edit only the ratio (like 7/10). Label and small line stay fixed." : "";
     card.innerHTML = `<div class="fballdrop"><div class="fball"><span class="fb"></span><span class="fl"></span></div></div>
       <div class="finputs">
-        <div><label>Big text (max 8)</label><input type="text" aria-label="Big text" data-k="big" maxlength="8" placeholder="4.9★"></div>
-        <div><label>Label (max 18)</label><input type="text" aria-label="Label" data-k="label" maxlength="18" placeholder="${lastAud === "f" ? "Friends since" : "Google rating"}"></div>
-        <div class="full"><label>Small line (optional, max 28)</label><input type="text" aria-label="Small line" data-k="sub" maxlength="28" placeholder="${lastAud === "f" ? "and counting" : "1,080 reviews"}"></div>
+        <div><label>${bigLabel}</label><input type="text" aria-label="Big text" data-k="big" maxlength="8" placeholder="4.9★"${lockBig ? ' readonly class="ro" tabindex="-1"' : ""}></div>
+        <div><label>Label ${lockLabel ? "(fixed for 3D preset)" : "(max 18)"}</label><input type="text" aria-label="Label" data-k="label" maxlength="18" placeholder="${lastAud === "f" ? "Friends since" : "Google rating"}"${lockLabel ? ' readonly class="ro" tabindex="-1"' : ""}></div>
+        ${f.preset === "rank" ? `<div class="full"><label>Location (editable, max 24)</label><input type="text" aria-label="Location" data-k="loc" maxlength="24" placeholder="San Miguel de Allende"></div>` : ""}
+        <div class="full"><label>${subLabel}</label><input type="text" aria-label="Small line" data-k="sub" maxlength="28" placeholder="${lastAud === "f" ? "and counting" : "1,080 reviews"}"${lockSub ? ' readonly class="ro" tabindex="-1"' : ""}></div>
+        ${hint ? `<p class="fhint"><b>3D</b>${hint}</p>` : ""}
       </div><button type="button" class="fx" title="Remove this fact sphere">×</button>`;
     const fb = card.querySelector(".fb"), fl = card.querySelector(".fl");
     const sync = () => { fb.textContent = f.big || "4.9★"; fl.textContent = f.label || "Label"; };
@@ -1569,7 +1693,7 @@ $("addFact").onclick = () => {
   const groups = [["For your business", FACTPICKS.filter(f => f.g === "b"), "b"], ["For friends & family", FACTPICKS.filter(f => f.g === "f"), "f"]];
   el.innerHTML = groups.map(([title, arr, g]) => `<span class="grp" data-g="${g}">${title}</span>` + arr.map(f => {
     const i = FACTPICKS.indexOf(f);
-    return `<button type="button" class="fpick${arr.indexOf(f) >= 4 ? " extra" : ""}" data-g="${f.g}" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.sub}</span></span></button>`;
+    return `<button type="button" class="fpick${arr.indexOf(f) >= 4 ? " extra" : ""}" data-g="${f.g}" data-i="${i}"><span class="fball sm"><span class="fb">${f.big}</span></span><span class="t"><b>${f.label}</b><span>${f.preset === "rank" ? f.loc : f.sub}</span></span>${f.preset ? '<span class="fp3d">3D</span>' : ""}</button>`;
   }).join("")).join("");
   const hiddenCount = () => el.querySelectorAll(el.dataset.aud ? `.extra[data-g="${el.dataset.aud}"]` : ".extra").length;
   const more = document.createElement("button"); more.type = "button"; more.className = "morebtn"; more.id = "factMore";
@@ -1634,6 +1758,8 @@ function nextLabel(){
   if(s === 3){
     if(!pack()) return "Choose a package first";
     if(factIds().length > pack().factsMax) return "Too many fact spheres for your package";
+    const presetErr = factIds().map(id => factPresetError(state.facts[id])).find(Boolean);
+    if(presetErr) return presetErr;
     if(!factsValid()) return "Fill in big text + label for each fact";
     return "Next: set the mood (optional) →";
   }
@@ -1828,9 +1954,9 @@ Image spheres with photos:
 ${imgLines}
 Fact spheres:
 ${factLines || "  none"}
-${p.id === "business" ? `Google Business Profile: ${state.gbp ? state.gbp : "not provided"}\n${logoLine}\n` : ""}Video message (BossSphere): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
-Bestie video message (▶ ball at the end): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
-Pawty video message (▶ ball at the end): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name : "no"}
+${p.id === "business" ? `Google Business Profile: ${state.gbp ? state.gbp : "not provided"}\n${logoLine}\n` : ""}Video message (BossSphere, ${MOVIE_NAMES[state.movieAssets.boss] || "Cinema Seat"}): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
+Bestie video message (${MOVIE_NAMES[state.movieAssets.bestie] || "Video Message"}): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
+Pawty video message (${MOVIE_NAMES[state.movieAssets.pet] || "CRT TV"}): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no (only a small link in the menu)"}
 TOTAL: ${p.price ? "$" + p.price : "$0"}
 Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("wa").value : ""}`;
@@ -1890,13 +2016,14 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
           }
           items.push({ kind: "img", key: d.key });
         } else if(d.kind === "dec"){ items.push({ kind: "dec", key: d.key }); }
-        else if(d.kind === "fact"){ const f = state.facts[id]; items.push({ kind: "fact", big: f.big, label: f.label, sub: f.sub }); }
+        else if(d.kind === "fact"){ const f = state.facts[id]; items.push({ kind: "fact", big: f.big, label: f.label, sub: f.sub, ...(f.preset === "rank" ? { loc: f.loc || "" } : {}), ...(f.preset ? { preset: f.preset, ...(f.variant ? { variant: f.variant } : {}) } : {}) }); }
         else if(d.kind === "logo"){ items.push({ kind: "logo" }); }
       }
       fd.append("order", JSON.stringify({ brand: $("biz").value, greeting: $("greet").value, message: $("msg").value, email: $("email").value,
         wa: $("wa").value, consent: ($("consent").checked && $("consent2").checked) ? "yes (privacy + image/brand rights, " + new Date().toISOString() + ")" : "no", consentPrivacy: $("consent").checked, consentRights: $("consent2").checked, paidVia: PAID ? "beacons" : (p.price===0 ? "free" : "unpaid"),
         landing: location.origin + location.pathname,
-        ig: ($("ig") ? $("ig").value : ""), site: ($("site") ? $("site").value : ""), package: p.id, items }));
+        ig: ($("ig") ? $("ig").value : ""), site: ($("site") ? $("site").value : ""), package: p.id, items,
+        movieAssets: { boss: state.movieAssets.boss, bestie: state.movieAssets.bestie, pet: state.movieAssets.pet } }));
       if(state.logo) fd.append("logo", state.logo, state.logo.name || "logo.png");
       if(state.videos["img:boss"]) fd.append("video", state.videos["img:boss"], state.videos["img:boss"].name || "video.mp4");
       if(state.videos["img:bestie"] && p.id !== "business") fd.append("bv", state.videos["img:bestie"], state.videos["img:bestie"].name || "bestie.mp4");
