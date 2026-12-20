@@ -244,6 +244,10 @@ if(SG_LIVE){
   .mpick{flex:1 1 100%; display:none; gap:10px; align-items:center; flex-wrap:wrap; margin-top:2px}
   .mpick label{font-size:12.5px; font-weight:700; color:var(--pine)}
   .mpick .msel{flex:1 1 220px; max-width:340px; padding:9px 11px; font-size:14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink)}
+  .pname{flex:1 1 100%; display:none; gap:10px; align-items:center; flex-wrap:wrap; margin-top:2px}
+  .pname label{font-size:12.5px; font-weight:700; color:var(--pine)}
+  .pname label small{font-weight:500; color:var(--muted)}
+  .pname input{flex:1 1 180px; max-width:240px; padding:9px 11px; font-size:14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink)}
   .vx{border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; padding:0 6px; min-width:32px; min-height:32px}
   .thumb{position:relative; width:60px; height:60px; border-radius:var(--radius); overflow:hidden}
   .thumb img{width:100%; height:100%; object-fit:cover; display:block}
@@ -1041,7 +1045,7 @@ const PACKS = [
    dec:99, img:["team","boss","behind","story","year","paw","memorial"], imgMax:7, factsMax:4, credit:false},
 ];
 
-const state = {step:1, sel:[], photos:{}, videos:{}, logo:null, pack:null, facts:{}, gbp:"", movieAssets:{ boss:"cinemaseat", bestie:"videomessage", pet:"crttv" }};
+const state = {step:1, sel:[], photos:{}, videos:{}, logo:null, pack:null, facts:{}, gbp:"", petName:"", movieAssets:{ boss:"cinemaseat", bestie:"videomessage", pet:"crttv" }};
 /* Movie sphere picker (2026-12-19): which 3D movie globe plays each video message (boss / bestie / pet) */
 const MOVIE_OPTIONS = [
   ["cinemaseat", "Cinema Seat — red velvet chair"],
@@ -1327,6 +1331,15 @@ function renderUrows(){
       state.movieAssets[mslot] = msel.value;
       msel.onchange = () => { state.movieAssets[mslot] = msel.value; update(); };
       vwrap.appendChild(mpick);
+      /* 2026-12-20: optional pet name for the PawtySphere video — shown on the CRT screen pill + as a short overlay when the video opens */
+      let pname = null;
+      if (isPaw) {
+        pname = document.createElement("div"); pname.className = "pname";
+        pname.innerHTML = `<label for="pn_${key}">Pet name <small>optional · shown when the video opens</small></label>`;
+        const pni = document.createElement("input"); pni.type = "text"; pni.id = "pn_" + key; pni.maxLength = 16; pni.placeholder = "e.g. Luna"; pni.autocomplete = "off"; pni.value = state.petName || "";
+        pni.addEventListener("input", () => { state.petName = pni.value; update(); });
+        pname.appendChild(pni); vwrap.appendChild(pname);
+      }
       let rec = null, stream = null, chunks = [], recTick = null, recPop = null;
       const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
       const showV = () => {
@@ -1335,6 +1348,7 @@ function renderUrows(){
         if(v) vchip.querySelector(".vx").onclick = () => { state.videos[id] = null; vinput.value = ""; stopStream(); showV(); update(); };
         if (vprev) { vprev.style.display = v ? "flex" : "none"; if (v) vpname.textContent = (v.name || "video") + " — tap to preview"; }
         mpick.style.display = v ? "flex" : "none";
+        if (pname) pname.style.display = v ? "flex" : "none";
       };
       const vidOk = f => { if (f && f.size > 60 * 1024 * 1024) { showToast("This video is too big (max 60 MB). Please use a shorter video."); vinput.value = ""; return false; } return true; };
       const confirmVideo = (file, retryLabel) => {
@@ -1956,7 +1970,7 @@ Fact spheres:
 ${factLines || "  none"}
 ${p.id === "business" ? `Google Business Profile: ${state.gbp ? state.gbp : "not provided"}\n${logoLine}\n` : ""}Video message (BossSphere, ${MOVIE_NAMES[state.movieAssets.boss] || "Cinema Seat"}): ${state.videos["img:boss"] ? "yes — " + state.videos["img:boss"].name : "no"}
 Bestie video message (${MOVIE_NAMES[state.movieAssets.bestie] || "Video Message"}): ${state.videos["img:bestie"] ? "yes — " + state.videos["img:bestie"].name : "no"}
-Pawty video message (${MOVIE_NAMES[state.movieAssets.pet] || "CRT TV"}): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name : "no"}
+Pawty video message (${MOVIE_NAMES[state.movieAssets.pet] || "CRT TV"}): ${state.videos["img:paw"] ? "yes — " + state.videos["img:paw"].name + (state.petName.trim() ? " · pet name: " + state.petName.trim() : "") : "no"}
 Brand credit: ${p.credit ? "yes (free tier)" : "no (only a small link in the menu)"}
 TOTAL: ${p.price ? "$" + p.price : "$0"}
 Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("wa").value : ""}`;
@@ -2022,7 +2036,7 @@ Contact: ${$("biz").value} · ${$("email").value}${$("wa").value ? " · " + $("w
       fd.append("order", JSON.stringify({ brand: $("biz").value, greeting: $("greet").value, message: $("msg").value, email: $("email").value,
         wa: $("wa").value, consent: ($("consent").checked && $("consent2").checked) ? "yes (privacy + image/brand rights, " + new Date().toISOString() + ")" : "no", consentPrivacy: $("consent").checked, consentRights: $("consent2").checked, paidVia: PAID ? "beacons" : (p.price===0 ? "free" : "unpaid"),
         landing: location.origin + location.pathname,
-        ig: ($("ig") ? $("ig").value : ""), site: ($("site") ? $("site").value : ""), package: p.id, items,
+        ig: ($("ig") ? $("ig").value : ""), site: ($("site") ? $("site").value : ""), package: p.id, items, petName: String(state.petName || "").trim().slice(0, 16),
         movieAssets: { boss: state.movieAssets.boss, bestie: state.movieAssets.bestie, pet: state.movieAssets.pet } }));
       if(state.logo) fd.append("logo", state.logo, state.logo.name || "logo.png");
       if(state.videos["img:boss"]) fd.append("video", state.videos["img:boss"], state.videos["img:boss"].name || "video.mp4");
