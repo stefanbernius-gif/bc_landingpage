@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="23 interactive 3D snow globes. Tap one. It comes alive.">
 <meta name="twitter:image" content="https://www.berniusconsulting.com/assets/og-demo-spheres-v3.jpg">
 <style>
-  html, body { margin: 0; height: 100%; background: #202125; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #12321f; overflow: hidden; touch-action: pan-x pan-y; }   /* same green as the demo loader */
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
 </style>
 </head>
@@ -30,6 +30,9 @@
 <!-- The demo itself runs on the demo server; this page shows it full-screen under berniusconsulting.com. -->
 <iframe id="demo" title="Sphere demo — 3D snow globes" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
 <script>
+  // a trackpad pinch must not zoom the whole page (the demo's buttons left the screen, 2026-12-22); pinch out stays possible
+  addEventListener("wheel", function (e) { if (!e.ctrlKey) return; var v = window.visualViewport; if (v && v.scale > 1.01 && e.deltaY > 0) return; e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange"].forEach(function (n) { addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
   // pass ?to=<name> on to the demo, so a shared greeting opens with "Merry Christmas <name>" (the demo cleans the name);
   // pass ?customize=1 on to the demo, so "We customize" opens the custom request form at once (2026-12-21)
   (function () {
