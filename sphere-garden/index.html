@@ -1179,7 +1179,7 @@ function sphereCard(kind, d){
   const src = ballSrc(kind, d[0]), fb = ballFallback(kind, d[0]);
   const nm = kind === "img" ? d[1] : d[1];
   const ds = kind === "img" ? d[2] : d[2];
-  const vsign = (kind === "img" && (d[0] === "bestie" || d[0] === "paw")) ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
+  const vsign = (kind === "img" && (d[0] === "bestie" || d[0] === "paw" || d[0] === "boss")) ? `<span class="vsign" title="Video message: record or upload a video for this sphere"><b></b>VIDEO</span>` : "";
   el.innerHTML = `<div class="simg"><img class="ball" src="${src}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'">${vsign}<span class="tick"></span></div><div class="txt"><div class="nm">${nm}</div><div class="ds">${ds}</div></div>`;
   el.tabIndex = 0; el.setAttribute("role", "button");
   el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); } });
@@ -1310,10 +1310,11 @@ function renderUrows(){
     drawList(thumbs, files, true);
     cnt.textContent = `${files.length} / ${max} photo${max === 1 ? "" : "s"}`;
     if(vkind){
-      const isBestie = vkind === "bestie";
-      const isPaw = isBestie && key === "paw";
-      const vlabel = isPaw ? "your pet" : "your bestie";
-      const vfileBase = isPaw ? "paw-video" : "bestie-video";
+      const isBoss = key === "boss";                                  // 2026-12-22: BossSphere records in the browser too
+      const isBestie = vkind === "bestie" || isBoss;                  // spheres with recorder + preview popup
+      const isPaw = key === "paw";
+      const vlabel = isBoss ? "your clients" : isPaw ? "your pet" : "your bestie";
+      const vfileBase = isBoss ? "boss-video" : isPaw ? "paw-video" : "bestie-video";
       const canRec = isBestie && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
       /* BossSphere = owner's video message; BestieSphere = "bestie" video message: record in the browser OR upload, then preview in a popup before confirming */
       const vwrap = document.createElement("div"); vwrap.className = "vrow";
@@ -1340,7 +1341,8 @@ function renderUrows(){
         pni.addEventListener("input", () => { state.petName = pni.value; update(); });
         pname.appendChild(pni); vwrap.appendChild(pname);
       }
-      let rec = null, stream = null, chunks = [], recTick = null, recPop = null;
+      let rec = null, stream = null, chunks = [], recTick = null, recPop = null, recMax = null;
+      const stopTimers = () => { clearInterval(recTick); clearTimeout(recMax); recTick = recMax = null; };
       const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
       const showV = () => {
         const v = state.videos[id];
@@ -1373,7 +1375,7 @@ function renderUrows(){
             rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
             rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
             rec.onstop = () => {
-              if (recTick) { clearInterval(recTick); recTick = null; }
+              stopTimers();
               if (recPop) { recPop.cancel(); recPop = null; }
               const type = ((rec && rec.mimeType) || mime || "video/webm").split(";")[0];
               const ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
@@ -1385,11 +1387,11 @@ function renderUrows(){
               showV(); update();
             };
             rec.start();
-            recPop = sgRecordPopup(stream, () => { if (rec && rec.state === "recording") rec.stop(); }, () => { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } stopStream(); vbtn.textContent = "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)"; });
+            recPop = sgRecordPopup(stream, () => { if (rec && rec.state === "recording") rec.stop(); }, () => { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } stopTimers(); stopStream(); vbtn.textContent = "⏺ Record a video message for " + vlabel + " (optional · up to 30 s)"; });
             const t0 = Date.now();
             vbtn.textContent = "⏹ Stop recording · 0 s (max 30 s)";
             recTick = setInterval(() => { vbtn.textContent = `⏹ Stop recording · ${Math.floor((Date.now() - t0) / 1000)} s (max 30 s)`; }, 500);
-            setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
+            recMax = setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 30000);
           } catch(err) {
             if (recPop) { recPop.cancel(); recPop = null; }
             stopStream(); showToast("Camera not available — use “Upload video” instead. (" + (err && err.name ? err.name : "error") + ")");
