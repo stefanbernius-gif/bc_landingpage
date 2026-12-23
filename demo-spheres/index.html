@@ -40,6 +40,8 @@
     var to = q.get("to"), parts = [];
     if (to) parts.push("to=" + encodeURIComponent(to.slice(0, 60)));
     if (q.get("customize") === "1") parts.push("customize=1");
+    // ?g=<sphere list>: "Step inside" on a forwarded picture opens the same garden as in the picture (2026-12-22)
+    var g = q.get("g"); if (g && g.length <= 3000 && /^[\w.*-]+$/.test(g)) parts.push("g=" + g);
     document.getElementById("demo").src = "https://xmas3d.srv840520.hstgr.cloud/demo-spheres/" + (parts.length ? "?" + parts.join("&") : "");
   })();
 </script>
