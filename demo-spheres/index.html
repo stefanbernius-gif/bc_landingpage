@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bernius Consulting">
 <meta property="og:url" content="https://www.berniusconsulting.com/demo-spheres/">
-<meta property="og:title" content="Christmas, but make it disco. 3D Sphere Demo">
+<meta property="og:title" content="New Year, but make it disco. 3D Sphere Demo">
 <meta property="og:description" content="23 interactive 3D snow globes. Tap one. It comes alive.">
 <meta property="og:image" content="https://www.berniusconsulting.com/assets/og-demo-spheres-v3.jpg">
 <meta property="og:image:secure_url" content="https://www.berniusconsulting.com/assets/og-demo-spheres-v3.jpg">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A red robot duck quacks straight at you in front of glowing 3D snow globes, a disco ball and a red Christmas bauble, under a sky full of fireworks.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Christmas, but make it disco. 3D Sphere Demo">
+<meta name="twitter:title" content="New Year, but make it disco. 3D Sphere Demo">
 <meta name="twitter:description" content="23 interactive 3D snow globes. Tap one. It comes alive.">
 <meta name="twitter:image" content="https://www.berniusconsulting.com/assets/og-demo-spheres-v3.jpg">
 <style>
@@ -33,7 +33,7 @@
   // a trackpad pinch must not zoom the whole page (the demo's buttons left the screen, 2026-12-22); pinch out stays possible
   addEventListener("wheel", function (e) { if (!e.ctrlKey) return; var v = window.visualViewport; if (v && v.scale > 1.01 && e.deltaY > 0) return; e.preventDefault(); }, { passive: false });
   ["gesturestart", "gesturechange"].forEach(function (n) { addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
-  // pass ?to=<name> on to the demo, so a shared greeting opens with "Merry Christmas <name>" (the demo cleans the name);
+  // pass ?to=<name> on to the demo, so a shared greeting opens with "Happy New Year <name>" (the demo cleans the name);
   // pass ?customize=1 on to the demo, so "We customize" opens the custom request form at once (2026-12-21)
   (function () {
     var q = new URLSearchParams(location.search);
