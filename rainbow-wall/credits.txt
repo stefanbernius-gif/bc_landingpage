@@ -53,3 +53,6 @@ MIT License, Copyright (c) 2009 Kazuhiko Arase. The MIT text above applies with 
 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
 
 Caveat Brush font by Pablo Impallari, SIL Open Font License 1.1 (handwriting on the wishes)
+
+Tilt Neon font by Andy Clymer, SIL Open Font License 1.1 (neon wishes)
+Playfair Display font by Claus Eggers Sorensen, SIL Open Font License 1.1 (gold frame wishes)
