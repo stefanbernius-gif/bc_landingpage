@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 // All positions are photo pixels, y points down. DATA, PHOTO and FRONT are put in by build.mjs.
 const $ = (s) => document.querySelector(s), cv = $('#c');
 const [PW, PH] = DATA.size, [OX, OY] = DATA.origin, [DX, DY, DW, DH] = DATA.domain;
+const LOGO = [399, 420, 78]; // the VMAP logo on the wall, top left: left, top, size in the photo
 const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 const okFloat = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
 // a wall must heal itself. count how often the graphics stopped in the last 15 minutes; after that the pictures are smaller
@@ -163,6 +164,11 @@ const S = {
     if(look==5){ float g=dot(d,vec3(.36,.52,.12)); return vec3(smoothstep(.10,.80,g)); }  // black and white, strong contrast
     return d; }
   vec3 near(vec2 q,float l){ vec4 s=vec4(0); vec2 e=exp2(l)*.45/vec2(textureSize(spill,0)); for(int i=0;i<4;i++) s+=textureLod(spill,clamp(q+e*vec2(i&1,i>>1)*2.-e,0.,1.),l); s+=textureLod(spill,q,7.)*.03; return s.rgb/max(s.a,.004); }
+  // the VMAP logo: the drawing of its favicon.svg, 64 x 64. it follows the slant of the wall
+  float bar(vec2 p,vec2 c,vec2 h,float r){ vec2 d=abs(p-c)-h+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
+  vec4 logo(vec2 P){ const vec3 L=vec3(${LOGO.map((v) => v.toFixed(1)).join(',')}); vec2 p=vec2(P.x-L.x,P.y-L.y-(P.x-L.x)*.098)*64./L.z; float e=max(64./(L.z*view.z),.02)*.75; if(any(lessThan(p,vec2(-2)))||any(greaterThan(p,vec2(66)))) return vec4(0);
+    vec3 k=vec3(.110); k=mix(k,vec3(.941,.118,.173),smoothstep(e,-e,bar(p,vec2(32,19),vec2(18,3.7),3.7))); k=mix(k,vec3(.133,.773,.369),smoothstep(e,-e,bar(p,vec2(32),vec2(18,3.7),3.7))); k=mix(k,vec3(.184,.435,.937),smoothstep(e,-e,bar(p,vec2(32,45),vec2(18,3.7),3.7)));
+    return vec4(k,smoothstep(e,-e,bar(p,vec2(32),vec2(32),12.))); }
   void main(){ vec2 P=view.xy+(vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)-.5*res)/view.z, q=(P-DOM.xy)/DOM.zw, f=(P-vec2(${OX}.,${OY}.))/vec2(${PW}.,${PH}.);
     bool in_=all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1))), inP=all(greaterThan(f,vec2(0)))&&all(lessThan(f,vec2(1)));
     vec4 m=in_?texture(mask,q):vec4(0); vec3 ph=inP?pow(texture(photo,f).rgb,vec3(2.2)):vec3(0); float fr=inP?texture(front,f).r:0.;
@@ -194,7 +200,7 @@ const S = {
     if(scene==5&&in_){ // aquarium: see the one behind through the panes, and the one in front on top of everything
       vec4 F=texture(over,q); if(F.a>.003){ vec3 k=F.rgb/F.a; k*=k*1.3; if(look>0&&proj<.5) k=un(few(tm(k))); float ins=clamp(m.r,0.,1.)*(1.-fr*(1.-proj)); c=mix(c,k,min(F.a,1.)*ins); } }
     if(named>.5&&in_){ vec4 F=texture(names_,q); if(F.a>.003){ vec3 k=F.rgb/F.a; k*=k*1.9; if(look>0&&proj<.5) k=un(few(tm(k))); c=mix(c,k,min(F.a,1.)*clamp(m.r,0.,1.)*(1.-fr*(1.-proj))); } } // the names of the guests
-    c=tm(c); if(look>0&&proj>.5) c=few(c); else if(look==5) c=vec3(dot(c,vec3(.36,.52,.12)));
+    c=tm(c); vec4 lg=logo(P); if(lg.a>0.){ if(look>0&&proj<.5) lg.rgb=few(lg.rgb); c=mix(c,lg.rgb,lg.a); } if(look>0&&proj>.5) c=few(c); else if(look==5) c=vec3(dot(c,vec3(.36,.52,.12)));
     if(look==0||proj<.5) c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.; o=vec4(c,1); }`),
 };
 
@@ -3929,7 +3935,8 @@ function wishCode() {
   const top = y0 + n * k, line = (s, y, z, col) => { g.fillStyle = col; do g.font = `${z -= 2}px Wish,"Marker Felt","Comic Sans MS",cursive`; while (g.measureText(s).width > w - 70); g.fillText(s, w / 2, y); }; g.textAlign = 'center'; g.textBaseline = 'middle'; line('Escanea y lanza tu deseo', top + (h - top) * .40, 108, '#c4004f'); line('Scan and throw a wish', top + (h - top) * .76, 72, '#111');
   F.qr = F.qr || tex(0, 0, gl.LINEAR, true); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.qr); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
 }
-const wishBlocks = () => [...wi.box, ...(wishCard() ? [WQ] : []), ...(fcSmall() ? [FCB] : [])], wishHits = (b, x, y, z = 1) => x + WW * .84 * z > b[0] && x - WW * .84 * z < b[2] && y + WHH * .86 * z > b[1] && y - WHH * .86 * z < b[3];
+let wlogo; const wishLogo = () => wlogo = wlogo || [...flat(LOGO[0], LOGO[1]), ...flat(LOGO[0] + LOGO[2] + 14, LOGO[1] + LOGO[2] * 1.098)]; // no note hangs under the logo
+const wishBlocks = () => [...wi.box, wishLogo(), ...(wishCard() ? [WQ] : []), ...(fcSmall() ? [FCB] : [])], wishHits = (b, x, y, z = 1) => x + WW * .84 * z > b[0] && x - WW * .84 * z < b[2] && y + WHH * .86 * z > b[1] && y - WHH * .86 * z < b[3];
 const wishUndo = () => { const n = wi && wi.N.filter((o) => o.guest && !o.drop && o.t > 0).pop(); if (n) n.drop = .001; return !!n; }; // the newest note of a guest falls off
 function wishesInit() {
   const F = FX[11]; wi = F.s = { N: [], q: [], t: 0, next: .4, real: 0, cell: 0, say: 0, free: Array.from({ length: WC[0] * WC[1] }, (_, i) => i), box: DATA.openings.map(({ frame }) => { const f = frame.map((c) => flat(...c)); return [f[0][0], f[0][1], f[2][0], f[2][1]]; }) }; for (const w of F.wait || []) wi.q.push(w); F.wait = null;
