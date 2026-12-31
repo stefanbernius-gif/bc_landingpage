@@ -47,3 +47,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
 OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 CAMERA (folder cam/): MediaPipe Tasks Vision 0.10.21, Google, Apache License 2.0, see cam/LICENSE.txt
+
+QR CODE: qrcode-generator 2.0.4, https://github.com/kazuhikoarase/qrcode-generator
+MIT License, Copyright (c) 2009 Kazuhiko Arase. The MIT text above applies with this copyright line.
+'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
