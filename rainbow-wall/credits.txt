@@ -51,3 +51,5 @@ CAMERA (folder cam/): MediaPipe Tasks Vision 0.10.21, Google, Apache License 2.0
 QR CODE: qrcode-generator 2.0.4, https://github.com/kazuhikoarase/qrcode-generator
 MIT License, Copyright (c) 2009 Kazuhiko Arase. The MIT text above applies with this copyright line.
 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
+
+Caveat Brush font by Pablo Impallari, SIL Open Font License 1.1 (handwriting on the wishes)
